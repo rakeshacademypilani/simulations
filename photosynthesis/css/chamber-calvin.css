@@ -1,0 +1,25 @@
+/* Chamber 6 · The Calvin cycle */
+
+.calvin, .rubisco { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 320px); gap: 20px; align-items: start; }
+.calvin-canvas-wrap { aspect-ratio: 4 / 3; min-height: 340px; }
+.rubisco-canvas-wrap { aspect-ratio: 16 / 11; min-height: 340px; }
+
+.calvin-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.calvin-btn { display: grid; gap: 3px; text-align: left; justify-items: start; padding: 10px 12px; height: auto; min-height: 64px; white-space: normal; line-height: 1.25; }
+.calvin-btn b { font-size: .92rem; }
+.calvin-btn small { font-size: .74rem; opacity: .7; font-weight: 500; }
+.calvin-btn:disabled, .calvin-btns .btn:disabled { opacity: .38; cursor: not-allowed; }
+.calvin-btns > .btn--sm { grid-column: 1 / -1; justify-self: start; }
+
+.carbon-audit { padding: 12px 14px; border-radius: 12px; background: rgba(132,200,102,.06); border: 1px solid rgba(132,200,102,.2); }
+.audit-row { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 6px; font-size: .92rem; }
+.audit-row b { color: #cfe8c4; font-variant-numeric: tabular-nums; }
+.audit-row--sub { font-size: .82rem; opacity: .8; }
+
+@media (max-width: 960px) {
+  .calvin, .rubisco { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .calvin-canvas-wrap { aspect-ratio: 1 / 1; min-height: 0; }
+  .rubisco-canvas-wrap { aspect-ratio: 1 / 1; min-height: 0; }
+}

@@ -1,0 +1,52 @@
+/* =====================================================================
+   Chamber 4 · The chloroplast
+   ===================================================================== */
+
+/* 4.1 Sorter beside the 3D model */
+.where { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 980px) { .where { grid-template-columns: 1fr; } }
+.where-host { min-height: 520px; position: sticky; top: 84px; }
+@media (max-width: 980px) { .where-host { position: relative; top: 0; min-height: 380px; } }
+.sorter { display: grid; gap: 8px; }
+.sort-card { padding: 14px 16px; border-radius: var(--r-md); border: 1px solid var(--stroke); background: var(--surface-1); transition: border-color var(--dur-2); }
+.sort-card.is-done { border-color: rgba(132, 200, 102, 0.45); }
+.sort-head { display: grid; gap: 6px; justify-items: start; }
+.sort-head b { color: #fff; font-size: var(--fs-sm); font-weight: 650; }
+.sort-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.sort-btns .btn.is-right { border-color: var(--leaf-400); background: rgba(132, 200, 102, 0.16); color: #fff; }
+.sort-btns .btn.is-wrong { border-color: var(--wrong); background: rgba(255, 159, 143, 0.1); }
+.sort-why { display: none; margin: 10px 0 0; color: var(--text-2); font-size: var(--fs-xs); line-height: 1.55; }
+.sort-card.is-open .sort-why { display: block; }
+
+/* 4.2 Area */
+.area { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 900px) { .area { grid-template-columns: 1fr; } }
+.area-controls { display: grid; gap: 14px; padding: 20px; }
+.area-controls .range-row { grid-template-columns: 11em 1fr 5em; }
+@media (max-width: 520px) { .area-controls .range-row { grid-template-columns: 1fr auto; } .area-controls .range-row input { grid-column: 1 / -1; grid-row: 2; } }
+.area-calc { display: grid; gap: 6px; padding-top: 14px; border-top: 1px solid var(--stroke); }
+.area-calc div { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: var(--fs-xs); }
+.area-calc span { color: var(--muted); }
+.area-calc b { font-family: var(--font-mono); font-weight: 600; color: #fff; }
+.area-result { display: grid; gap: 12px; }
+.area-bars { display: grid; gap: 10px; padding: 18px 20px; border-radius: var(--r-md); border: 1px solid var(--stroke); background: var(--surface-1); }
+.area-bar { display: grid; grid-template-columns: 6.5em 1fr 4em; gap: 10px; align-items: center; font-size: var(--fs-xs); color: var(--muted); }
+.area-bar i { display: block; height: 14px; border-radius: 6px; transition: width var(--dur-2) var(--ease); min-width: 3px; }
+.area-bar b { font-family: var(--font-mono); color: #fff; text-align: right; }
+
+/* 4.3 Evidence */
+.evidence { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; align-items: start; }
+.clue { border-radius: var(--r-md); border: 1px solid var(--stroke); background: var(--surface-1); overflow: hidden; }
+.clue.is-seen { border-color: rgba(132, 200, 102, 0.35); }
+.clue-btn { display: flex; align-items: center; gap: 12px; width: 100%; padding: 16px 18px; border: 0; background: none; color: #fff; text-align: left; font-size: var(--fs-md); }
+.clue-btn:hover { background: var(--surface-2); }
+.clue-btn .n { font-family: var(--font-mono); color: var(--sun-300); font-size: var(--fs-xs); }
+.clue-btn::after { content: "+"; margin-left: auto; color: var(--muted); font-size: 1.3rem; line-height: 1; }
+.clue-btn[aria-expanded="true"]::after { content: "–"; }
+.clue-body { display: none; padding: 0 18px 18px; }
+.clue.is-open .clue-body { display: block; }
+.clue-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.clue-compare > div { padding: 10px 12px; border-radius: 10px; background: rgba(0, 0, 0, 0.22); }
+.clue-compare span { display: block; color: var(--muted); font-size: var(--fs-2xs); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+.clue-compare p { margin: 4px 0 0; color: #fff; font-size: var(--fs-xs); line-height: 1.45; }
+.clue-d { margin: 10px 0 0; color: var(--text-2); font-size: var(--fs-xs); line-height: 1.55; }

@@ -1,0 +1,41 @@
+/* =====================================================================
+   Chamber 2 · Light and pigments
+   ===================================================================== */
+
+/* 2.1 Spectrum explorer */
+.spec { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(260px, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 980px) { .spec { grid-template-columns: 1fr; } }
+.spec-canvas-wrap { aspect-ratio: 16 / 9; min-height: 260px; }
+@media (max-width: 560px) { .spec-canvas-wrap { aspect-ratio: 4 / 3.4; min-height: 0; } }
+.spec-controls { display: grid; gap: 12px; margin-top: 12px; }
+.spec-side { display: grid; gap: 10px; }
+.spec-read { display: grid; gap: 14px; align-content: start; }
+.spec-swatch { display: flex; align-items: center; gap: 14px; }
+.spec-swatch i { width: 46px; height: 46px; border-radius: 12px; box-shadow: 0 0 24px -4px currentColor, inset 0 0 0 1px rgba(255, 255, 255, 0.25); }
+.spec-swatch b { display: block; font-family: var(--font-display); font-size: 1.6rem; font-weight: 500; color: #fff; line-height: 1.1; }
+.spec-swatch span { color: var(--muted); font-size: var(--fs-xs); text-transform: capitalize; }
+.spec-rows { display: grid; gap: 8px; }
+.spec-rows .gauge { grid-template-columns: 58px 1fr 40px; }
+.spec-verdict { margin: 0; padding-top: 12px; border-top: 1px solid var(--stroke); color: var(--text-2); font-size: var(--fs-sm); line-height: 1.55; }
+
+/* 2.2 Engelmann */
+.eng { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(260px, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 980px) { .eng { grid-template-columns: 1fr; } }
+.eng-canvas-wrap { aspect-ratio: 16 / 9; min-height: 280px; background: #050b08; }
+@media (max-width: 560px) { .eng-canvas-wrap { aspect-ratio: 4 / 3.6; min-height: 0; } }
+.eng-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+@media (max-width: 560px) { .eng-controls .seg { width: 100%; } .eng-controls .seg button { flex: 1; padding: 0 8px; white-space: normal; line-height: 1.2; } }
+.eng-side { display: grid; gap: 12px; }
+#engPredict [data-guess][aria-pressed="true"] { border-color: var(--sun-400); color: #fff; background: rgba(245, 192, 78, 0.12); }
+
+/* 2.3 Chromatography */
+.chrom { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(280px, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 860px) { .chrom { grid-template-columns: 1fr; } }
+.chrom-canvas-wrap { aspect-ratio: 4 / 3.6; min-height: 340px; background: #0b1410; }
+@media (max-width: 560px) { .chrom-canvas-wrap { aspect-ratio: 1 / 1.05; min-height: 0; } }
+.chrom-side { display: grid; gap: 12px; }
+.chrom-steps { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.chrom-bands { display: flex; flex-wrap: wrap; gap: 6px; }
+.chrom-bands:empty { display: none; }
+.rf-calc { padding: 10px 12px; border-radius: 10px; background: rgba(82, 210, 218, 0.07); font-family: var(--font-mono); font-size: var(--fs-xs) !important; color: var(--text-2); }
+.rf-calc b { color: var(--cyan-300); }

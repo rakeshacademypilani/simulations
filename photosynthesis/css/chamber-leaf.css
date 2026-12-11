@@ -1,0 +1,33 @@
+/* =====================================================================
+   Chamber 3 · Inside the leaf
+   ===================================================================== */
+
+/* 3.1 Routes over the micrograph */
+.routes { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 980px) { .routes { grid-template-columns: 1fr; } }
+.route-photo { background: #eef0ec; }
+.route-photo img { height: auto; aspect-ratio: 1920 / 1082; object-fit: contain; display: block; }
+.route-photo figcaption { position: static; background: var(--charcoal-800); padding: 10px 14px; }
+.route-svg { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 1920 / 1082; height: auto; pointer-events: none; overflow: visible; }
+.route-landmark text { font: 700 30px "Segoe UI", system-ui, sans-serif; fill: #12301a; paint-order: stroke; stroke: rgba(255, 255, 255, 0.85); stroke-width: 7px; }
+.route-path { fill: none; stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 6px rgba(0, 0, 0, 0.7)); }
+.route-mark circle { fill: #0a0d0c; stroke-width: 6; opacity: 0.45; transition: opacity var(--dur-2); }
+.route-mark text { font: 800 32px "Segoe UI", system-ui, sans-serif; fill: #fff; text-anchor: middle; opacity: 0.45; }
+.route-mark.is-on circle, .route-mark.is-on text { opacity: 1; }
+.route-dot rect { filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.6)); }
+.route-dot text { font: 800 30px "Segoe UI", system-ui, sans-serif; fill: #07130a; text-anchor: middle; }
+.route-side { display: grid; gap: 12px; }
+.route-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; counter-reset: rs; }
+.route-steps li { position: relative; padding: 12px 14px 12px 46px; border-radius: var(--r-md); border: 1px solid var(--stroke); background: var(--surface-1); color: var(--text-2); font-size: var(--fs-sm); line-height: 1.5; opacity: 0.4; transition: opacity var(--dur-2), border-color var(--dur-2); counter-increment: rs; }
+.route-steps li::before { content: counter(rs); position: absolute; left: 14px; top: 12px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-3); color: #fff; font-size: var(--fs-2xs); font-weight: 800; }
+.route-steps li b { display: block; color: #fff; font-weight: 650; }
+.route-steps li.is-on { opacity: 1; border-color: var(--stroke-strong); }
+.route-steps li.is-empty { opacity: 1; padding-left: 14px; color: var(--faint); border-style: dashed; text-align: center; }
+.route-steps li.is-empty::before { display: none; }
+
+/* 3.2 Stomata */
+.stoma-sim { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 980px) { .stoma-sim { grid-template-columns: 1fr; } }
+.stoma-canvas-wrap { aspect-ratio: 16 / 10.5; min-height: 280px; }
+@media (max-width: 560px) { .stoma-canvas-wrap { aspect-ratio: 1 / 1; min-height: 0; } }
+.stoma-photo .photo { aspect-ratio: 16 / 9; }

@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Photosynthesis · An Immersive Scientific Learning Experience</title>
+<meta name="description" content="Discover how plants turn light energy into chemical energy: real micrographs, interactive equations, a two-stage simulator and a 3D chloroplast.">
+<meta name="theme-color" content="#0a0d0c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M27 5C14 5 6 11 6 21c0 2 .4 3.6 1 5 2-6 7-11 14-13-6 4-9 8-11 14 1 .3 2 .5 3 .5C23 27.5 27 18 27 5z' fill='%2384c866'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/chamber-intro.css">
+<link rel="stylesheet" href="css/chamber-light.css">
+<link rel="stylesheet" href="css/chamber-leaf.css">
+<link rel="stylesheet" href="css/chamber-chloro.css">
+<link rel="stylesheet" href="css/chamber-lightrx.css">
+<link rel="stylesheet" href="css/chamber-calvin.css">
+<link rel="stylesheet" href="css/chamber-factors.css">
+</head>
+<body class="depth-understand">
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- ================= Header ================= -->
+<header class="topbar" id="topbar">
+  <a class="brand" href="#top" aria-label="Photosynthesis, back to the start">
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+      <defs><linearGradient id="bm" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#3f8b38"/><stop offset="1" stop-color="#f5c04e"/></linearGradient></defs>
+      <path d="M27 5C14 5 6 11 6 21c0 2 .4 3.6 1 5 2-6 7-11 14-13-6 4-9 8-11 14 1 .3 2 .5 3 .5C23 27.5 27 18 27 5z" fill="url(#bm)"/>
+    </svg>
+    <span class="brand-text"><b>Photosynthesis</b><small>Light into life</small></span>
+  </a>
+  <div class="topbar-where" id="where" aria-live="polite"></div>
+  <div class="topbar-spacer"></div>
+  <div class="seg" role="radiogroup" aria-label="Reading depth" data-depth-control>
+    <button role="radio" data-depth="explore" aria-checked="false" title="The big picture, in everyday words">Explore</button>
+    <button role="radio" data-depth="understand" aria-checked="true" title="Scientific terms and the main mechanism">Understand</button>
+    <button role="radio" data-depth="master" aria-checked="false" title="Molecules, equations and detail">Master</button>
+  </div>
+  <button class="journey-btn" id="journeyBtn" data-journey-open aria-controls="journey" aria-expanded="false">
+    <svg class="ring" viewBox="0 0 32 32" aria-hidden="true"><circle class="ring-track" cx="16" cy="16" r="13"/><circle class="ring-fill" id="ringFill" cx="16" cy="16" r="13"/></svg>
+    <span class="label">Journey</span><span class="pct" id="ringPct">0%</span>
+  </button>
+</header>
+<div class="read-progress" aria-hidden="true"><i></i></div>
+<nav class="rail" id="rail" aria-label="Sections on this page"></nav>
+
+<main id="main">
+
+  <!-- ================= Landing ================= -->
+  <section class="hero" id="top" data-rail="Welcome">
+    <div class="hero-media"><img src="assets/img/hero-sunlit-leaves.jpg" alt="" fetchpriority="high"></div>
+    <div class="hero-inner">
+      <span class="eyebrow">An immersive scientific learning experience</span>
+      <h1>How a leaf turns <em>light</em> into life</h1>
+      <p class="hero-lead">Every sugar in a leaf, every breath of oxygen you take, begins with photosynthesis. Follow sunlight from the surface of a leaf to the membranes inside a chloroplast, and see how plants store light energy as chemical energy.</p>
+
+      <div class="hero-depth">
+        <p id="depthPrompt">First, choose how deep you want to go. You can change it at any time.</p>
+        <div class="seg seg--large" role="radiogroup" aria-labelledby="depthPrompt" data-depth-control>
+          <button role="radio" data-depth="explore" aria-checked="false"><b>Explore</b><span>The big picture, in everyday words</span></button>
+          <button role="radio" data-depth="understand" aria-checked="true"><b>Understand</b><span>Scientific terms and how it works</span></button>
+          <button role="radio" data-depth="master" aria-checked="false"><b>Master</b><span>Molecules, equations and the fine detail</span></button>
+        </div>
+      </div>
+
+      <div class="hero-actions">
+        <a class="btn btn--primary" href="#s-what">Begin the journey
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
+        <button class="btn" data-journey-open aria-controls="journey" aria-expanded="false">See the journey map</button>
+      </div>
+
+      <div class="hero-foot">
+        <dl class="hero-stats">
+          <div><dt>≈ 105 billion t</dt><dd>of carbon turned into living matter by photosynthesis every year, on land and in the sea</dd></div>
+          <div><dt>≈ half</dt><dd>of that is done by microscopic algae and cyanobacteria in the oceans</dd></div>
+          <div><dt>Almost all</dt><dd>of the oxygen in the air was released by photosynthesis</dd></div>
+        </dl>
+        <p class="hero-credit">Photo: guava leaves in sunlight, CC0</p>
+      </div>
+    </div>
+    <span class="scroll-cue" aria-hidden="true"></span>
+  </section>
+
+  <!-- ================= Chamber 1 · Introduction ================= -->
+  <article class="chamber" id="ch-intro" data-chamber-title="Chamber 1">
+    <header class="chamber-head reveal">
+      <span class="chamber-num"><i>01</i> Chamber one</span>
+      <h2>What is photosynthesis?</h2>
+      <p class="lead">What goes into a leaf, what comes out, and where inside the plant does it happen? Explore, predict and test: each discovery you make is saved on your journey map.</p>
+    </header>
+
+    <!-- 1.1 Leaf -->
+    <section class="section" id="s-what" data-rail="What is photosynthesis?">
+      <div class="two-col">
+        <div class="reveal">
+          <span class="section-kicker">1.1 · The big idea</span>
+          <h2 class="intro-h">Light energy in. <br>Chemical energy out.</h2>
+          <div class="prose" style="margin-top:24px">
+            <div data-show="explore">
+              <p>Plants make their own food. A leaf takes in <span class="term">carbon dioxide</span> from the air and <span class="term">water</span> from the soil and, using the energy of <span class="term">sunlight</span>, turns them into <span class="term">sugar</span>. <span class="term">Oxygen</span> is given out.</p>
+              <p>Almost every living thing depends on this. The food you eat and the oxygen you breathe can both be traced back to photosynthesis.</p>
+            </div>
+            <div data-show="understand">
+              <p><strong>Photosynthesis</strong> is the process in which green plants, algae and some bacteria use <span class="term">light energy</span> to make sugar from carbon dioxide and water, releasing oxygen. Light energy is converted into <span class="term">chemical energy</span>, stored in the bonds of sugar molecules.</p>
+              <p>In plants it takes place in <span class="term">chloroplasts</span>, found mostly in the mesophyll cells of leaves. Because they make their own organic food, plants are called <span class="term">autotrophs</span>.</p>
+            </div>
+            <div data-show="master">
+              <p>Photosynthesis converts light energy into chemical energy. It is a <span class="term">redox process</span>: water is <em>oxidised</em> (it loses electrons, and O₂ is released) and carbon dioxide is <em>reduced</em> to carbohydrate.</p>
+              <p>Light absorbed by chlorophyll drives electron transport in the <span class="term">thylakoid membranes</span>, producing <span class="sci">ATP</span> and <span class="sci">NADPH</span>. The <span class="term">Calvin cycle</span> in the stroma then spends that ATP and NADPH to reduce CO₂. Oxygenic photosynthesis by plants, algae and cyanobacteria is the source of almost all the O₂ in Earth's atmosphere.</p>
+            </div>
+          </div>
+          <div class="callout" style="margin-top:24px">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>
+            <div><b>Hold a leaf up to the light.</b> The bright lines are its veins; the glowing green between them is millions of cells full of chlorophyll. Tap the markers on the photo to see what each part does.</div>
+          </div>
+        </div>
+        <div class="leaf-side reveal">
+          <div class="leaf-figure" id="leafFigure"></div>
+          <div class="panel-title" style="margin:4px 0 0"><span class="task" id="leafTask">Tap the 4 markers on the leaf</span></div>
+          <div class="info-card is-empty" id="leafInfo" aria-live="polite">Tap a marker on the photo to find out how that part of the leaf helps photosynthesis.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1.2 Equation -->
+    <section class="section" id="s-equation" data-rail="The equation">
+      <div class="section-head reveal">
+        <div>
+          <span class="section-kicker">1.2 · The overall equation</span>
+          <h2>Six molecules in, one sugar out</h2>
+        </div>
+        <span class="task section-task" id="eqTask">Explore every part of the equation</span>
+        <p>This balanced equation sums up the whole process. Select each part to find out where it comes from, where it goes, and which stage of photosynthesis uses or makes it.</p>
+      </div>
+
+      <div class="panel eq-wrap reveal" id="eqPanel">
+        <div class="eq" role="group" aria-label="The overall equation for photosynthesis">
+          <button class="eq-term" data-term="co2" aria-pressed="false"><span class="coef">6</span>CO<sub>2</sub></button>
+          <span class="eq-op" aria-hidden="true">+</span>
+          <button class="eq-term" data-term="h2o" aria-pressed="false"><span class="coef">6</span>H<sub>2</sub>O</button>
+          <span class="eq-arrow">
+            <button class="eq-term light" data-term="light" aria-pressed="false">light energy</button>
+            <svg viewBox="0 0 160 18" preserveAspectRatio="none" aria-hidden="true"><path d="M2 9H150" stroke="currentColor" stroke-width="2"/><path d="M144 3l12 6-12 6" fill="currentColor"/></svg>
+            <button class="eq-term pigment" data-term="chl" aria-pressed="false">chlorophyll</button>
+          </span>
+          <button class="eq-term" data-term="glucose" aria-pressed="false">C<sub>6</sub>H<sub>12</sub>O<sub>6</sub></button>
+          <span class="eq-op" aria-hidden="true">+</span>
+          <button class="eq-term" data-term="o2" aria-pressed="false"><span class="coef">6</span>O<sub>2</sub></button>
+        </div>
+        <div class="eq-tools">
+          <button class="btn btn--sm" id="atomsBtn" aria-pressed="false">Count the atoms</button>
+          <button class="btn btn--sm" id="traceBtn" aria-pressed="false">Trace the oxygen atoms</button>
+        </div>
+
+        <div class="eq-full" id="eqFull" hidden>
+          <div class="eq-line" aria-label="6 CO2 plus 12 H2O gives C6H12O6 plus 6 O2 plus 6 H2O">
+            6CO<sub>2</sub> + 12H<sub>2</sub><span class="o-w">O</span> → C<sub>6</sub>H<sub>12</sub><span class="o-c">O</span><sub>6</sub> + 6<span class="o-w">O</span><sub>2</sub> + 6H<sub>2</sub><span class="o-c">O</span>
+          </div>
+          <div class="trace-key"><span><i style="background:var(--atom-o-water)"></i>oxygen that came from water</span><span><i style="background:var(--atom-o-co2)"></i>oxygen that came from CO₂</span></div>
+          <p>To follow the oxygen atoms we need this fuller version. The simple equation hides it: 6 H₂O has only 6 oxygen atoms, but 6 O₂ needs 12. In fact 12 water molecules are split and 6 new ones are made, so all the O₂ comes from water.</p>
+        </div>
+
+        <div class="eq-body">
+          <div class="info-card eq-detail is-empty" id="eqDetail" aria-live="polite">Select any part of the equation above.</div>
+          <div class="info-card" id="atomsCard">
+            <div class="panel-title" style="margin-bottom:12px"><h3>Is it balanced?</h3><span class="overline">atoms in · atoms out</span></div>
+            <div class="atoms-head" aria-hidden="true"><span></span><span>reactants</span><span></span><span>products</span><span></span></div>
+            <div class="atoms" id="atoms"></div>
+            <p style="margin-top:12px;color:var(--muted);font-size:var(--fs-xs)" id="atomsNote">Press “Count the atoms” to check that no atom is created or destroyed.</p>
+          </div>
+        </div>
+
+        <div class="eq-body">
+          <div class="info-card predict" id="predict">
+            <span class="overline">Predict, then reveal</span>
+            <h4 style="margin-top:8px">Where does the oxygen gas come from?</h4>
+            <p>Both CO₂ and H₂O contain oxygen. Make a prediction before you find out.</p>
+            <div class="predict-opts" role="group" aria-label="Your prediction">
+              <button class="btn btn--sm" data-guess="co2">From the CO₂</button>
+              <button class="btn btn--sm" data-guess="h2o">From the water</button>
+              <button class="btn btn--sm" data-guess="both">From both</button>
+            </div>
+            <div class="predict-result" id="predictResult" aria-live="polite"></div>
+          </div>
+          <div class="info-card">
+            <span class="overline">What the equation doesn't show</span>
+            <h4 style="margin-top:8px">Is glucose really made directly?</h4>
+            <p data-show="explore">Not quite. The plant first makes a small sugar with only three carbon atoms. These small sugars are then joined together to make glucose, and from glucose the plant makes sucrose to carry around and starch to store.</p>
+            <p data-show="understand">No. The equation sums up many steps. The Calvin cycle's actual product is a 3-carbon sugar called <span class="term">G3P</span> (glyceraldehyde 3-phosphate). Two G3P molecules provide the carbon for one glucose. Much of it becomes <span class="term">sucrose</span>, carried in the phloem, or <span class="term">starch</span>, stored in the leaf.</p>
+            <p data-show="master">No. The direct output of the Calvin cycle is <span class="sci">G3P</span>, a triose phosphate. Three turns fix 3 CO₂ and export one G3P (the other five rebuild three RuBP); six turns supply the carbon for one hexose, costing 18 ATP and 12 NADPH. Most triose phosphate is exported to the cytosol to make sucrose, or kept in the chloroplast to make starch. “C₆H₁₂O₆” is shorthand for this carbohydrate.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1.3 Two stages -->
+    <section class="section" id="s-stages" data-rail="Two stages">
+      <div class="section-head reveal">
+        <div>
+          <span class="section-kicker">1.3 · Two linked stages</span>
+          <h2>One process, two stages that need each other</h2>
+        </div>
+        <div class="section-task" style="display:grid;gap:8px;justify-items:end">
+          <span class="task" id="darkTask">Turn off the light and watch both stages</span>
+          <span class="task" id="co2Task">Take away the CO₂</span>
+        </div>
+        <p>The <span style="color:var(--stage-light)">light-dependent reactions</span> happen on the thylakoid membranes; the <span style="color:var(--stage-calvin)">Calvin cycle</span> happens in the stroma. They are linked by ATP and NADPH. Switch the inputs off and on, and watch what happens to each stage.</p>
+      </div>
+      <div class="stages reveal">
+        <div class="stage-canvas-wrap">
+          <canvas id="stageCanvas" role="img" aria-label="Schematic of the two stages of photosynthesis, linked by ATP and NADPH"></canvas>
+          <span class="scene-badge">Schematic, not to scale</span>
+        </div>
+        <div class="stage-side">
+          <div class="switches">
+            <button class="switch light" id="swLight" role="switch" aria-checked="true"><b><span class="knob" aria-hidden="true"></span>Light</b><small>energy source</small></button>
+            <button class="switch" id="swCO2" role="switch" aria-checked="true"><b><span class="knob" aria-hidden="true"></span>CO₂ supply</b><small>carbon source</small></button>
+          </div>
+          <div class="panel gauges" aria-label="Levels in the chloroplast">
+            <div class="gauge"><b>ATP</b><span class="track"><i id="gATP" style="background:var(--sun-400)"></i></span><span class="v" id="vATP"></span></div>
+            <div class="gauge"><b>NADPH</b><span class="track"><i id="gNADPH" style="background:var(--cyan-400)"></i></span><span class="v" id="vNADPH"></span></div>
+            <div class="gauge"><b style="color:var(--stage-light)">Light rx</b><span class="track"><i id="gLR" style="background:linear-gradient(90deg,var(--sun-500),var(--sun-300))"></i></span><span class="v" id="vLR"></span></div>
+            <div class="gauge"><b style="color:var(--stage-calvin)">Calvin</b><span class="track"><i id="gCC" style="background:linear-gradient(90deg,var(--leaf-600),var(--leaf-300))"></i></span><span class="v" id="vCC"></span></div>
+          </div>
+          <div class="counters">
+            <div class="counter"><span>O₂ released</span><b id="cO2">0</b><small>molecules (model)</small></div>
+            <div class="counter"><span>G3P made</span><b id="cG3P">0</b><small>molecules (model)</small></div>
+          </div>
+          <div class="narration" id="narration" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1.4 Scale journey -->
+    <section class="section" id="s-scale" data-rail="From leaf to chloroplast">
+      <div class="section-head reveal">
+        <div>
+          <span class="section-kicker">1.4 · Powers of ten</span>
+          <h2>From a leaf to a chloroplast</h2>
+        </div>
+        <span class="task section-task" id="scaleTask">Visit all five levels</span>
+        <p>Zoom in, one level at a time, using real photographs and micrographs. Watch the scale bar: from leaf to chloroplast you shrink about twenty thousand times.</p>
+      </div>
+      <div class="reveal">
+        <div class="scale-steps" id="scaleSteps" role="group" aria-label="Zoom level"></div>
+        <div class="scale">
+          <div>
+            <div class="scale-viewer" id="scaleViewer"></div>
+            <div class="ruler" aria-hidden="true">
+              <div class="ruler-track"></div>
+              <div class="ruler-marker" id="rulerMarker"><b id="rulerText"></b><i></i></div>
+              <div class="ruler-ticks"><span>10 cm</span><span>1 cm</span><span>1 mm</span><span>100 µm</span><span>10 µm</span><span>1 µm</span></div>
+            </div>
+          </div>
+          <div class="scale-text" id="scaleText" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1.5 Chloroplast -->
+    <section class="section" id="s-chloroplast" data-rail="Inside a chloroplast">
+      <div class="section-head reveal">
+        <div>
+          <span class="section-kicker">1.5 · Interactive 3D model</span>
+          <h2>Inside a chloroplast</h2>
+        </div>
+        <span class="task section-task" id="partsTask">Identify six parts</span>
+        <p>A cut-away model of a chloroplast, about 5 µm long. Drag to turn it, scroll or pinch to zoom, and select any structure, on the model or in the list, to see what it does and which stage of photosynthesis happens there.</p>
+      </div>
+      <div class="chl reveal">
+        <div class="scene-host" id="chlHost">
+          <span class="scene-badge">3D model · cut-away</span>
+          <div class="scene-hud">
+            <span class="scene-hint">Drag to rotate · scroll or pinch to zoom · tap a part</span>
+            <div class="scene-tools">
+              <button class="btn btn--sm" id="cutBtn" aria-pressed="true">Cut-away view</button>
+              <button class="btn btn--sm" id="lblBtn" aria-pressed="true">Labels</button>
+            </div>
+          </div>
+        </div>
+        <div class="chl-side">
+          <div class="info-card is-empty" id="chlInfo" aria-live="polite">Select a structure on the model or in the list below.</div>
+          <div class="parts" id="parts" role="group" aria-label="Chloroplast structures"></div>
+          <p class="model-note">Model proportions follow a typical leaf chloroplast (about 5 µm long and 2 µm thick; grana about 0.5 µm across). Real chloroplasts hold more grana than shown. Ribosomes and DNA are far too small to see at this scale and are drawn enlarged.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1.6 Checkpoint -->
+    <section class="section" id="s-check" data-rail="Checkpoint">
+      <div class="section-head reveal">
+        <div>
+          <span class="section-kicker">1.6 · Checkpoint</span>
+          <h2>Think it through</h2>
+        </div>
+        <span class="task section-task" id="quizTask">Answer all four</span>
+        <p>Four questions about ideas, not just facts. Every answer explains why.</p>
+      </div>
+      <div class="reveal" id="quiz"></div>
+    </section>
+  </article>
+
+  <!-- ================= Chamber 2 · Light and pigments ================= -->
+  <article class="chamber" id="ch-light" data-chamber-title="Chamber 2">
+    <header class="chamber-head reveal">
+      <span class="chamber-num"><i>02</i> Chamber two</span>
+      <h2>Light and pigments</h2>
+      <p class="lead">Sunlight is a mixture of colours, and a leaf does not use them all equally. Measure which colours each pigment absorbs, repeat a famous experiment from 1882, and separate the pigments of a leaf yourself.</p>
+    </header>
+
+    <!-- 2.1 Absorption spectrum -->
+    <section class="section" id="s-spectrum" data-rail="Why leaves are green">
+      <div class="section-head reveal">
+        <div>
+          <span class="section-kicker">2.1 · Absorption spectrum</span>
+          <h2>Why are leaves green?</h2>
+        </div>
+        <div class="section-task task-stack">
+          <span class="task" id="greenTask">Find a colour chlorophyll hardly absorbs</span>
+          <span class="task" id="peakTask">Find both peaks of chlorophyll a</span>
+          <span class="task" id="actionTask">Find light that chlorophyll a misses but plants still use</span>
+        </div>
+        <p data-show="explore">Drag across the rainbow to choose a colour of light. The curves show how strongly each leaf pigment soaks up that colour. Light that is not absorbed bounces off or passes through, and that is the light you see.</p>
+        <p data-show="understand master">An <span class="term">absorption spectrum</span> shows how strongly a pigment absorbs each wavelength of light. Drag the probe along the spectrum and compare chlorophyll a, chlorophyll b and the carotenoids. Then switch on the <span class="term">action spectrum</span>: how fast photosynthesis runs in each colour.</p>
+      </div>
+      <div class="spec reveal">
+        <div>
+          <div class="sim-canvas-wrap spec-canvas-wrap">
+            <canvas id="specCanvas" role="img" aria-label="Absorption spectra of leaf pigments from 400 to 700 nanometres, with a movable wavelength probe"></canvas>
+          </div>
+          <div class="spec-controls">
+            <label class="range-row"><span>Wavelength</span><input type="range" id="specRange" min="400" max="700" step="1" value="550" aria-describedby="specRead"></label>
+            <div class="chip-toggles" id="specToggles" role="group" aria-label="Curves to show"></div>
+          </div>
+        </div>
+        <div class="spec-side">
+          <div class="info-card spec-read" id="specRead" aria-live="polite"></div>
+          <p class="model-note">Absorption: pigments extracted into solvent, each curve scaled to its own peak (fitted to published peak positions). Action spectrum: the typical shape measured for green algae and water plants.</p>
+        </div>
+      </div>
+      <div class="two-col two-col--even reveal" style="margin-top:20px">
+        <div class="info-card">
+          <span class="overline">Absorption vs action</span>
+          <h4 style="margin-top:8px">Two different measurements</h4>
+          <p data-show="explore">The absorption curves show which colours each pigment catches. The action curve shows which colours actually make the plant photosynthesise fastest. They match closely: the colours the pigments catch are the ones the plant uses.</p>
+          <p data-show="understand">An absorption spectrum is measured on a pigment in a test tube. An action spectrum is measured on living plants: the rate of photosynthesis (for example, oxygen released) at each wavelength. The action spectrum follows the combined absorption of all the pigments, which shows that light absorbed by these pigments is what drives photosynthesis.</p>
+          <p data-show="master">The action spectrum matches the summed absorption of the pigments in the thylakoids rather than chlorophyll a alone: between about 460 and 500 nm, chlorophyll b and carotenoids absorb light and pass the energy on to reaction-centre chlorophyll a. In living cells the chlorophyll red band shifts to about 675–680 nm, and per photon red light drives photosynthesis about as well as blue. Above about 690 nm the rate falls steeply (the “red drop”).</p>
+        </div>
+        <div class="info-card">
+          <span class="overline">Accessory pigments</span>
+          <h4 style="margin-top:8px">Why have more than one pigment?</h4>
+          <p data-show="explore">Chlorophyll a cannot catch every colour. Helper pigments (chlorophyll b and the yellow and orange carotenoids) catch some of the colours it misses and pass the energy on. In autumn, when chlorophyll breaks down, the yellow and orange carotenoids are what you see.</p>
+          <p data-show="understand">Chlorophyll a is the main pigment: only chlorophyll a in the reaction centres can pass excited electrons on. <span class="term">Accessory pigments</span>, chlorophyll b and carotenoids, widen the range of wavelengths that can be used, and carotenoids also protect the chloroplast from damage by too much light.</p>
+          <p data-show="master">Pigments are bound to proteins in light-harvesting complexes around each photosystem. Absorbed energy passes from pigment to pigment by resonance energy transfer until it reaches the reaction-centre chlorophyll a (P680 in PSII, P700 in PSI). Carotenoids also quench triplet chlorophyll and reactive oxygen, and the xanthophyll cycle safely dissipates excess energy as heat.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2.2 Engelmann -->
+    <section class="section" id="s-engelmann" data-rail="Engelmann's experiment">
+      <div class="section-head reveal">
+        <div>
+          <span class="section-kicker">2.2 · A classic experiment, 1882</span>
+          <h2>Bacteria as oxygen detectors</h2>
+        </div>
+        <span class="task section-task" id="engTask">Predict, then shine the spectrum on the alga</span>
+        <p>Theodor Engelmann shone light split by a prism along a thread-like green alga, <i>Cladophora</i>. He added bacteria that swim towards oxygen. Where they crowded, the alga was releasing the most oxygen, so it was photosynthesising fastest.</p>
+      </div>
+      <div class="eng reveal">
+        <div>
+          <div class="sim-canvas-wrap eng-canvas-wrap">
+            <canvas id="engCanvas" role="img" aria-label="Simulation of Engelmann's experiment: a filament of green alga lit by a spectrum, surrounded by oxygen-seeking bacteria"></canvas>
+            <span class="scene-badge">Simulation, based on Engelmann 1882</span>
+          </div>
+          <div class="eng-controls">
+            <div class="seg" role="radiogroup" aria-label="Light on the alga" id="engMode">
+              <button role="radio" data-mode="off" aria-checked="true">Dark</button>
+              <button role="radio" data-mode="white" aria-checked="false">White light</button>
+              <button role="radio" data-mode="spectrum" aria-checked="false">Spectrum from a prism</button>
+            </div>
+            <button class="btn btn--sm" id="engCompare" aria-pressed="false">Compare with the action spectrum</button>
+          </div>
+        </div>
+        <div class="eng-side">
+          <div class="info-card predict" id="engPredict">
+            <span class="overline">Predict first</span>
+            <h4 style="margin-top:8px">Where will the bacteria crowd?</h4>
+            <div class="predict-opts" role="group" aria-label="Your prediction">
+              <button class="btn btn--sm" data-guess="green">Under green light</button>
+              <button class="btn btn--sm" data-guess="br">Under blue and red light</button>
+              <button class="btn btn--sm" data-guess="even">Evenly along the alga</button>
+              <button class="btn btn--sm" data-guess="yellow">Under yellow light</button>
+            </div>
+            <div class="predict-result" id="engResult" aria-live="polite"></div>
+          </div>
+          <div class="narration" id="engNarr" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2.3 Chromatography -->
+    <section class="section" id="s-chrom" data-rail="Separating pigments">
+      <div class="section-head reveal">
+        <div>
+          <span class="section-kicker">2.3 · Paper chromatography</span>
+          <h2>How many pigments are in a leaf?</h2>
+        </div>
+        <span class="task section-task" id="chromTask">Measure the R<sub>f</sub> of every pigment</span>
+        <p>Grind a leaf, spot the green extract on paper and stand it in a solvent. As the solvent soaks upwards it carries each pigment a different distance, separating them into bands.</p>
+      </div>
+      <div class="chrom reveal">
+        <div class="sim-canvas-wrap chrom-canvas-wrap">
+          <canvas id="chromCanvas" role="img" aria-label="Paper chromatogram of a leaf extract"></canvas>
+          <span class="scene-badge">Simulation</span>
+        </div>
+        <div class="chrom-side">
+          <div class="chrom-steps">
+            <button class="btn btn--primary" id="chromRun">Spot the leaf extract</button>
+            <button class="btn btn--sm" id="chromReset">Start again</button>
+          </div>
+          <div class="chrom-bands" id="chromBands" role="group" aria-label="Measure a band"></div>
+          <div class="info-card is-empty" id="chromRead" aria-live="polite">Run the chromatogram, then select a band to measure it.</div>
+          <p class="model-note">R<sub>f</sub> values are typical for a non-polar solvent (such as petroleum ether with a little acetone). Real values depend on the paper, the solvent and the temperature, but the order of the bands stays the same.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2.4 Checkpoint -->
+    <section class="section" id="s-check2" data-rail="Checkpoint 2">
+      <div class="section-head reveal">
+        <div>
+          <span class="section-kicker">2.4 · Checkpoint</span>
+          <h2>Think it through</h2>
+        </div>
+        <span class="task section-task" id="quiz2Task">Answer all four</span>
+        <p>Use what you measured in this chamber.</p>
+      </div>
+      <div class="reveal" id="quiz2"></div>
+    </section>
+  </article>
+
+  <!-- ================= Chamber 3 · Inside the leaf ================= -->
+  <article class="chamber" id="ch-leaf" data-chamber-title="Chamber 3">
+    <header class="chamber-head reveal">
+      <span class="chamber-num"><i>03</i> Chamber three</span>
+      <h2>Inside the leaf</h2>
+      <p class="lead">A leaf is a factory with a supply chain. Carbon dioxide and water must reach the chloroplasts, and oxygen and sugar must leave. Follow each one through a real leaf, then take control of the stomata, the leaf's adjustable doors.</p>
+    </header>
+
+    <!-- 3.1 Routes -->
+    <section class="section" id="s-routes" data-rail="Follow the molecules">
+      <div class="section-head reveal">
+        <div>
+          <span class="section-kicker">3.1 · Supply routes</span>
+          <h2>Follow the molecules</h2>
+        </div>
+        <span class="task section-task" id="routesTask">Follow all four molecules</span>
+        <p>Choose a molecule to trace its route through a real section of a privet leaf. Each step names the tissue it passes through and how it moves.</p>
+      </div>
+      <div class="routes reveal">
+        <div class="route-figure" id="routeFigure"></div>
+        <div class="route-side">
+          <div class="chip-toggles route-picker" id="routePicker" role="group" aria-label="Molecule to follow"></div>
+          <ol class="route-steps" id="routeSteps" aria-live="polite"><li class="is-empty">Choose a molecule above.</li></ol>
+          <p class="model-note">Stomata are mostly in the lower epidermis, but none happens to be cut open in this section, so the route marks where one would be.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3.2 Stomata -->
+    <section class="section" id="s-stomata" data-rail="Stomata">
+      <div class="section-head reveal">
+        <div>
+          <span class="section-kicker">3.2 · Guard cells at work</span>
+          <h2>Open or closed? The leaf's dilemma</h2>
+        </div>
+        <div class="section-task task-stack">
+          <span class="task" id="openTask">Make the stoma open</span>
+          <span class="task" id="droughtTask">Find out what drought does</span>
+        </div>
+        <p>A stoma must open to let CO₂ in, but every open stoma also lets water vapour out. Two guard cells control the pore. Change the conditions and watch them respond.</p>
+      </div>
+      <div class="stoma-sim reveal">
+        <div>
+          <div class="sim-canvas-wrap stoma-canvas-wrap">
+            <canvas id="stomaCanvas" role="img" aria-label="Top view of a stoma: two guard cells around a pore, with gases moving through it"></canvas>
+            <span class="scene-badge">Schematic, top view · speeded up</span>
+          </div>
+          <div class="switches" style="margin-top:12px">
+            <button class="switch light" id="swStomaLight" role="switch" aria-checked="false"><b><span class="knob" aria-hidden="true"></span>Light</b><small>day or night</small></button>
+            <button class="switch" id="swWater" role="switch" aria-checked="true"><b><span class="knob" aria-hidden="true"></span>Water in the soil</b><small>off = drought</small></button>
+          </div>
+        </div>
+        <div class="stage-side">
+          <div class="panel gauges" aria-label="What the stoma is doing">
+            <div class="gauge"><b>Pore</b><span class="track"><i id="gPore" style="background:var(--cyan-400)"></i></span><span class="v" id="vPore"></span></div>
+            <div class="gauge"><b style="color:var(--leaf-300)">CO₂ in</b><span class="track"><i id="gCO2in" style="background:var(--leaf-400)"></i></span><span class="v" id="vCO2in"></span></div>
+            <div class="gauge"><b style="color:#9cc4ff">H₂O out</b><span class="track"><i id="gH2Oout" style="background:#7fa9f0"></i></span><span class="v" id="vH2Oout"></span></div>
+            <div class="gauge"><b style="color:var(--sun-300)">Photosyn.</b><span class="track"><i id="gPS" style="background:var(--sun-400)"></i></span><span class="v" id="vPS"></span></div>
+          </div>
+          <div class="narration" id="stomaNarr" aria-live="polite"></div>
+          <div class="stoma-photo" id="stomaPhoto"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3.3 Checkpoint -->
+    <section class="section" id="s-check3" data-rail="Checkpoint 3">
+      <div class="section-head reveal">
+        <div>
+          <span class="section-kicker">3.3 · Checkpoint</span>
+          <h2>Think it through</h2>
+        </div>
+        <span class="task section-task" id="quiz3Task">Answer all four</span>
+        <p>Use the routes and the stoma you have just explored.</p>
+      </div>
+      <div class="reveal" id="quiz3"></div>
+    </section>
+  </article>
+
+  <!-- ================= Chamber 4 · The chloroplast ================= -->
+  <article class="chamber" id="ch-chloro" data-chamber-title="Chamber 4">
+    <header class="chamber-head reveal">
+      <span class="chamber-num"><i>04</i> Chamber four</span>
+      <h2>The chloroplast</h2>
+      <p class="lead">Every structure in a chloroplast has a job. Match each step of photosynthesis to the place where it happens, find out why the membranes are stacked, and weigh the evidence that chloroplasts were once free-living bacteria.</p>
+    </header>
+
+    <!-- 4.1 Where -->
+    <section class="section" id="s-where" data-rail="Which reaction, where?">
+      <div class="section-head reveal">
+        <div>
+          <span class="section-kicker">4.1 · Structure and function</span>
+          <h2>Which reaction happens where?</h2>
+        </div>
+        <span class="task section-task" id="sortTask">Place all eight steps</span>
+        <p>A chloroplast has three main compartments: the <span class="term">thylakoid membranes</span>, the space inside them (the <span class="term">thylakoid lumen</span>) and the fluid around them (the <span class="term">stroma</span>). For each step, choose where it happens. The model lights up the answer.</p>
+      </div>
+      <div class="where reveal">
+        <div class="scene-host where-host" id="chl2Host">
+          <span class="scene-badge">3D model · cut-away</span>
+          <div class="scene-hud"><span class="scene-hint">Drag to rotate · scroll or pinch to zoom</span></div>
+        </div>
+        <div class="sorter" id="sorter"></div>
+      </div>
+    </section>
+
+    <!-- 4.2 Area -->
+    <section class="section" id="s-area" data-rail="Why stack membranes?">
+      <div class="section-head reveal">
+        <div>
+          <span class="section-kicker">4.2 · Surface area</span>
+          <h2>Why stack the membranes?</h2>
+        </div>
+        <span class="task section-task" id="areaTask">Pack in ten times the chloroplast's own surface</span>
+        <p>Light is captured and ATP is made on membranes, so more membrane means more capacity. Change the number and size of the grana and calculate how much thylakoid membrane fits inside one chloroplast.</p>
+      </div>
+      <div class="area reveal">
+        <div class="panel area-controls">
+          <label class="range-row"><span>Grana per chloroplast</span><input type="range" id="aGrana" min="10" max="80" step="1" value="40"><output id="oGrana"></output></label>
+          <label class="range-row"><span>Thylakoids per granum</span><input type="range" id="aStack" min="2" max="20" step="1" value="10"><output id="oStack"></output></label>
+          <label class="range-row"><span>Granum diameter</span><input type="range" id="aDiam" min="0.3" max="0.6" step="0.05" value="0.5"><output id="oDiam"></output></label>
+          <div class="area-calc" id="areaCalc" aria-live="polite"></div>
+        </div>
+        <div class="area-result">
+          <div class="area-bars" id="areaBars" aria-hidden="true"></div>
+          <div class="info-card" id="areaText" aria-live="polite"></div>
+          <p class="model-note">Each thylakoid is treated as a flat disc with membrane on both faces; its thin rim and the stroma lamellae, which add more, are not counted. The envelope is a 5.2 × 3.3 × 2 µm ellipsoid, as in the 3D model. Real leaf chloroplasts typically hold about 40–60 grana.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4.3 Origin -->
+    <section class="section" id="s-origin" data-rail="Where chloroplasts came from">
+      <div class="section-head reveal">
+        <div>
+          <span class="section-kicker">4.3 · Weigh the evidence</span>
+          <h2>Were chloroplasts once bacteria?</h2>
+        </div>
+        <span class="task section-task" id="originTask">Examine all five clues</span>
+        <p>The <span class="term">endosymbiotic theory</span> says that, over a billion years ago, a cell engulfed a photosynthetic bacterium (a cyanobacterium) and, instead of digesting it, kept it. Open each clue and compare.</p>
+      </div>
+      <div class="evidence reveal" id="evidence"></div>
+    </section>
+
+    <!-- 4.4 Checkpoint -->
+    <section class="section" id="s-check4" data-rail="Checkpoint 4">
+      <div class="section-head reveal">
+        <div>
+          <span class="section-kicker">4.4 · Checkpoint</span>
+          <h2>Think it through</h2>
+        </div>
+        <span class="task section-task" id="quiz4Task">Answer all four</span>
+        <p>Structure and function, in four questions.</p>
+      </div>
+      <div class="reveal" id="quiz4"></div>
+    </section>
+  </article>
+
+  <!-- ================= Chamber 5 · Light-dependent reactions ================= -->
+  <article class="chamber" id="ch-lightrx" data-chamber-title="Chamber 5">
+    <header class="chamber-head reveal">
+      <span class="chamber-num"><i>05</i> Chamber five</span>
+      <h2>The light-dependent reactions</h2>
+      <p class="lead">On the thylakoid membrane, light energy pulls electrons out of water and drives them through a chain of carriers to NADP⁺. On the way their energy pumps protons, and the protons, flowing back, make ATP. Control the light on each photosystem and watch the chain work, or jam.</p>
+    </header>
+
+    <!-- 5.1 Electron transport -->
+    <section class="section" id="s-chain" data-rail="Electron transport">
+      <div class="section-head reveal">
+        <div>
+          <span class="section-kicker">5.1 · Two photosystems in series</span>
+          <h2>Drive electrons from water to NADP⁺</h2>
+        </div>
+        <div class="section-task task-stack">
+          <span class="task" id="flowTask">Run the whole chain</span>
+          <span class="task" id="jamTask">Light only photosystem II</span>
+          <span class="task" id="cycTask">Use cyclic flow to raise ATP</span>
+        </div>
+        <p data-show="explore">Light hits two energy-catching centres, photosystem II and photosystem I. Each one gives electrons a push. Switch the light on each and watch electrons flow from water, along the membrane, to make NADPH, while protons pile up and power the ATP-making machine.</p>
+        <p data-show="understand master">Photosystem II (P680) and photosystem I (P700) work in series. Light each one separately, follow the electrons, and measure what the chain produces: O₂, NADPH, protons in the lumen and ATP. Then switch on cyclic electron flow.</p>
+      </div>
+      <div class="chain reveal">
+        <div>
+          <div class="sim-canvas-wrap chain-canvas-wrap">
+            <canvas id="chainCanvas" role="img" aria-label="Thylakoid membrane with photosystem II, plastoquinone, cytochrome b6f, plastocyanin, photosystem I, ferredoxin, NADP reductase and ATP synthase"></canvas>
+            <span class="scene-badge">Schematic, not to scale</span>
+          </div>
+          <div class="switches switches--3" style="margin-top:12px">
+            <button class="switch light" id="swPSII" role="switch" aria-checked="true"><b><span class="knob" aria-hidden="true"></span>Light on PSII</b><small>680 nm</small></button>
+            <button class="switch light" id="swPSI" role="switch" aria-checked="true"><b><span class="knob" aria-hidden="true"></span>Light on PSI</b><small>700 nm</small></button>
+            <button class="switch" id="swCyc" role="switch" aria-checked="false"><b><span class="knob" aria-hidden="true"></span>Cyclic flow</b><small>Fd → PQ</small></button>
+          </div>
+        </div>
+        <div class="stage-side">
+          <div class="panel gauges" aria-label="Carrier states and gradient">
+            <div class="gauge"><b>PQ red.</b><span class="track"><i id="gPQ" style="background:var(--sun-400)"></i></span><span class="v" id="vPQ"></span></div>
+            <div class="gauge"><b>PC red.</b><span class="track"><i id="gPC" style="background:var(--cyan-400)"></i></span><span class="v" id="vPC"></span></div>
+            <div class="gauge"><b>Lumen pH</b><span class="track"><i id="gpH" style="background:linear-gradient(90deg,#f08a5d,#f5c04e)"></i></span><span class="v" id="vpH"></span></div>
+          </div>
+          <div class="counters counters--4">
+            <div class="counter"><span>O₂</span><b id="kO2">0</b></div>
+            <div class="counter"><span>NADPH</span><b id="kNADPH">0</b></div>
+            <div class="counter"><span>ATP</span><b id="kATP">0</b></div>
+            <div class="counter"><span>ATP : NADPH</span><b id="kRatio">–</b></div>
+          </div>
+          <div class="narration" id="chainNarr" aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="two-col two-col--even reveal" style="margin-top:20px">
+        <div class="info-card">
+          <span class="overline">The balance sheet</span>
+          <h4 style="margin-top:8px">For every O₂ released</h4>
+          <table class="ledger">
+            <tr><td>Water split</td><td>2 H₂O → O₂ + 4 H⁺ + 4 e⁻</td></tr>
+            <tr><td>Photons absorbed</td><td>8 (4 by PSII, 4 by PSI)</td></tr>
+            <tr><td>Protons into the lumen</td><td>12 (4 from water, 8 pumped at cytochrome b₆f)</td></tr>
+            <tr><td>NADPH made</td><td>2</td></tr>
+            <tr><td>ATP made</td><td>≈ 2.6 (14 H⁺ per 3 ATP)</td></tr>
+          </table>
+        </div>
+        <div class="info-card">
+          <span class="overline">Why two photosystems?</span>
+          <h4 style="margin-top:8px">One push is not enough</h4>
+          <p data-show="explore">Pulling electrons out of water and pushing them all the way onto NADP⁺ needs more energy than one packet of light can give. So the plant uses two pushes, one after the other.</p>
+          <p data-show="understand">Taking electrons from water and giving them to NADP⁺ needs more energy than one photon of red light provides. PSII and PSI each give the electrons a boost, which is why both must be lit. Between them, the electrons' energy is used to pump protons.</p>
+          <p data-show="master">The span from H₂O/O₂ (+0.82 V) to NADP⁺/NADPH (−0.32 V) is 1.14 V, and the chain must also pump protons. A 680 nm photon carries about 1.8 eV, so two photoreactions in series (the Z-scheme) are needed. Emerson's enhancement effect (1957) showed it: far-red light (above 690 nm, absorbed mainly by PSI) works poorly alone, but adding shorter red light gives more photosynthesis than the two separately.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5.2 Jagendorf -->
+    <section class="section" id="s-jagendorf" data-rail="The acid-bath experiment">
+      <div class="section-head reveal">
+        <div>
+          <span class="section-kicker">5.2 · A classic experiment, 1966</span>
+          <h2>Can a proton gradient make ATP in the dark?</h2>
+        </div>
+        <span class="task section-task" id="jagTask">Run the experiment and its control</span>
+        <p>André Jagendorf and Ernest Uribe tested Peter Mitchell's chemiosmotic theory: if ATP synthase is driven by a proton gradient, then an artificial gradient should make ATP with no light at all. Repeat their experiment with isolated thylakoids.</p>
+      </div>
+      <div class="jag reveal">
+        <div class="sim-canvas-wrap jag-canvas-wrap">
+          <canvas id="jagCanvas" role="img" aria-label="Isolated thylakoids in a buffer of changing pH, in the dark"></canvas>
+          <span class="scene-badge">Simulation · in the dark</span>
+        </div>
+        <div class="jag-side">
+          <ol class="jag-steps" id="jagSteps"></ol>
+          <div class="info-card predict" id="jagPredict" hidden>
+            <span class="overline">Predict first</span>
+            <h4 style="margin-top:8px">Moved to pH 8 with ADP and phosphate, in the dark, will they make ATP?</h4>
+            <div class="predict-opts" role="group" aria-label="Your prediction">
+              <button class="btn btn--sm" data-guess="yes">Yes</button>
+              <button class="btn btn--sm" data-guess="no">No: there is no light</button>
+            </div>
+          </div>
+          <div class="narration" id="jagNarr" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5.3 Checkpoint -->
+    <section class="section" id="s-check5" data-rail="Checkpoint 5">
+      <div class="section-head reveal">
+        <div>
+          <span class="section-kicker">5.3 · Checkpoint</span>
+          <h2>Think it through</h2>
+        </div>
+        <span class="task section-task" id="quiz5Task">Answer all four</span>
+        <p>Use what you saw in the electron transport chain and the acid bath.</p>
+      </div>
+      <div class="reveal" id="quiz5"></div>
+    </section>
+  </article>
+
+  <!-- ================= Chamber 6 · The Calvin cycle ================= -->
+  <article class="chamber" id="ch-calvin" data-chamber-title="Chamber 6">
+    <header class="chamber-head reveal">
+      <span class="chamber-num"><i>06</i> Chamber six</span>
+      <h2>The Calvin cycle</h2>
+      <p class="lead">In the stroma, the ATP and NADPH from the thylakoids are spent turning carbon dioxide into sugar. The cycle must also rebuild the molecule that catches CO₂, so only a small share of what it makes can leave. Run it yourself, one step at a time, and count every carbon atom.</p>
+    </header>
+
+    <!-- 6.1 Carbon by carbon -->
+    <section class="section" id="s-cycle" data-rail="Carbon by carbon">
+      <div class="section-head reveal">
+        <div>
+          <span class="section-kicker">6.1 · Fixation, reduction, regeneration</span>
+          <h2>Run the cycle and count the carbons</h2>
+        </div>
+        <div class="section-task task-stack">
+          <span class="task" id="turnTask">Complete one full turn</span>
+          <span class="task" id="hexTask">Export enough G3P for one sugar</span>
+          <span class="task" id="overTask">Export too much and stall the cycle</span>
+        </div>
+        <p data-show="explore">Carbon dioxide from the air is caught by a 5-carbon sugar called RuBP. Energy from the light reactions turns the result into a small 3-carbon sugar, G3P. Most G3P must be rebuilt into RuBP so the cycle can keep going; only a little can leave to become glucose.</p>
+        <p data-show="understand master">Start with three molecules of RuBP (ribulose-1,5-bisphosphate). Press each step in turn: fixation by RuBisCO, reduction using ATP and NADPH, export of G3P (glyceraldehyde-3-phosphate) and regeneration of RuBP. The carbon audit below the controls must always balance.</p>
+      </div>
+      <div class="calvin reveal">
+        <div class="sim-canvas-wrap calvin-canvas-wrap">
+          <canvas id="calvinCanvas" role="img" aria-label="The Calvin cycle with pools of RuBP, 3-PGA and G3P shown as chains of carbon atoms"></canvas>
+          <span class="scene-badge">Each bead is one carbon atom</span>
+        </div>
+        <div class="stage-side">
+          <div class="calvin-btns" id="calvinBtns"></div>
+          <div class="counters counters--4">
+            <div class="counter"><span>CO₂ fixed</span><b id="kCO2">0</b></div>
+            <div class="counter"><span>ATP used</span><b id="kATP6">0</b></div>
+            <div class="counter"><span>NADPH used</span><b id="kNADPH6">0</b></div>
+            <div class="counter"><span>G3P exported</span><b id="kG3P">0</b></div>
+          </div>
+          <div class="carbon-audit" id="carbonAudit" aria-live="polite"></div>
+          <div class="narration" id="calvinNarr" aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="two-col two-col--even reveal" style="margin-top:20px">
+        <div class="info-card">
+          <span class="overline">The balance sheet</span>
+          <h4 style="margin-top:8px">For one G3P to leave the cycle</h4>
+          <table class="ledger">
+            <tr><td>CO₂ fixed</td><td>3 (by RuBisCO, onto 3 RuBP)</td></tr>
+            <tr><td>Reduction</td><td>6 ATP + 6 NADPH (6 × 3-PGA → 6 G3P)</td></tr>
+            <tr><td>Regeneration</td><td>3 ATP (5 G3P → 3 RuBP)</td></tr>
+            <tr><td>Total</td><td>9 ATP + 6 NADPH, a ratio of 3 : 2</td></tr>
+            <tr><td>One glucose (6 C)</td><td>2 G3P: 6 CO₂, 18 ATP, 12 NADPH</td></tr>
+          </table>
+        </div>
+        <div class="info-card">
+          <span class="overline">Where the carbon goes</span>
+          <h4 style="margin-top:8px">Not straight to glucose</h4>
+          <p data-show="explore">The sugar that leaves the cycle is used in many ways: joined into sucrose to travel round the plant, stored as starch, or built into cellulose, fats and proteins.</p>
+          <p data-show="understand">Exported G3P leaves for the cytosol, where it is made into sucrose (the sugar carried in the phloem), or stays in the chloroplast and is built into starch. It also supplies carbon skeletons for amino acids, fatty acids and cellulose. "Glucose" in the summary equation is a bookkeeping unit.</p>
+          <p data-show="master">Melvin Calvin, Andrew Benson and James Bassham traced the pathway in the late 1940s–1950s by feeding ¹⁴CO₂ to the alga <i>Chlorella</i> for a few seconds and separating the labelled products by two-dimensional paper chromatography: 3-PGA was labelled first. Calvin received the 1961 Nobel Prize in Chemistry. The cycle is "light-independent" but not a "dark reaction": several of its enzymes are switched on by light (via thioredoxin and the stromal pH and Mg²⁺ changes), and it stops within a minute or so of darkness.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6.2 RuBisCO and photorespiration -->
+    <section class="section" id="s-rubisco" data-rail="RuBisCO's mistake">
+      <div class="section-head reveal">
+        <div>
+          <span class="section-kicker">6.2 · Photorespiration</span>
+          <h2>When RuBisCO grabs oxygen instead</h2>
+        </div>
+        <span class="task section-task" id="prTask">Compare a hot, low-CO₂ leaf with a cool, CO₂-rich one</span>
+        <p data-show="explore">The enzyme that catches CO₂, RuBisCO, sometimes grabs oxygen by mistake. That wastes energy and even gives back some CO₂. Change the temperature and the amount of CO₂ and see how often the mistake happens.</p>
+        <p data-show="understand master">RuBisCO can add O₂ to RuBP as well as CO₂. Each oxygenation starts photorespiration, which releases half a CO₂ that had already been fixed and costs ATP. The ratio depends on how much CO₂ reaches RuBisCO and on temperature.</p>
+      </div>
+      <div class="rubisco reveal">
+        <div class="sim-canvas-wrap rubisco-canvas-wrap">
+          <canvas id="rubiscoCanvas" role="img" aria-label="Chart of RuBisCO carboxylation and oxygenation and net carbon gain against temperature"></canvas>
+          <span class="scene-badge">Model: C₃ leaf, 21% O₂</span>
+        </div>
+        <div class="stage-side">
+          <div class="panel">
+            <div class="range-row"><label for="co2Range">CO₂ in the air</label><output id="co2Out"></output></div>
+            <input type="range" id="co2Range" min="100" max="1000" step="10" value="420">
+            <div class="range-row" style="margin-top:14px"><label for="tempRange">Leaf temperature</label><output id="tempOut"></output></div>
+            <input type="range" id="tempRange" min="15" max="40" step="1" value="25">
+          </div>
+          <div class="counters counters--4">
+            <div class="counter"><span>With CO₂</span><b id="kVc">0</b></div>
+            <div class="counter"><span>With O₂</span><b id="kVo">0</b></div>
+            <div class="counter"><span>CO₂ lost again</span><b id="kLost">0</b></div>
+            <div class="counter"><span>Net CO₂ kept</span><b id="kNet">0</b></div>
+          </div>
+          <p class="model-note">Per 100 reactions by RuBisCO.</p>
+          <div class="narration" id="rubiscoNarr" aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="info-card reveal" style="margin-top:20px" data-show="understand master">
+        <span class="overline">Plants that beat the problem</span>
+        <h4 style="margin-top:8px">C₄ and CAM plants concentrate CO₂</h4>
+        <p data-show="understand">Maize, sugarcane and many tropical grasses (C₄ plants) first catch CO₂ in outer mesophyll cells with a different enzyme that never grabs O₂, then release it at high concentration around RuBisCO in inner bundle-sheath cells. Cacti and pineapple (CAM plants) catch CO₂ at night, when their stomata can open without losing much water, and use it in the day.</p>
+        <p data-show="master">The oxygenation-to-carboxylation ratio is v<sub>o</sub>/v<sub>c</sub> = 2Γ*/C<sub>c</sub>, where Γ* is the CO₂ compensation point without day respiration (≈ 43 µmol mol⁻¹ at 25 °C, rising steeply with temperature because O₂ solubility falls less than CO₂ solubility and RuBisCO's specificity drops) and C<sub>c</sub> is the CO₂ at RuBisCO. This model takes C<sub>c</sub> ≈ 0.65 × the air's CO₂ and Γ*(T) from Bernacchi et al. (2001). C₄ plants raise C<sub>c</sub> roughly tenfold, at an extra cost of 2 ATP per CO₂, which is why they win in hot, bright places and C₃ plants win in cool ones.</p>
+      </div>
+    </section>
+
+    <!-- 6.3 Checkpoint -->
+    <section class="section" id="s-check6" data-rail="Checkpoint 6">
+      <div class="section-head reveal">
+        <div>
+          <span class="section-kicker">6.3 · Checkpoint</span>
+          <h2>Think it through</h2>
+        </div>
+        <span class="task section-task" id="quiz6Task">Answer all four</span>
+        <p>Count carbons and costs to answer these.</p>
+      </div>
+      <div class="reveal" id="quiz6"></div>
+    </section>
+  </article>
+  <!-- ================= Chamber 7 · Limiting factors lab ================= -->
+  <article class="chamber" id="ch-factors" data-chamber-title="Chamber 7">
+    <header class="chamber-head reveal">
+      <span class="chamber-num"><i>07</i> Chamber seven</span>
+      <h2>The limiting factors lab</h2>
+      <p class="lead">A classic school experiment, run virtually: a sprig of pondweed gives off bubbles of oxygen as it photosynthesises. Move the lamp, change the CO₂ supply and the water temperature, count the bubbles, and build your own graphs to find out what limits the rate.</p>
+    </header>
+
+    <!-- 7.1 The experiment -->
+    <section class="section" id="s-lab" data-rail="The pondweed experiment">
+      <div class="section-head reveal">
+        <div>
+          <span class="section-kicker">7.1 · Investigation</span>
+          <h2>Count the bubbles</h2>
+        </div>
+        <div class="section-task task-stack">
+          <span class="task" id="lightTask">Measure the effect of light</span>
+          <span class="task" id="co2Task">Measure the effect of CO₂</span>
+          <span class="task" id="tempTask">Find the best temperature</span>
+        </div>
+        <p data-show="explore">Set up the conditions, then press "Count for one minute". Each bubble is mostly oxygen made by photosynthesis, so more bubbles means faster photosynthesis. Change one thing at a time and keep the others the same: that makes it a fair test.</p>
+        <p data-show="understand master">Choose the lamp distance, the hydrogencarbonate (HCO₃⁻) concentration, which supplies CO₂, and the water-bath temperature. Count the bubbles released in one minute. Each count is recorded in your results table. To test one factor, change only that one and keep the other two the same.</p>
+      </div>
+      <div class="lab reveal">
+        <div class="sim-canvas-wrap lab-canvas-wrap">
+          <canvas id="labCanvas" role="img" aria-label="A sprig of pondweed in a test tube of water inside a water bath, lit by a lamp at an adjustable distance"></canvas>
+          <span class="scene-badge">Simulation · 1 minute takes 8 seconds</span>
+        </div>
+        <div class="stage-side">
+          <div class="panel lab-controls">
+            <div class="range-row"><label for="distRange">Lamp distance</label><output id="distOut"></output></div>
+            <input type="range" id="distRange" min="10" max="60" step="5" value="20">
+            <div class="range-row" style="margin-top:12px"><label for="hco3Range">Hydrogencarbonate</label><output id="hco3Out"></output></div>
+            <input type="range" id="hco3Range" min="0" max="5" step="1" value="3">
+            <div class="range-row" style="margin-top:12px"><label for="labTempRange">Water temperature</label><output id="labTempOut"></output></div>
+            <input type="range" id="labTempRange" min="5" max="45" step="5" value="25">
+          </div>
+          <div class="counters counters--4">
+            <div class="counter"><span>Relative light</span><b id="kLight">0</b></div>
+            <div class="counter"><span>Clock</span><b id="kClock">0:00</b></div>
+            <div class="counter counter--wide"><span>Bubbles counted</span><b id="kBubbles">0</b></div>
+          </div>
+          <button class="btn btn--primary" id="countBtn">Count for one minute</button>
+          <div class="narration" id="labNarr" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7.2 Results -->
+    <section class="section" id="s-results" data-rail="Your results">
+      <div class="section-head reveal">
+        <div>
+          <span class="section-kicker">7.2 · Results and graph</span>
+          <h2>Plot your own graph</h2>
+        </div>
+        <p>Every count is recorded here. Choose what goes on the x-axis. Readings taken with the same other two conditions are joined into one line, so you can compare lines.</p>
+      </div>
+      <div class="results reveal">
+        <div>
+          <div class="results-bar">
+            <div class="seg" role="radiogroup" aria-label="Variable on the x-axis" id="xVar">
+              <button role="radio" data-x="light" aria-checked="true">Light intensity</button>
+              <button role="radio" data-x="hco3" aria-checked="false">Hydrogencarbonate</button>
+              <button role="radio" data-x="temp" aria-checked="false">Temperature</button>
+            </div>
+            <button class="chip-toggle" id="modelToggle" aria-pressed="false" data-show="understand master"><i style="background:#f5c04e"></i><span>Show model curves</span></button>
+          </div>
+          <div class="sim-canvas-wrap graph-canvas-wrap">
+            <canvas id="graphCanvas" role="img" aria-label="Graph of your results: rate of photosynthesis in bubbles per minute"></canvas>
+          </div>
+          <div class="graph-legend" id="graphLegend"></div>
+        </div>
+        <div class="results-side">
+          <div class="table-scroll">
+            <table class="results-table" id="resultsTable">
+              <thead><tr><th>#</th><th>Lamp</th><th>Light</th><th>HCO₃⁻</th><th>Temp.</th><th>Bubbles / min</th><th><span class="sr-only">Remove</span></th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p class="model-note" id="resultsEmpty">No readings yet. Run a count in 7.1.</p>
+          <button class="btn btn--sm" id="clearResults">Clear all results</button>
+        </div>
+      </div>
+      <div class="two-col two-col--even reveal" style="margin-top:20px">
+        <div class="info-card">
+          <span class="overline">The law of limiting factors</span>
+          <h4 style="margin-top:8px">The slowest step sets the pace</h4>
+          <p data-show="explore">Photosynthesis needs light, carbon dioxide and a suitable temperature all at once. Whichever one is in shortest supply holds the rate back. Giving the plant more of something else makes no difference until you fix that one.</p>
+          <p data-show="understand">When a process depends on several factors, its rate is limited by the factor nearest its minimum (F. F. Blackman, 1905). On a light-response graph, the rising part is light-limited; where the line levels off, something else (CO₂ or temperature) has become limiting. Raising that factor lifts the plateau.</p>
+          <p data-show="master">The light-limited rate is set by electron transport (light reactions); the plateau by the capacity of the Calvin cycle (RuBisCO activity, which depends on CO₂ and temperature). Real curves bend smoothly rather than sharply, because different chloroplasts and leaves saturate at different light levels and the two limitations overlap (co-limitation). Above about 35 °C enzymes start to lose their shape, and the rate falls quickly.</p>
+        </div>
+        <div class="info-card">
+          <span class="overline">Doing the real experiment</span>
+          <h4 style="margin-top:8px">Making it a fair test</h4>
+          <p data-show="explore">A lamp also gives off heat, so moving it closer warms the water too. That is why the tube sits in a water bath. An LED lamp, which stays cool, helps as well.</p>
+          <p data-show="understand master">Light intensity is proportional to 1/d², where d is the distance from the lamp, so halving the distance gives four times the light. Keep the temperature constant with a water bath (a filament lamp heats the water), let the plant adjust for a few minutes after each change, and repeat each count to average out random variation. Bubbles vary in size, so measuring the volume of gas in a capillary tube (a photosynthometer) is more accurate.</p>
+          <p data-show="master">The gas is not pure oxygen: it also contains nitrogen and some CO₂ that diffused in from the water. And respiration uses some of the oxygen all the time, so the bubbles show net, not gross, photosynthesis. Growers use these ideas in greenhouses: extra CO₂ (often about 1000 ppm), heating and lighting are added only while each one is the limiting factor, or the money is wasted.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7.3 Checkpoint -->
+    <section class="section" id="s-check7" data-rail="Checkpoint 7">
+      <div class="section-head reveal">
+        <div>
+          <span class="section-kicker">7.3 · Checkpoint</span>
+          <h2>Think it through</h2>
+        </div>
+        <span class="task section-task" id="quiz7Task">Answer all five</span>
+        <p>Use your results and your graphs.</p>
+      </div>
+      <div class="reveal" id="quiz7"></div>
+    </section>
+  </article>
+
+  <!-- ================= Chamber 8 · Check your understanding ================= -->
+  <article class="chamber" id="ch-review" data-chamber-title="Chamber 8">
+    <header class="chamber-head reveal">
+      <span class="chamber-num"><i>08</i> Chamber eight</span>
+      <h2>Check your understanding</h2>
+      <p class="lead">The last chamber ties the journey together. Follow single atoms all the way through the plant, take the final challenge, and see what you have discovered.</p>
+    </header>
+
+    <!-- 8.1 Follow the atoms -->
+    <section class="section" id="s-trace" data-rail="Follow the atoms">
+      <div class="section-head reveal">
+        <div>
+          <span class="section-kicker">8.1 · Putting it in order</span>
+          <h2>Follow one atom through the plant</h2>
+        </div>
+        <div class="section-task task-stack">
+          <span class="task" id="carbonTask">Trace a carbon atom</span>
+          <span class="task" id="oxygenTask">Trace an oxygen atom</span>
+        </div>
+        <p>Click the steps in the order they happen. Press "Check" to see which are in the right place, then fix the others.</p>
+      </div>
+      <div class="trace reveal">
+        <div class="seg" role="radiogroup" aria-label="Atom to follow" id="traceMode">
+          <button role="radio" data-trace="carbon" aria-checked="true">A carbon atom from CO₂</button>
+          <button role="radio" data-trace="oxygen" aria-checked="false">An oxygen atom from water</button>
+        </div>
+        <div class="trace-grid">
+          <div>
+            <span class="overline">Steps to place</span>
+            <div class="trace-pool" id="tracePool"></div>
+          </div>
+          <div>
+            <span class="overline">Your order</span>
+            <ol class="trace-seq" id="traceSeq"></ol>
+            <div class="trace-actions">
+              <button class="btn btn--sm btn--primary" id="traceCheck">Check</button>
+              <button class="btn btn--sm" id="traceUndo">Remove last</button>
+              <button class="btn btn--sm" id="traceReset">Start again</button>
+            </div>
+            <div class="narration" id="traceNarr" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8.2 Final challenge -->
+    <section class="section" id="s-final" data-rail="Final challenge">
+      <div class="section-head reveal">
+        <div>
+          <span class="section-kicker">8.2 · The final challenge</span>
+          <h2>Ten questions across the journey</h2>
+        </div>
+        <span class="task section-task" id="finalTask">Answer all ten</span>
+        <p>Your first answer to each question counts towards your score. Every answer comes with an explanation, and you can try again to learn from mistakes.</p>
+      </div>
+      <div class="final-score reveal" id="finalScore" aria-live="polite"></div>
+      <figure class="info-card fig reveal">
+        <span class="overline">Figure 1 · for questions 1 and 2</span>
+        <div class="sim-canvas-wrap fig-canvas-wrap"><canvas id="figCanvas" role="img" aria-label="Graph: rate of photosynthesis against light intensity for two conditions. Line A, 0.1% hydrogencarbonate at 25 °C, levels off at a low rate; line B, 1% hydrogencarbonate at 25 °C, rises further and levels off higher."></canvas></div>
+        <figcaption class="model-note">Pondweed at 25 °C, from the model in chamber 7. Line A: 0.1% hydrogencarbonate. Line B: 1% hydrogencarbonate.</figcaption>
+      </figure>
+      <div class="reveal" id="quizFinal"></div>
+    </section>
+
+    <!-- 8.3 Your journey -->
+    <section class="section" id="s-summary" data-rail="Your journey">
+      <div class="section-head reveal">
+        <div>
+          <span class="section-kicker">8.3 · Journey's end</span>
+          <h2>What you have discovered</h2>
+        </div>
+        <p>Every discovery below was earned by doing something, not by scrolling past it. Anything still open has a link straight to it.</p>
+      </div>
+      <div class="summary reveal" id="journeySummary"></div>
+      <div class="summary-actions reveal">
+        <button class="btn btn--primary" id="printSummary">Print or save this summary</button>
+        <button class="btn" id="restartJourney">Start the journey again</button>
+      </div>
+    </section>
+  </article></main>
+
+<!-- ================= Footer ================= -->
+<footer class="site-foot">
+  <div class="site-foot-inner">
+    <div>
+      <h3>About</h3>
+      <p>Photosynthesis: an immersive scientific learning experience. Eight chambers: introduction, light and pigments, inside the leaf, the chloroplast, the light-dependent reactions, the Calvin cycle, the limiting factors lab and the final challenge.</p>
+      <p>3D engine: three.js r147 (MIT licence). Works offline.</p>
+    </div>
+    <div>
+      <h3>Photographs and micrographs</h3>
+      <ul class="credits" id="credits"></ul>
+      <p style="margin-top:12px">All images are from Wikimedia Commons and are used under the licences shown.</p>
+    </div>
+  </div>
+</footer>
+
+<!-- ================= Journey panel ================= -->
+<div class="journey" id="journey" hidden role="dialog" aria-modal="true" aria-labelledby="journeyTitle">
+  <div class="journey-backdrop"></div>
+  <div class="journey-panel">
+    <header>
+      <div>
+        <h2 id="journeyTitle">Your journey</h2>
+        <p class="sub" id="journeyPct"></p>
+      </div>
+      <button class="icon-btn" id="journeyClose" aria-label="Close the journey map">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </header>
+    <div class="journey-depth">
+      <span>Reading depth</span>
+      <div class="seg" role="radiogroup" aria-label="Reading depth" data-depth-control>
+        <button role="radio" data-depth="explore" aria-checked="false">Explore</button>
+        <button role="radio" data-depth="understand" aria-checked="true">Understand</button>
+        <button role="radio" data-depth="master" aria-checked="false">Master</button>
+      </div>
+    </div>
+    <ol class="journey-list" id="journeyList"></ol>
+    <div class="journey-foot">
+      <span>Discoveries are saved on this computer.</span>
+      <button class="btn btn--sm" id="journeyReset">Start again</button>
+    </div>
+  </div>
+</div>
+
+<!-- Core -->
+<script src="js/core/ps.js"></script>
+<script src="js/content/chambers.js"></script>
+<script src="js/content/chloroplast-parts.js"></script>
+<script src="js/content/spectra.js"></script>
+<script src="js/core/nav.js"></script>
+<script src="js/core/scene-host.js"></script>
+<script src="js/core/canvas.js"></script>
+<script src="js/core/quiz.js"></script>
+<!-- 3D scenes (three.js itself loads on demand from vendor/) -->
+<script src="js/scenes/chloroplast.js"></script>
+<!-- Chamber 1 -->
+<script src="js/chambers/intro-leaf-equation.js"></script>
+<script src="js/chambers/intro-stages.js"></script>
+<script src="js/chambers/intro-scale-chloroplast.js"></script>
+<script src="js/chambers/intro-quiz.js"></script>
+<!-- Chamber 2 -->
+<script src="js/chambers/light-spectrum.js"></script>
+<script src="js/chambers/light-engelmann.js"></script>
+<script src="js/chambers/light-chrom-quiz.js"></script>
+<!-- Chamber 3 -->
+<script src="js/chambers/leaf-routes.js"></script>
+<script src="js/chambers/leaf-stomata.js"></script>
+<!-- Chamber 4 -->
+<script src="js/chambers/chloro-chamber.js"></script>
+<script src="js/chambers/lightrx-chain.js"></script>
+<script src="js/chambers/lightrx-jag.js"></script>
+<script src="js/chambers/calvin-cycle.js"></script>
+<script src="js/chambers/calvin-rubisco.js"></script>
+<script src="js/content/lab-model.js"></script>
+<script src="js/chambers/factors-lab.js"></script>
+<script src="js/chambers/review.js"></script>
+<script>PS.start();</script>
+<!-- ===== STORY MODE: narrated tour that drives the real photosynthesis simulations ===== -->
+<style id="story-ps-style">
+html.stx-on{--stx-top:64px}
+@media (min-width:901px){ html.stx-on body{padding-right:400px} }
+/* the narrower page must not let 16:10 simulations spill over their side panels */
+html.stx-on .sim-canvas-wrap{max-width:100%;min-width:0}
+@media (max-width:900px){ html.stx-on body{padding-bottom:42vh} }
+</style>
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  let showTok=0;
+  function show(sel){ const e=$(sel); if(!e)return null; const my=++showTok;
+    const to=(b)=>{ const top=e.getBoundingClientRect().top+window.scrollY-64-14; window.scrollTo({top:Math.max(0,top),behavior:b}); };
+    to('smooth');
+    // content above can still load (photos, 3D) and shift the page: settle on the target again
+    [1200,2400].forEach(ms=>setTimeout(()=>{ if(my!==showTok||!document.documentElement.classList.contains('stx-on'))return; const t=e.getBoundingClientRect().top; if(t<60||t>130)to('auto'); },ms));
+    return e; }
+  const press=(sel,want)=>{ const b=$(sel); if(b&&(b.getAttribute('aria-pressed')==='true')!==want)b.click(); };
+  const sw=(sel,want)=>{ const b=$(sel); if(b&&(b.getAttribute('aria-checked')==='true')!==want)b.click(); };
+  const btnText=(scope,txt)=>[...document.querySelectorAll(scope+' button')].find(b=>b.textContent.trim().startsWith(txt));
+  const setRange=(sel,val)=>{ const r=$(sel); if(!r)return; r.value=val; r.dispatchEvent(new Event('input',{bubbles:true})); r.dispatchEvent(new Event('change',{bubbles:true})); };
+  const LIM={light:{en:'light'},co2:{en:'carbon dioxide'},cold:{en:'low temperature'},heat:{en:'heat damage'},both:{en:'light and CO₂ together'}};
+
+  window.__STORY_CFG={
+    over:{en:'A STORY OF LIGHT AND LIFE'},
+    title:{en:'How a Leaf Turns Light into Life'},
+    sub:{en:'Follow sunlight into a leaf, down to the membranes of a chloroplast, and back out as sugar and oxygen'},
+    small:{en:'15 short chapters · about 8 minutes · every scene is the live simulation on this page'},
+    intro:{en:'Kiran sits under a neem tree on a hot afternoon. "Where does a tree get the stuff to build itself?" Kiran wonders. Dr. Fernandes, a plant scientist, picks up a leaf. "Mostly from the air, using light. Come inside this leaf with me."'},
+    freeLong:{en:'Explore the page freely'},
+    logo:'<circle cx="16" cy="16" r="14" fill="#101a13" stroke="#e9c46a" stroke-width="2"/><path d="M9 22c0-8 6-13 14-13 0 8-5 14-13 14z" fill="#7cc46f"/><path d="M9 23l9-9" stroke="#101a13" stroke-width="1.4"/>',
+    cast:[
+      {id:'K',name:{en:'Kiran'},role:{en:'A student who wonders where trees get their mass'},face:['#b87a52','#1d1411','#e9a24a',false,false,false]},
+      {id:'F',name:{en:'Dr. Fernandes'},tag:{en:'plant scientist'},role:{en:'A plant scientist who studies chloroplasts'},face:['#d19a72','#3a2a22','#5fb3a5',true,false,true]}
+    ],
+    ready:()=>!!(window.PS&&document.getElementById('s-what')),
+    chapters:[
+    { who:'K', title:{en:'A Leaf at Work'},
+      text:{en:'This is a real leaf, lit from behind. Every green part of it is busy with <b>photosynthesis</b>: using light energy to turn <b>carbon dioxide</b> from the air and <b>water</b> from the soil into <b>sugar</b>, giving off <b>oxygen</b>. Almost all the food on Earth, and most of the oxygen we breathe, comes from this process.'},
+      key:{en:'Photosynthesis stores light energy as chemical energy in sugar.'},
+      enter(){ show('#leafFigure'); } },
+    { who:'F', title:{en:'The Equation'},
+      text:{en:'Scientists summarise it as: <b>6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂</b>, using light energy absorbed by chlorophyll. Count the atoms on each side: they balance. Nothing is created or lost; the atoms are only rearranged. The real first product is a small 3-carbon sugar; glucose stands in for it in the equation.'},
+      key:{en:'Carbon dioxide + water → sugar + oxygen, powered by light.'},
+      enter(){ show('#s-equation'); press('#traceBtn',false); press('#atomsBtn',true); } },
+    { who:'K', title:{en:'Where Does the Oxygen Come From?'},
+      text:{en:'Kiran guesses the oxygen comes from CO₂. "Most people do," says Dr. Fernandes. In 1941, Ruben and Kamen used a heavy form of oxygen as a tracer and showed that the <b>oxygen gas comes from water</b>, not from carbon dioxide. Trace the oxygen atoms to see where each one goes.'},
+      key:{en:'The O₂ released comes from splitting water.'},
+      enter(){ show('#s-equation'); press('#atomsBtn',false); press('#traceBtn',true); } },
+    { who:'F', title:{en:'Two Stages'},
+      text:{en:'Photosynthesis happens in two linked stages. The <b>light-dependent reactions</b> capture light and split water, making <b>ATP</b> and <b>NADPH</b> and releasing oxygen. The <b>Calvin cycle</b> then uses that ATP and NADPH to build sugar from CO₂. Gold shows the light stage and green the Calvin cycle throughout this page.'},
+      key:{en:'Light stage: makes ATP, NADPH and O₂. Calvin cycle: uses them to fix CO₂ into sugar.'},
+      enter(){ show('#stageCanvas'); sw('#swLight',true); sw('#swCO2',true); } },
+    { who:'K', title:{en:'Switch Something Off'},
+      text:{en:'Test the link yourself. Turn the <b>light</b> off: ATP and NADPH run out, so the Calvin cycle soon stops too. It is not truly a "dark reaction". Turn the <b>CO₂</b> off instead: the Calvin cycle stops, ATP and NADPH pile up, and the light stage slows down.'},
+      key:{en:'The two stages depend on each other; the Calvin cycle needs the products of the light stage.'},
+      extra(api){ return api.chips({en:'Light'},[['1',{en:'On'}],['0',{en:'Off'}]],this.l||'1','l')+api.chips({en:'CO₂ supply'},[['1',{en:'On'}],['0',{en:'Off'}]],this.c||'1','c'); },
+      bind(box,api){ api.wire(box,'l',v=>{this.l=v;sw('#swLight',v==='1')}); api.wire(box,'c',v=>{this.c=v;sw('#swCO2',v==='1')}); },
+      enter(){ this.l=this.l||'1'; this.c=this.c||'1'; show('#stageCanvas'); sw('#swLight',this.l==='1'); sw('#swCO2',this.c==='1'); }, linger:10 },
+    { who:'F', title:{en:'Zooming In'},
+      text:{en:'Inside the leaf, photosynthesis happens in tiny green structures called <b>chloroplasts</b>, each only about <b>5 micrometres</b> long. A single leaf cell can hold dozens of them. These are real micrographs and photographs, at real scale steps from the whole leaf down to one chloroplast.'},
+      key:{en:'Photosynthesis takes place in chloroplasts.'},
+      enter(){ show('#s-scale'); const b=btnText('#s-scale','Chloroplast'); if(b)b.click(); } },
+    { who:'F', title:{en:'Inside a Chloroplast'},
+      text:{en:'This 3D model shows the inside. Stacks of flat discs, the <b>thylakoids</b>, form <b>grana</b>. Their membranes hold chlorophyll and run the light stage. Around them is a fluid, the <b>stroma</b>, where the Calvin cycle runs. Drag to turn the model and tap a part to read about it.'},
+      key:{en:'Thylakoid membranes: light stage. Stroma: Calvin cycle.'},
+      enter(){ show('#chlHost'); setTimeout(()=>{ const b=btnText('#s-chloroplast','Granum'); if(b)b.click(); },900); } },
+    { who:'K', title:{en:'Why Leaves Are Green'},
+      text:{en:'Chlorophyll absorbs mostly <b>blue</b> and <b>red</b> light. It absorbs little green light, so much of the green is reflected or passes through, and that is the colour we see. Carotenoids absorb extra blue light. Move along the spectrum to compare the pigments.'},
+      key:{en:'Leaves look green because chlorophyll absorbs little green light.'},
+      enter(){ show('#specCanvas'); } },
+    { who:'F', title:{en:'Engelmann\'s Bacteria'},
+      text:{en:'In 1882, Theodor Engelmann shone a spectrum of light along a strand of alga, among bacteria that move towards oxygen. The bacteria crowded around the parts lit by <b>blue and red</b> light. Those colours drive the most photosynthesis. In this simulation the crowding is not scripted: each bacterium simply swims up the oxygen gradient.'},
+      key:{en:'Blue and red light drive photosynthesis most strongly (the action spectrum).'},
+      enter(){ show('#engCanvas'); const b=$('#s-engelmann [data-mode="spectrum"]'); if(b)b.click(); } },
+    { who:'K', title:{en:'Following the Molecules'},
+      text:{en:'CO₂ enters the leaf through tiny pores called <b>stomata</b>, mostly on the underside. Water arrives from the roots through the <b>xylem</b> in the veins. Oxygen leaves through the stomata, and sugar, as <b>sucrose</b>, is carried away to the rest of the plant in the <b>phloem</b>.'},
+      key:{en:'In: CO₂ (stomata), water (xylem). Out: O₂ (stomata), sucrose (phloem).'},
+      enter(){ show('#routeFigure'); const b=btnText('#s-routes','Carbon dioxide'); if(b)b.click(); } },
+    { who:'F', title:{en:'Opening and Closing the Doors'},
+      text:{en:'Each stoma is guarded by two <b>guard cells</b>. In light they usually open the pore to let CO₂ in. But an open pore also lets water vapour out. When the soil is dry, the plant closes its stomata to save water, even though this cuts off its CO₂. Try both switches.'},
+      key:{en:'Stomata balance letting CO₂ in against losing water.'},
+      extra(api){ return api.chips({en:'Light'},[['1',{en:'Day'}],['0',{en:'Night'}]],this.l||'1','l')+api.chips({en:'Water in the soil'},[['1',{en:'Enough'}],['0',{en:'Drought'}]],this.w||'1','w'); },
+      bind(box,api){ api.wire(box,'l',v=>{this.l=v;sw('#swStomaLight',v==='1')}); api.wire(box,'w',v=>{this.w=v;sw('#swWater',v==='1')}); },
+      enter(){ this.l=this.l||'1'; this.w=this.w||'1'; show('#stomaCanvas'); sw('#swStomaLight',this.l==='1'); sw('#swWater',this.w==='1'); }, linger:10 },
+    { who:'F', title:{en:'The Light Stage'},
+      text:{en:'In the thylakoid membrane, light excites chlorophyll in <b>photosystem II</b>. To replace the electrons it loses, water is split, releasing <b>oxygen</b> and hydrogen ions. The electrons pass along a chain to <b>photosystem I</b> and finally make <b>NADPH</b>. Hydrogen ions pumped into the thylakoid flow back out through ATP synthase, making <b>ATP</b>.'},
+      key:{en:'Water is split, O₂ is released, and light energy is stored in ATP and NADPH.'},
+      enter(){ show('#chainCanvas'); sw('#swPSII',true); sw('#swPSI',true); sw('#swCyc',false); } },
+    { who:'F', title:{en:'Building Sugar, Carbon by Carbon'},
+      text:{en:'In the stroma, the enzyme <b>RuBisCO</b> fixes CO₂ onto a 5-carbon molecule, RuBP. Using ATP and NADPH, the products are turned into a 3-carbon sugar, <b>G3P</b>. For every three CO₂ fixed, one G3P leaves the cycle to make glucose, sucrose and starch; the rest regenerate RuBP so the cycle can continue.'},
+      key:{en:'Calvin cycle: CO₂ + RuBP → (ATP, NADPH) → G3P sugar; RuBP is regenerated.'},
+      enter(){ show('#calvinCanvas'); const b=btnText('#s-cycle','1 ·'); if(b&&!b.disabled)b.click(); } },
+    { who:'K', title:{en:'The Pondweed Experiment'},
+      text:{en:'Kiran puts a pondweed under a lamp and counts the oxygen bubbles. Move the lamp closer or farther. Light intensity falls with the square of distance, so the rate changes quickly. When light is plentiful, something else, such as CO₂ or temperature, becomes the <b>limiting factor</b>.'},
+      key:{en:'The rate is limited by whichever factor is in shortest supply: light, CO₂ or temperature.'},
+      extra(api){ return api.chips({en:'Lamp distance'},[['10','10 cm'],['20','20 cm'],['40','40 cm'],['60','60 cm']],this.d||'10','d')+'<div class="stx-key" id="psLab" style="margin-top:0"></div>'; },
+      bind(box,api){ api.wire(box,'d',v=>{ this.d=v; setRange('#distRange',v); const b=$('#countBtn'); if(b&&!b.disabled)b.click(); this.live(api); }); this.live(api); },
+      live(api){ const el=document.getElementById('psLab'); if(!el||!window.PS||!PS.lab)return; const d=+($('#distRange')||{}).value||+this.d, ci=+($('#hco3Range')||{}).value||0, T=+($('#labTempRange')||{}).value||25;
+        const c=PS.lab.HCO3[ci]!=null?PS.lab.HCO3[ci]:0, r=PS.lab.rate(d,c,T), lim=LIM[PS.lab.limiting(d,c,T)]||LIM.both;
+        el.innerHTML=`<b>MODEL ESTIMATE</b>About ${r.toFixed(0)} bubbles per minute at ${d} cm · limited by ${lim.en}`; },
+      enter(){ this.d=this.d||'10'; show('#labCanvas'); setRange('#distRange',this.d); }, linger:12 },
+    { who:'F', title:{en:'Light Into Life'},
+      text:{en:'"So the tree is built mostly from air," says Kiran. Exactly: the carbon in wood, leaves and fruit was once CO₂, fixed by chloroplasts using sunlight, while water supplies the electrons and the oxygen we breathe. Now explore each chamber in depth, run the full experiment, and take the final challenge.'},
+      key:{en:'Most of a plant\'s dry mass comes from carbon dioxide in the air.'},
+      extra(api){ return `<div style="display:flex;flex-direction:column;gap:.4rem"><button class="stx-b pri" id="pfFree">Explore the whole page</button><button class="stx-b" id="pfFinal">Take the final challenge</button><button class="stx-b" id="pfAgain">Watch the story again</button></div>`; },
+      bind(box,api){ box.querySelector('#pfFree').onclick=()=>{api.leave();window.scrollTo({top:0})}; box.querySelector('#pfFinal').onclick=()=>{api.leave();setTimeout(()=>show('#s-final'),60)}; box.querySelector('#pfAgain').onclick=()=>api.again(); },
+      enter(){ show('#s-trace'); } }
+    ]
+  };
+})();
+</script>
+
+<style id="story-style">
+#stx-start,#stx{display:none;font-family:"Segoe UI",system-ui,Roboto,Arial,sans-serif;color:#eef0e6;box-sizing:border-box}
+#stx-start *,#stx *{box-sizing:border-box}
+html.stx-on #stx{display:flex}
+html.stx-on.stx-start #stx-start{display:flex}
+html.stx-on.stx-start #stx{visibility:hidden}
+#stx{position:fixed;z-index:900;right:12px;top:calc(var(--stx-top,64px) + 10px);bottom:12px;width:380px;flex-direction:column;border-radius:16px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(22,30,24,.97),rgba(11,16,13,.98));border:1px solid #34463a;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.stx-h{display:flex;align-items:center;gap:.55rem;padding:.7rem .8rem .55rem;border-bottom:1px solid #26342b}
+.stx-h svg.logo{width:28px;height:28px;flex:none}
+.stx-h .tt{flex:1;min-width:0}
+.stx-h .tt b{display:block;font-size:.72rem;letter-spacing:.14em;color:#e9c46a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stx-h .tt span{font-size:.7rem;color:#a3ae9f}
+.stx-b{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:2.3rem;padding:.3rem .7rem;border-radius:11px;
+  border:1px solid #3b5143;background:#1a261e;color:#eef0e6;font-weight:600;font-size:.78rem;line-height:1;font-family:inherit;cursor:pointer;transition:background .15s,border-color .15s}
+.stx-b:hover{background:#22332a;border-color:#58775f}
+.stx-b:disabled{opacity:.4;cursor:default}
+.stx-b:focus-visible,.stx-dot:focus-visible,.stx-chip:focus-visible{outline:2px solid #e9c46a;outline-offset:2px}
+.stx-b svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.stx-b.pri{background:linear-gradient(135deg,#f0c35a,#d98b2b);border:none;color:#1e1300;font-weight:800}
+.stx-b.pri:hover{filter:brightness(1.07)}
+.stx-b.on{background:#173b2c;border-color:#5fcf98;color:#c9f5df}
+.stx-dots{display:flex;gap:4px;padding:.5rem .8rem;border-bottom:1px solid #26342b}
+.stx-dot{flex:1 1 0;min-width:6px;height:8px;border-radius:5px;border:0;padding:0;background:#2b3a30;cursor:pointer}
+.stx-dot.done{background:#7d6a35}
+.stx-dot.active{background:#e9c46a;box-shadow:0 0 8px rgba(233,196,106,.55)}
+.stx-body{flex:1;min-height:0;overflow-y:auto;padding:.8rem .9rem 1rem;scrollbar-width:thin;scrollbar-color:#3b5143 transparent}
+.stx-who{display:flex;align-items:center;gap:.6rem;margin-bottom:.5rem}
+.stx-who svg{width:44px;height:44px;flex:none}
+.stx-who b{display:block;font-size:.84rem}
+.stx-who span{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:#f29e6d;font-weight:700}
+#stxTitle{margin:.1rem 0 .45rem;font-size:1.26rem;line-height:1.3;color:#e9c46a;font-weight:700}
+#stxText{margin:0;font-size:.95rem;line-height:1.65;color:#dfe5d8}
+#stxText b{color:#fff}
+.stx-key{margin-top:.8rem;padding:.6rem .75rem;border-radius:12px;background:rgba(233,196,106,.08);border:1px solid rgba(233,196,106,.35);font-size:.85rem;line-height:1.55;color:#f4e2b4}
+.stx-key b{display:block;color:#e9c46a;letter-spacing:.08em;font-size:.68rem;margin-bottom:.15rem}
+#stxExtra:empty{display:none}
+#stxExtra{margin-top:.8rem;display:flex;flex-direction:column;gap:.55rem}
+.stx-chips{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center}
+.stx-chips .cl{width:100%;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:#a3ae9f;font-weight:700}
+.stx-chip{border:1px solid #3b5143;background:#1a261e;color:#dfe5d8;border-radius:999px;padding:.4rem .75rem;font-weight:600;font-size:.8rem;line-height:1.1;font-family:inherit;cursor:pointer}
+.stx-chip:hover{border-color:#58775f}
+.stx-chip.sel{background:#e9c46a;border-color:#e9c46a;color:#1e1300}
+.stx-note{font-size:.78rem;line-height:1.5;color:#f3c9a4;background:rgba(242,158,109,.1);border:1px solid rgba(242,158,109,.35);border-radius:10px;padding:.5rem .65rem;margin-top:.7rem}
+.stx-note[hidden]{display:none}
+.stx-f{border-top:1px solid #26342b;padding:.55rem .75rem .65rem;display:flex;flex-direction:column;gap:.45rem}
+.stx-prog{height:4px;border-radius:3px;background:#26342b;overflow:hidden}
+.stx-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#d98b2b,#e9c46a)}
+.stx-row{display:flex;gap:.4rem;align-items:center}
+.stx-row .stx-b{flex:1}
+.stx-row .stx-b.icon{flex:none;width:2.6rem;padding:0}
+.stx-hint{font-size:.68rem;color:#7d8a7a;text-align:center}
+#stx-start{position:fixed;inset:0;z-index:950;align-items:center;justify-content:center;padding:1.2rem;background:radial-gradient(circle at 50% 30%,rgba(28,52,34,.86),rgba(4,8,5,.95))}
+.stx-ss{width:min(760px,100%);max-height:100%;overflow:auto;text-align:center;padding:1.5rem 1.5rem 1.3rem;border-radius:22px;background:linear-gradient(180deg,rgba(26,36,29,.97),rgba(12,18,14,.98));border:1px solid #3e5545;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.stx-ss .over{font-size:.72rem;letter-spacing:.26em;color:#e9c46a;font-weight:700}
+.stx-ss h1{margin:.35rem 0 .25rem;font-size:clamp(1.8rem,4.4vw,2.8rem);line-height:1.15;color:#fff;font-weight:700;font-family:inherit}
+.stx-ss .sub{color:#a3ae9f;font-size:.95rem;margin-bottom:.8rem}
+.stx-cast{display:flex;justify-content:center;gap:1.6rem;margin:.5rem 0 .9rem;flex-wrap:wrap}
+.stx-cast div{display:flex;flex-direction:column;align-items:center;gap:.3rem;max-width:210px}
+.stx-cast svg{width:80px;height:80px}
+.stx-cast b{font-size:.95rem}
+.stx-cast span{font-size:.78rem;color:#a3ae9f;line-height:1.4}
+.stx-ss p.intro{max-width:600px;margin:0 auto 1rem;font-size:1rem;line-height:1.65;color:#dfe5d8}
+.stx-ss .go{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap}
+.stx-ss .go .stx-b{min-height:3rem;padding:.6rem 1.3rem;font-size:.95rem}
+.stx-ss .small{margin-top:.85rem;font-size:.75rem;color:#7d8a7a}
+#stxBack{position:fixed;z-index:880;right:16px;bottom:16px;display:none;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+html:not(.stx-on) #stxBack.ready{display:inline-flex}
+@media (max-width:900px){
+  #stx{left:6px;right:6px;width:auto;top:auto;bottom:6px;height:40vh}
+  .stx-hint{display:none}
+}
+</style>
+<script>
+(function(){
+  'use strict';
+  const C=window.__STORY_CFG; if(!C)return;
+  const html=document.documentElement, N=C.chapters.length;
+  const $=s=>document.querySelector(s);
+  const lang='en';
+  const T=(o)=>o==null?'':(typeof o==='string'?o:(o[lang]!=null?o[lang]:o.en));
+  const UI={
+    ch:{en:'Chapter'},of:{en:'of'},free:{en:'Explore freely'},
+    begin:{en:'Begin the story'},pause:{en:'Pause'},play:{en:'Play'},
+    key:{en:'KEY IDEA'},voice:{en:'Voice-over language'},
+    hint:{en:'Left / Right arrows change chapter · Space pauses'},
+    back:{en:'Story'},
+    noHi:{en:'This computer has no Hindi voice installed, so the Hindi text is shown but cannot be read aloud. To add one: Windows Settings › Time & Language › Speech › Add voices › Hindi. In Google Chrome or Microsoft Edge, an online Hindi voice also works when the internet is connected.'},
+    noVoice:{en:'Read-aloud is not available in this browser.'},
+    sayLabel:{en:'Read aloud'}
+  };
+  const face=(skin,hair,ring,glasses,beard,bun)=>`<circle cx="42" cy="42" r="40" fill="#101a13" stroke="${ring}" stroke-width="3"/>
+    <path d="M14 78c3-15 14-22 28-22s25 7 28 22" fill="${ring}" opacity=".85"/>
+    ${bun?`<circle cx="42" cy="17" r="7" fill="${hair}"/>`:''}
+    <circle cx="42" cy="36" r="15" fill="${skin}"/>
+    <path d="M27 35c0-11 7-17 15-17s15 6 15 17c-3-5-8-8-15-8s-12 3-15 8z" fill="${hair}"/>
+    ${beard?`<path d="M29 40c1 9 6 13 13 13s12-4 13-13c-3 4-7 5-13 5s-10-1-13-5z" fill="${hair}" opacity=".9"/>`:''}
+    <circle cx="36.5" cy="37" r="1.8" fill="#1b1b1b"/><circle cx="47.5" cy="37" r="1.8" fill="#1b1b1b"/>
+    <path d="M37 44c3 2.5 7 2.5 10 0" stroke="#7a3b2a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    ${glasses?`<g fill="none" stroke="#eef0e6" stroke-width="1.6"><rect x="31.5" y="33" width="9.5" height="7.5" rx="2"/><rect x="43" y="33" width="9.5" height="7.5" rx="2"/><path d="M41 36.5h2"/></g>`:''}`;
+  const P={}; C.cast.forEach(c=>P[c.id]=face.apply(null,c.face));
+  const PLAY='<path d="M7 5l12 7-12 7z" fill="currentColor" stroke="none"/>', PAUSE='<path d="M8 5v14M16 5v14" stroke-width="3"/>';
+
+  const start=document.createElement('div'); start.id='stx-start'; start.setAttribute('role','dialog');
+  const panel=document.createElement('aside'); panel.id='stx'; panel.setAttribute('aria-label','Story');
+  const back=document.createElement('button'); back.id='stxBack'; back.className='stx-b pri';
+  document.body.append(start,panel,back);
+
+  function buildStart(){
+    start.innerHTML=`<div class="stx-ss"><div class="over">${T(C.over)}</div><h1>${T(C.title)}</h1><div class="sub">${T(C.sub)}</div>
+      <div class="stx-cast">${C.cast.map(c=>`<div><svg viewBox="0 0 84 84" aria-hidden="true">${P[c.id]}</svg><b>${T(c.name)}</b><span>${T(c.role)}</span></div>`).join('')}</div>
+      <p class="intro">${T(C.intro)}</p>
+      <div class="go"><button class="stx-b pri" id="stxBegin"><svg viewBox="0 0 24 24">${PLAY}</svg>${T(UI.begin)}</button>
+      <button class="stx-b" id="stxFreeS"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>${T(C.freeLong||UI.free)}</button></div>
+      <div class="small">${T(C.small)}</div></div>`;
+    $('#stxBegin').onclick=()=>startStory(0); $('#stxFreeS').onclick=leave;
+  }
+  panel.innerHTML=`<div class="stx-h"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true">${C.logo}</svg>
+      <div class="tt"><b id="stxName"></b><span id="stxCount"></span></div>
+      <button class="stx-b icon" id="stxFree" style="width:2.3rem;padding:0"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
+    <div class="stx-dots" id="stxDots" role="tablist"></div>
+    <div class="stx-body" id="stxBody">
+      <div class="stx-who"><svg viewBox="0 0 84 84" aria-hidden="true" id="stxFace"></svg><div><span id="stxChap"></span><b id="stxWho"></b></div></div>
+      <h2 id="stxTitle"></h2><p id="stxText" aria-live="polite"></p>
+      <div class="stx-key" id="stxKey"><b></b><span></span></div>
+      <div class="stx-note" id="stxNote" hidden></div>
+      <div id="stxExtra"></div></div>
+    <div class="stx-f"><div class="stx-prog"><i id="stxProg"></i></div>
+      <div class="stx-row">
+        <button class="stx-b icon" id="stxPrev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button class="stx-b pri" id="stxPlay"><svg viewBox="0 0 24 24" id="stxPlayIc"></svg><span id="stxPlayTx"></span></button>
+        <button class="stx-b icon" id="stxNext" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+        <button class="stx-b icon" id="stxVoice" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 010 7"/></svg></button>
+      </div><div class="stx-hint" id="stxHint"></div></div>`;
+  const dots=$('#stxDots');
+  C.chapters.forEach((c,i)=>{const b=document.createElement('button');b.className='stx-dot';b.onclick=()=>go(i);dots.appendChild(b)});
+
+  /* ---------- voice ---------- */
+  const synth=window.speechSynthesis; let voices=[];
+  function loadVoices(){ if(synth)voices=synth.getVoices()||[]; }
+  if(synth){ loadVoices(); synth.addEventListener&&synth.addEventListener('voiceschanged',()=>{loadVoices();note();}); }
+  function pickVoice(){
+    return voices.find(v=>/^en-IN/i.test(v.lang))||voices.find(v=>/^en-GB/i.test(v.lang))||voices.find(v=>/^en/i.test(v.lang))||voices[0]||null;
+  }
+  function note(){ const n=$('#stxNote'); if(!n)return;
+    if(!voiceOn){n.hidden=true;return}
+    if(!synth){n.textContent=T(UI.noVoice);n.hidden=false;return}
+    n.hidden=true; }
+  let voiceOn=false, spoken=true;
+  const plain=s=>T(s).replace(/<[^>]+>/g,'');
+  function speak(c){ if(!synth)return; synth.cancel(); spoken=true; const v=pickVoice(); if(!v)return;
+    const u=new SpeechSynthesisUtterance(plain(c.title)+'. '+plain(c.text)); u.voice=v; u.lang=v.lang; u.rate=0.97;
+    spoken=false; u.onend=u.onerror=()=>{spoken=true}; synth.speak(u); }
+
+  /* ---------- api handed to chapter hooks ---------- */
+  const api={
+    lang:()=>lang, T,
+    chips(label,items,cur,attr){ return `<div class="stx-chips"><span class="cl">${T(label)}</span>${items.map(([v,t])=>`<button class="stx-chip${String(v)===String(cur)?' sel':''}" data-${attr}="${v}">${T(t)}</button>`).join('')}</div>`; },
+    wire(box,attr,fn){ box.querySelectorAll(`[data-${attr}]`).forEach(b=>b.onclick=()=>{ box.querySelectorAll(`[data-${attr}]`).forEach(x=>x.classList.toggle('sel',x===b)); fn(b.dataset[attr]); }); },
+    sleep:ms=>new Promise(r=>setTimeout(r,ms)),
+    waitFor(sel,ms){ return new Promise(r=>{ const t0=Date.now(); (function w(){ const e=document.querySelector(sel); if(e||Date.now()-t0>(ms||4000))r(e); else setTimeout(w,80); })(); }); },
+    leave:()=>leave(), again:()=>{playing=true;go(0)}
+  };
+
+  /* ---------- flow ---------- */
+  let idx=0,t0=0,playing=true,hold=0,token=0;
+  const words=s=>plain(s).split(/\s+/).filter(Boolean).length;
+  const readSec=c=>Math.max(10,words(c.text)/2.7)+(c.linger||0);
+  function setPlay(p){ playing=p; $('#stxPlayIc').innerHTML=p?PAUSE:PLAY; $('#stxPlayTx').textContent=T(p?UI.pause:UI.play); if(!p&&synth)synth.cancel(); }
+  function render(){
+    const c=C.chapters[idx], who=C.cast.find(x=>x.id===c.who)||C.cast[0];
+    $('#stxName').textContent=T(C.title);
+    $('#stxCount').textContent=`${T(UI.ch)} ${idx+1} ${T(UI.of)} ${N}`;
+    $('#stxChap').textContent=`${T(UI.ch)} ${idx+1}`; $('#stxWho').textContent=T(who.name)+(who.tag?', '+T(who.tag):'');
+    $('#stxFace').innerHTML=P[who.id]; $('#stxTitle').textContent=T(c.title); $('#stxText').innerHTML=T(c.text);
+    $('#stxKey b').textContent=T(UI.key); $('#stxKey span').textContent=T(c.key);
+    const box=$('#stxExtra'); box.innerHTML=c.extra?c.extra.call(c,api):''; if(c.bind)c.bind.call(c,box,api);
+    [...dots.children].forEach((d,k)=>{d.classList.toggle('active',k===idx);d.classList.toggle('done',k<idx);d.title=`${k+1}. ${T(C.chapters[k].title)}`;d.setAttribute('aria-label',d.title)});
+    $('#stxPrev').disabled=idx===0; $('#stxNext').disabled=idx===N-1;
+    $('#stxFree').title=T(UI.free); $('#stxFree').setAttribute('aria-label',T(UI.free));
+    $('#stxVoice').title=T(UI.sayLabel); $('#stxVoice').setAttribute('aria-label',T(UI.sayLabel));
+    $('#stxHint').textContent=T(UI.hint); back.innerHTML=`<svg viewBox="0 0 24 24"><path d="M4 5h7a3 3 0 013 3v11a2 2 0 00-2-2H4zM20 5h-5a3 3 0 00-3 3v11a2 2 0 012-2h6z"/></svg>${T(UI.back)}`;
+    $('#stxPlayTx').textContent=T(playing?UI.pause:UI.play);
+    note();
+  }
+  async function go(i){
+    i=Math.max(0,Math.min(N-1,i)); if(idx===N-1&&i<N-1)playing=true; idx=i; const my=++token;
+    render(); $('#stxBody').scrollTop=0; t0=performance.now(); hold=0;
+    setPlay(i===N-1?false:playing);
+    if(voiceOn)speak(C.chapters[i]); else spoken=true;
+    const c=C.chapters[i];
+    if(c.enter){ try{ await c.enter.call(c,api,()=>my===token); }catch(e){ console.warn('story chapter',i+1,e); } }
+  }
+  function tick(){
+    if(!html.classList.contains('stx-on')||html.classList.contains('stx-start'))return;
+    const c=C.chapters[idx], t=(performance.now()-t0)/1000, need=readSec(c);
+    if(c.live)try{c.live.call(c,api)}catch(e){}
+    $('#stxProg').style.width=Math.min(100,t/need*100)+'%';
+    if(!playing||idx>=N-1)return;
+    if(t>=need&&spoken&&(!c.ready||c.ready.call(c,api))){ hold+=.25; if(hold>=1.5)go(idx+1); } else hold=0;
+  }
+  function startStory(i){ html.classList.remove('stx-start'); html.classList.add('stx-on'); if(C.onStart)C.onStart(); playing=true; go(i||0); }
+  function leave(){ if(synth)synth.cancel(); html.classList.remove('stx-on','stx-start'); token++; if(C.onLeave)C.onLeave(); }
+
+  $('#stxPrev').onclick=()=>go(idx-1); $('#stxNext').onclick=()=>go(idx+1); $('#stxFree').onclick=leave;
+  $('#stxPlay').onclick=()=>{ if(idx>=N-1){playing=true;go(0);return} setPlay(!playing); if(playing&&voiceOn)speak(C.chapters[idx]); };
+  $('#stxVoice').onclick=()=>{ voiceOn=!voiceOn; const b=$('#stxVoice'); b.classList.toggle('on',voiceOn); b.setAttribute('aria-pressed',voiceOn);
+    loadVoices(); if(voiceOn)speak(C.chapters[idx]); else { spoken=true; if(synth)synth.cancel(); } note(); };
+  back.onclick=()=>startStory(idx<N-1?idx:0);
+  window.addEventListener('keydown',e=>{
+    if(!html.classList.contains('stx-on'))return; const tg=e.target.tagName; if(tg==='INPUT'||tg==='SELECT'||tg==='TEXTAREA')return;
+    if(html.classList.contains('stx-start')){ if(e.key==='Enter'){e.preventDefault();startStory(0)} return; }
+    if(e.key==='ArrowRight'){e.preventDefault();e.stopImmediatePropagation();go(idx+1)}
+    else if(e.key==='ArrowLeft'){e.preventDefault();e.stopImmediatePropagation();go(idx-1)}
+    else if(e.key===' '&&tg!=='BUTTON'){e.preventDefault();e.stopImmediatePropagation();$('#stxPlay').click()}
+  },true);
+
+  buildStart(); render();
+  html.classList.add('stx-on','stx-start');
+  const ready=C.ready||(()=>true);
+  (function wait(){ if(ready()){ back.classList.add('ready'); if(C.onBoot)C.onBoot(); setInterval(tick,250); } else setTimeout(wait,80); })();
+})();
+</script>
+
+<!-- ras-brand: school identity -->
+<style id="ras-brand-style">
+.ras-brand{display:inline-flex!important;align-items:center;gap:10px;flex:none;margin:0 0 10px;padding:0;text-decoration:none;color:inherit;line-height:1.15;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;text-align:left;vertical-align:middle;position:relative;z-index:2}
+.ras-brand img{height:42px;width:auto;flex:none;display:block;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
+.ras-brand .ras-t{display:flex;flex-direction:column;gap:2px;white-space:nowrap}
+.ras-brand b{font-size:14px;font-weight:800;letter-spacing:.01em}
+.ras-brand small{font-size:10.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;opacity:.72}
+.ras-brand.ras-inline{margin:0 6px 0 0}
+.ras-brand.ras-inline img{height:36px}
+.ras-brand.ras-inline b{font-size:13px}
+.ras-brand.ras-inline::after{content:"";width:1px;align-self:stretch;margin-left:6px;background:currentColor;opacity:.18}
+.ras-brand.ras-fixed{position:fixed;z-index:2147483000;margin:0;padding:6px 12px 6px 6px;border-radius:14px;background:rgba(10,16,32,.72);color:#eef2ff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.12);box-shadow:0 10px 26px -12px rgba(0,0,0,.6);pointer-events:none}
+.ras-brand.ras-fixed img{height:34px}
+.ras-brand.ras-fixed b{font-size:12.5px}
+.ras-brand.ras-fixed small{font-size:9.5px}
+.ras-brand.ras-fixed.ras-tl{left:12px;top:12px}.ras-brand.ras-fixed.ras-tr{right:12px;top:12px}
+.ras-brand.ras-fixed.ras-bl{left:12px;bottom:12px}.ras-brand.ras-fixed.ras-br{right:12px;bottom:12px}
+@media (max-width:600px){.ras-brand.ras-fixed .ras-t{display:none}.ras-brand.ras-fixed{padding:4px;border-radius:12px}.ras-brand.ras-fixed img{height:30px}}
+@media (max-width:600px){.ras-brand.ras-inline img{height:28px}.ras-brand.ras-inline b{font-size:11.5px}.ras-brand.ras-inline small{display:none}.ras-brand.ras-inline::after{margin-left:4px}}
+@media (max-width:600px){.app > header:has(> .ras-brand){flex-wrap:wrap}.app > header > .ras-brand{flex-basis:100%}.app > header > .ras-brand::after{display:none}}
+#topbar.topbar > a.brand{flex-shrink:0}
+#topbar.topbar > .topbar-where{min-width:0;flex-shrink:1}
+header.top > .ras-brand ~ .crumb{min-width:0;overflow:hidden}
+@media (max-width:600px){#topbar.topbar > a.brand .brand-text{display:none}#topbar.topbar{gap:10px}header.top > .ras-brand ~ .home > :not(svg){display:none!important}header.top > .ras-brand ~ .home{flex:none}}
+.stx-ss > .ras-brand{margin:0 auto 14px!important}
+#controls > .ras-brand{display:none!important}
+@media (max-width:760px){#controls > .ras-brand{display:flex!important;margin:0 0 6px}#controls > .ras-brand img{height:28px}}
+html.app-port .ras-brand{margin:0 0 2px;width:auto;flex:0 0 100%;max-width:100%}
+html.app-port :has(> .ras-brand){flex-wrap:wrap}
+html.app-port .ras-brand img{height:30px}
+html.app-port .ras-brand .ras-t{flex-direction:row;align-items:baseline;gap:8px}
+html.app-port .ras-brand b{font-size:13px}
+html.app-port .ras-brand small{font-size:10px}
+html.app-port .ras-brand.ras-inline::after{display:none}
+html.app-lock.app-land.app-narrow .ras-brand~.kicker,html.app-lock.app-land.app-narrow .ras-brand~div .kicker{display:none!important}
+.ras-brand.ras-fixed.ras-plain{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0}
+body.ras-hydro header.sticky.top-0{padding-left:238px!important}
+@media (max-width:760px){body.ras-hydro header.sticky.top-0{padding-left:56px!important}}
+@media print{.ras-brand.ras-fixed{position:absolute}}
+</style>
+<script id="ras-brand">
+(() => {
+  const PLACE = "multi:before:#topbar .brand|before:.stx-ss .over";
+  const LOGO = "data:image/webp;base64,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";
+  function make(cls) {
+    const el = document.createElement('div'); el.className = 'ras-brand ' + cls;
+    el.setAttribute('role', 'img'); el.setAttribute('aria-label', 'Rakesh Academy School, Pilani');
+    el.innerHTML = '<img alt="" src="' + LOGO + '"><span class="ras-t"><b>Rakesh Academy School</b><small>Pilani &middot; Rajasthan</small></span>';
+    return el;
+  }
+  function fixed(corner) { if (document.querySelector('.ras-brand')) return true; document.body.appendChild(make('ras-fixed ras-' + corner)); return true; }
+  function put(spec) {
+    let host = null, before = null;
+    if (spec.startsWith('sel:')) { const t = document.querySelector(spec.slice(4)); if (!t) return false; if (t.querySelector(':scope > .ras-brand')) return true; host = t; before = t.firstChild; }
+    else if (spec.startsWith('before:')) { const t = document.querySelector(spec.slice(7)); if (!t) return false; if (t.previousElementSibling && t.previousElementSibling.classList.contains('ras-brand')) return true; host = t.parentNode; before = t; }
+    else {
+      if (document.querySelector('.ras-brand')) return true;
+      const h = [...document.querySelectorAll('h1')].find(x => x.getClientRects().length) || document.querySelector('h1');
+      if (!h) return false;
+      host = h.parentNode; before = host.firstChild;
+    }
+    const cs = getComputedStyle(host), row = cs.display.includes('flex') && !cs.flexDirection.startsWith('column') || cs.display.includes('grid');
+    const el = make(row ? 'ras-inline' : 'ras-block');
+    host.insertBefore(el, before);
+    if (!row) { el.style.setProperty('display', 'flex', 'important'); el.style.width = 'max-content'; }
+    return true;
+  }
+  function place() {
+    if (PLACE === 'hydro') { document.body.classList.add('ras-hydro'); if (!document.querySelector('.ras-brand')) { const el = make('ras-fixed ras-plain ras-tl'); el.style.top = '10px'; el.style.left = '14px'; document.body.appendChild(el); } return true; }
+    if (PLACE.startsWith('fixed-')) return fixed(PLACE.slice(6));
+    if (PLACE.startsWith('multi:')) { PLACE.slice(6).split('|').forEach(put); return false; }
+    return put(PLACE);
+  }
+  function go() {
+    if (PLACE.startsWith('multi:')) { place(); setInterval(place, 1200); return; }
+    if (place()) return;
+    const mo = new MutationObserver(() => { if (place()) mo.disconnect(); });
+    mo.observe(document.body, { childList: true, subtree: true });
+    setTimeout(() => { mo.disconnect(); if (!document.querySelector('.ras-brand')) fixed('tl'); }, 8000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();
+</script>
+<!-- /ras-brand -->
+</body>
+</html>

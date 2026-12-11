@@ -1,0 +1,116 @@
+/* =====================================================================
+   PHOTOSYNTHESIS · Design tokens (visual identity)
+   Every colour, size and timing used by the experience lives here.
+   Chambers added in later phases must use these tokens, never raw values.
+   ===================================================================== */
+:root {
+  /* ---- Palette ---------------------------------------------------- */
+  --forest-950: #050f0a;
+  --forest-900: #08170f;
+  --forest-800: #0d2417;
+  --forest-700: #143521;
+  --forest-600: #1d4a2e;
+
+  --charcoal-950: #0a0d0c;
+  --charcoal-900: #0f1312;
+  --charcoal-800: #151b19;
+  --charcoal-700: #1d2522;
+
+  --leaf-200: #c8ecb4;
+  --leaf-300: #a6dc8a;
+  --leaf-400: #84c866;   /* natural botanical green */
+  --leaf-500: #5fae4e;
+  --leaf-600: #3f8b38;
+
+  --sun-200: #ffecb3;
+  --sun-300: #ffdc85;
+  --sun-400: #f5c04e;    /* warm sunlight gold */
+  --sun-500: #e0a12a;
+
+  --cyan-300: #93ecf0;
+  --cyan-400: #52d2da;   /* subtle scientific accent */
+  --cyan-500: #23aab4;
+
+  --ink-50:  #f4f7f4;
+  --ink-100: #e8eee9;
+  --ink-200: #cdd8d0;
+  --ink-300: #a8b8ad;    /* ≥ 7:1 on --bg */
+  --ink-400: #85968b;    /* ≥ 4.5:1 on --bg, used for small captions only */
+
+  --coral-300: #ff9f8f;
+
+  /* ---- Semantic roles --------------------------------------------- */
+  --bg: var(--charcoal-950);
+  --bg-deep: var(--forest-950);
+  --surface-1: rgba(232, 245, 236, 0.035);
+  --surface-2: rgba(232, 245, 236, 0.065);
+  --surface-3: rgba(232, 245, 236, 0.1);
+  --stroke: rgba(220, 240, 226, 0.09);
+  --stroke-strong: rgba(220, 240, 226, 0.18);
+
+  --text: var(--ink-50);
+  --text-2: var(--ink-200);
+  --muted: var(--ink-300);
+  --faint: var(--ink-400);
+
+  --accent: var(--leaf-400);        /* life, plants, interaction */
+  --light: var(--sun-400);          /* light energy */
+  --sci: var(--cyan-400);           /* data, measurement, molecules */
+  --wrong: var(--coral-300);
+
+  /* Stage colours: used everywhere a reaction stage is named */
+  --stage-light: var(--sun-400);    /* light-dependent reactions */
+  --stage-calvin: var(--leaf-400);  /* Calvin cycle */
+
+  /* Atom colours for equations (consistent across all chambers) */
+  --atom-c: #c9d1cc;
+  --atom-h: #8fb7ff;
+  --atom-o-water: var(--cyan-400);  /* oxygen that came from water */
+  --atom-o-co2: var(--sun-400);     /* oxygen that came from CO₂ */
+
+  /* ---- Typography ------------------------------------------------- */
+  --font-display: "Palatino Linotype", "Book Antiqua", Palatino, "Iowan Old Style", Georgia, serif;
+  --font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Cascadia Mono", Consolas, "SFMono-Regular", Menlo, monospace;
+
+  --fs-2xs: 0.72rem;
+  --fs-xs: 0.8rem;
+  --fs-sm: 0.9rem;
+  --fs-md: 1.02rem;
+  --fs-lg: 1.18rem;
+  --fs-xl: clamp(1.45rem, 1.15rem + 1.1vw, 1.95rem);
+  --fs-2xl: clamp(2rem, 1.35rem + 2.5vw, 3.1rem);
+  --fs-hero: clamp(3rem, 1.6rem + 6vw, 6.6rem);
+
+  --lh-tight: 1.12;
+  --lh-body: 1.65;
+
+  /* ---- Space, shape, depth ---------------------------------------- */
+  --s-1: 4px;  --s-2: 8px;  --s-3: 12px; --s-4: 16px; --s-5: 24px;
+  --s-6: 32px; --s-7: 48px; --s-8: 72px; --s-9: 112px;
+
+  --r-sm: 8px;
+  --r-md: 14px;
+  --r-lg: 22px;
+  --r-pill: 999px;
+
+  --shadow-1: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 18px 50px -24px rgba(0, 0, 0, 0.75);
+  --shadow-glow-light: 0 0 0 1px rgba(245, 192, 78, 0.35), 0 10px 40px -10px rgba(245, 192, 78, 0.35);
+  --shadow-glow-leaf: 0 0 0 1px rgba(132, 200, 102, 0.4), 0 10px 40px -12px rgba(132, 200, 102, 0.35);
+
+  /* ---- Motion ----------------------------------------------------- */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-1: 0.18s;
+  --dur-2: 0.36s;
+  --dur-3: 0.8s;
+
+  /* ---- Layout ----------------------------------------------------- */
+  --header-h: 64px;
+  --content-w: 1180px;
+  --rail-w: 56px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-1: 0.01s; --dur-2: 0.01s; --dur-3: 0.01s; }
+}
