@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Electromagnetic Radiation — Interactive Lab | Chemistry</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root{--bg:#060a18;--panel:rgba(16,24,50,.78);--line:rgba(120,160,255,.18);--txt:#e6ecff;--mute:#9aa8d6;--acc:#5ee7ff;--acc2:#b07cff;--ok:#4ade80;--bad:#ff6b6b;}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--txt);
+ background:radial-gradient(1200px 600px at 5% -15%,#1c2c72 0%,transparent 60%),radial-gradient(900px 520px at 110% 0%,#3d1a70 0%,transparent 55%),var(--bg);
+ display:flex;flex-direction:column;min-height:100vh;overflow-x:hidden}
+header{display:flex;align-items:center;gap:14px;padding:9px 16px;border-bottom:1px solid var(--line);background:rgba(6,10,28,.65);backdrop-filter:blur(10px);flex-wrap:wrap}
+.logo{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:linear-gradient(135deg,#2b6cff,#9a4dff);box-shadow:0 0 22px rgba(120,100,255,.55)}
+.brand h1{font-size:18px;letter-spacing:.3px;background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand p{font-size:11.5px;color:var(--mute)}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+nav button{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--txt);padding:8px 13px;border-radius:999px;cursor:pointer;font-size:13px;transition:.2s}
+nav button:hover{background:rgba(255,255,255,.1)}
+nav button.active{background:linear-gradient(135deg,#2b6cff,#8a4dff);border-color:transparent;box-shadow:0 4px 18px rgba(110,90,255,.45)}
+main{flex:1;display:flex;flex-direction:column;padding:10px 12px;gap:8px;min-height:560px;height:calc(100vh - 62px)}
+#stage{position:relative;flex:1;min-height:340px;border-radius:16px;overflow:hidden;border:1px solid var(--line);
+ background:radial-gradient(800px 400px at 50% 40%,rgba(40,60,140,.25),transparent 70%),#050816;touch-action:none}
+#c2d,#three canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#three{position:absolute;inset:0;display:none}
+.vt{position:absolute;top:12px;left:12px;display:flex;background:rgba(10,16,40,.8);border:1px solid var(--line);border-radius:999px;padding:3px;z-index:5}
+.vt button{border:0;background:none;color:var(--mute);padding:6px 16px;border-radius:999px;cursor:pointer;font-weight:600;font-size:13px}
+.vt button.on{background:linear-gradient(135deg,#00c6ff,#7a5cff);color:#fff}
+.sbtns{position:absolute;bottom:12px;left:12px;display:flex;gap:6px;z-index:5;flex-wrap:wrap}
+.sbtns button,.act{border:1px solid var(--line);background:rgba(10,16,40,.82);color:var(--txt);padding:6px 11px;border-radius:9px;cursor:pointer;font-size:12.5px;transition:.15s}
+.sbtns button:hover,.act:hover{background:rgba(94,231,255,.15);border-color:rgba(94,231,255,.5)}
+.act.em{border-color:rgba(255,200,80,.5)} .act.ab{border-color:rgba(94,231,255,.5)}
+.only3d{display:none}
+#hint{position:absolute;top:16px;left:50%;transform:translateX(-50%);font-size:11.5px;color:var(--mute);pointer-events:none;z-index:4;background:rgba(5,8,22,.6);padding:3px 10px;border-radius:999px;display:none}
+#toast{position:absolute;top:56px;left:50%;transform:translateX(-50%);background:rgba(255,107,107,.15);border:1px solid rgba(255,107,107,.5);padding:6px 14px;border-radius:10px;font-size:13px;opacity:0;transition:.3s;pointer-events:none;z-index:6}
+#notesBtn{position:absolute;right:12px;bottom:12px;z-index:8;border:0;cursor:pointer;color:#fff;font-weight:700;font-size:13.5px;padding:10px 16px;border-radius:999px;
+ background:linear-gradient(135deg,#ff8a00,#ff3d77);box-shadow:0 6px 22px rgba(255,80,120,.45);animation:pulse 2.4s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 6px 22px rgba(255,80,120,.45)}50%{box-shadow:0 6px 34px rgba(255,140,60,.8)}}
+#notes{position:absolute;right:12px;bottom:62px;width:min(440px,calc(100% - 24px));height:min(calc(100% - 80px),640px);z-index:7;display:flex;flex-direction:column;
+ background:rgba(10,15,36,.94);border:1px solid rgba(140,170,255,.28);border-radius:16px;backdrop-filter:blur(12px);box-shadow:0 20px 60px rgba(0,0,0,.6);
+ transform:translateY(16px) scale(.97);transform-origin:bottom right;opacity:0;pointer-events:none;transition:.25s}
+#notes.open{opacity:1;pointer-events:auto;transform:none}
+.nhead{display:flex;align-items:center;gap:8px;padding:11px 14px 6px;font-weight:700}
+.nhead small{color:var(--acc);font-weight:600;font-size:12px}
+.nhead button{margin-left:auto;background:none;border:0;color:var(--mute);font-size:18px;cursor:pointer}
+.ntabs{display:flex;gap:4px;padding:0 10px 8px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.ntabs button{border:1px solid var(--line);background:none;color:var(--mute);padding:5px 10px;border-radius:8px;cursor:pointer;font-size:12px}
+.ntabs button.on{background:rgba(94,231,255,.14);color:#fff;border-color:rgba(94,231,255,.5)}
+.nbody{overflow:auto;padding:12px 16px 18px;font-size:13.5px;line-height:1.55}
+.nbody h3{font-size:14.5px;color:var(--acc);margin:12px 0 5px}
+.nbody h3:first-child{margin-top:0}
+.nbody ul{padding-left:18px}.nbody li{margin:3px 0}
+.nbody p{margin:4px 0}
+.f{font-family:'Cambria Math','Cambria','Times New Roman',serif;font-size:17px;background:rgba(94,231,255,.07);border:1px solid rgba(94,231,255,.25);border-radius:10px;padding:7px 10px;margin:7px 0;text-align:center}
+.f small{display:block;font-family:'Segoe UI',Arial,sans-serif;font-size:11.5px;color:var(--mute);margin-top:2px}
+.law{border-left:3px solid var(--acc2);background:rgba(176,124,255,.08);padding:6px 10px;border-radius:0 8px 8px 0;margin:7px 0}
+.tip{border-left:3px solid #ffb547;background:rgba(255,181,71,.08);padding:6px 10px;border-radius:0 8px 8px 0;margin:7px 0}
+table{border-collapse:collapse;width:100%;font-size:12.5px;margin:6px 0}
+td,th{border:1px solid var(--line);padding:4px 6px;text-align:left}
+th{background:rgba(94,231,255,.1);color:#cfefff}
+details.q{border:1px solid var(--line);border-radius:10px;padding:7px 10px;margin:7px 0;background:rgba(255,255,255,.03)}
+details.q summary{cursor:pointer;font-weight:600}
+details.q p{color:#bff5c8;margin-top:6px}
+.sol{background:rgba(255,255,255,.03);border:1px dashed var(--line);border-radius:10px;padding:8px 12px;margin:7px 0}
+#controls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-start;padding:10px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+#ctls{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;flex:1 1 560px}
+.ctl{display:flex;flex-direction:column;gap:3px;font-size:12px}
+.ctl label{color:var(--mute)}.ctl b{color:var(--acc)}
+input[type=range]{accent-color:#7c8cff;width:190px}
+select{background:#111a3a;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:5px 8px}
+.ck{font-size:12.5px;color:var(--mute);display:flex;align-items:center;gap:6px;cursor:pointer}
+.btnrow{display:flex;gap:6px;flex-wrap:wrap}
+#vals{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:6px;flex:1 1 380px}
+.chip{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:9px;padding:4px 9px}
+.chip span{display:block;font-size:10.5px;color:var(--mute)}
+.chip b{font-size:13px;font-weight:600}
+.chip.good{border-color:rgba(74,222,128,.55);background:rgba(74,222,128,.08)}
+.chip.badc{border-color:rgba(255,107,107,.55);background:rgba(255,107,107,.08)}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;box-shadow:0 0 8px currentColor}
+#keyidea{font-size:13px;color:#d6e6ff;padding:7px 12px;border-left:3px solid var(--acc);background:rgba(94,231,255,.06);border-radius:6px}
+@media (max-width:700px){.brand p{display:none} nav button{padding:6px 9px;font-size:12px} input[type=range]{width:150px}}
+@media (max-width:700px){#stage{min-height:min(560px,64vh)} #notesBtn{top:12px;bottom:auto;right:12px;padding:7px 12px;font-size:12px} #hint{display:none} #c2d{top:52px;height:calc(100% - 100px)}}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">⚛</div>
+ <div class="brand"><h1>Electromagnetic Radiation Lab</h1><p>Chemistry · Structure of Atom · interactive 2D + 3D simulations</p></div>
+ <nav id="nav"></nav>
+</header>
+<main>
+ <section id="stage">
+  <canvas id="c2d"></canvas>
+  <div id="three"></div>
+  <div class="vt"><button id="b2d" class="on">2D</button><button id="b3d">3D</button></div>
+  <div id="hint">🖱 Drag to rotate · scroll / ± to zoom</div>
+  <div id="toast"></div>
+  <div class="sbtns">
+   <button id="bPause">⏸ Pause</button>
+   <button id="bReset">↺ Reset</button>
+   <button id="bFull">⛶ Full screen</button>
+   <button class="only3d" id="bZin">＋</button>
+   <button class="only3d" id="bZout">－</button>
+   <button class="only3d" id="bRot">⟳ Auto-rotate</button>
+  </div>
+  <button id="notesBtn">📘 Notes · Laws · Formulae</button>
+  <aside id="notes">
+   <div class="nhead">📘 Notes &amp; Formulae <small id="nmod"></small><button id="nclose" title="Close">✕</button></div>
+   <div class="ntabs">
+    <button data-t="concept" class="on">Concept</button>
+    <button data-t="formula">Laws &amp; Formulae</button>
+    <button data-t="example">Solved Example</button>
+    <button data-t="quiz">Check Yourself</button>
+    <button data-t="sheet">📋 Full Formula Sheet</button>
+   </div>
+   <div class="nbody" id="nbody"></div>
+  </aside>
+ </section>
+ <div id="keyidea"></div>
+ <section id="controls"><div id="ctls"></div><div id="vals"></div></section>
+</main>
+
+<script>
+"use strict";
+/* =========================================================
+   CONSTANTS & HELPERS
+   ========================================================= */
+const PH={c:3.0e8,h:6.626e-34,e:1.602e-19,me:9.109e-31,k:1.381e-23,RH:109677,RJ:2.18e-18,b:2.898e-3};
+const TAU=Math.PI*2;
+const $=s=>document.querySelector(s);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+const SUP={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+function sci(x,d=3){
+ if(x===0)return '0'; if(!isFinite(x))return '∞';
+ let ex=Math.floor(Math.log10(Math.abs(x)));
+ if(ex>=-2&&ex<=4) return String(+x.toPrecision(d));
+ let m=+(x/Math.pow(10,ex)).toFixed(d-1);
+ if(Math.abs(m)>=10){m=+(m/10).toFixed(d-1);ex++;}
+ return m.toFixed(d-1)+' × 10'+String(ex).split('').map(c=>SUP[c]).join('');
+}
+function fmtLen(m){
+ const u=[[1e-12,'pm',1e12],[1e-9,'nm',1e9],[1e-6,'µm',1e6],[1e-3,'mm',1e3],[1e-2,'cm',1e2],[1,'m',1],[1e3,'km',1e-3]];
+ let pick=u[0]; for(const q of u){ if(m>=q[0]*0.9999) pick=q; }
+ if(m>=1e3) pick=u[6];
+ return (+(m*pick[2]).toPrecision(3))+' '+pick[1];
+}
+function wlRGB(nm){
+ if(nm<380) return [0.72,0.55,1];
+ if(nm>780) return [1,0.42,0.42];
+ let r=0,g=0,b=0;
+ if(nm<440){r=(440-nm)/60;b=1;}
+ else if(nm<490){g=(nm-440)/50;b=1;}
+ else if(nm<510){g=1;b=(510-nm)/20;}
+ else if(nm<580){r=(nm-510)/70;g=1;}
+ else if(nm<645){r=1;g=(645-nm)/65;}
+ else r=1;
+ let f=1; if(nm<420)f=0.55+0.45*(nm-380)/40; else if(nm>700)f=0.55+0.45*(780-nm)/80;
+ return [r*f,g*f,b*f];
+}
+const rgbCSS=(c,a=1)=>`rgba(${c[0]*255|0},${c[1]*255|0},${c[2]*255|0},${a})`;
+const wlCSS=(nm,a=1)=>rgbCSS(wlRGB(nm),a);
+function colourName(nm){ if(nm<380)return 'Ultraviolet (invisible)'; if(nm<425)return 'Violet'; if(nm<450)return 'Indigo'; if(nm<495)return 'Blue'; if(nm<570)return 'Green'; if(nm<590)return 'Yellow'; if(nm<620)return 'Orange'; if(nm<=780)return 'Red'; return 'Infrared (invisible)'; }
+function bbRGB(T){
+ const t=T/100; let r,g,b;
+ if(t<=66){r=255;g=99.4708025861*Math.log(t)-161.1195681661;}
+ else{r=329.698727446*Math.pow(t-60,-0.1332047592);g=288.1221695283*Math.pow(t-60,-0.0755148492);}
+ if(t>=66)b=255; else if(t<=19)b=0; else b=138.5177312231*Math.log(t-10)-305.0447927307;
+ return [clamp(r,0,255)/255,clamp(g,0,255)/255,clamp(b,0,255)/255];
+}
+function bbName(T){ if(T<1500)return 'Dull red'; if(T<2500)return 'Red'; if(T<3500)return 'Orange'; if(T<4600)return 'Yellow'; if(T<5600)return 'Yellowish-white'; if(T<6800)return 'White'; return 'Bluish-white'; }
+const planck=(nm,T)=>{const l=nm*1e-9; return 1/(Math.pow(l,5)*(Math.exp(PH.h*PH.c/(l*PH.k*T))-1));};
+
+/* ---------- 2D drawing helpers ---------- */
+let W=0,H=0,DPR=1;
+function bg2d(g){
+ g.clearRect(0,0,W,H);
+ g.strokeStyle='rgba(120,160,255,0.055)'; g.lineWidth=1; g.beginPath();
+ for(let x=0;x<W;x+=40){g.moveTo(x+.5,0);g.lineTo(x+.5,H);}
+ for(let y=0;y<H;y+=40){g.moveTo(0,y+.5);g.lineTo(W,y+.5);}
+ g.stroke();
+}
+function txt(g,s,x,y,o={}){
+ g.save(); g.fillStyle=o.c||'#e6ecff'; g.font=(o.w||'500')+' '+(o.s||13)+'px Segoe UI, Arial, sans-serif';
+ g.textAlign=o.a||'left'; g.textBaseline=o.b||'alphabetic';
+ if(o.a==='center'){ const mw=W-20, tw=g.measureText(s).width; if(tw>mw){ g.font=(o.w||'500')+' '+((o.s||13)*mw/tw).toFixed(1)+'px Segoe UI, Arial, sans-serif'; } }
+ if(o.glow){g.shadowColor=o.glow;g.shadowBlur=10;}
+ g.fillText(s,x,y); g.restore();
+}
+function arrow(g,x1,y1,x2,y2,col,w=2,hd=9){
+ const a=Math.atan2(y2-y1,x2-x1);
+ g.save(); g.strokeStyle=col; g.fillStyle=col; g.lineWidth=w;
+ g.beginPath(); g.moveTo(x1,y1); g.lineTo(x2-Math.cos(a)*hd*.6,y2-Math.sin(a)*hd*.6); g.stroke();
+ g.beginPath(); g.moveTo(x2,y2); g.lineTo(x2-hd*Math.cos(a-0.4),y2-hd*Math.sin(a-0.4)); g.lineTo(x2-hd*Math.cos(a+0.4),y2-hd*Math.sin(a+0.4)); g.closePath(); g.fill();
+ g.restore();
+}
+function rrect(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
+function squiggle(g,x,y,ang,len,amp,col,ph=0){
+ g.save(); g.translate(x,y); g.rotate(ang); g.strokeStyle=col; g.lineWidth=2; g.shadowColor=col; g.shadowBlur=8; g.beginPath();
+ for(let i=0;i<=len;i+=1){const env=Math.sin(Math.PI*i/len); g.lineTo(i-len, Math.sin(i*0.75+ph)*amp*env);} g.stroke(); g.restore();
+}
+function rainbowRect(g,x,y,w,h,nm0,nm1,a=1){
+ for(let i=0;i<w;i++){const nm=nm0+(nm1-nm0)*i/w; g.fillStyle=wlCSS(nm,a); g.fillRect(x+i,y,1.5,h);}
+}
+
+/* ---------- THREE helpers ---------- */
+const has3D=typeof THREE!=='undefined';
+let _glow=null;
+function glowTex(){ if(_glow)return _glow; const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
+ const gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.22,'rgba(255,255,255,.65)');gr.addColorStop(.5,'rgba(255,255,255,.18)');gr.addColorStop(1,'rgba(255,255,255,0)');
+ g.fillStyle=gr;g.fillRect(0,0,128,128);_glow=new THREE.CanvasTexture(c);return _glow;}
+function glowSprite(color,scale,op=1){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),color,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false}));s.scale.set(scale,scale,1);return s;}
+function label(text,color='#e6ecff',h=1.1){
+ const c=document.createElement('canvas'),g=c.getContext('2d');
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,depthWrite:false,depthTest:false}));
+ s.renderOrder=10;
+ s.set=(t,col)=>{ col=col||color; if(t===s._t&&col===s._c)return; s._t=t;s._c=col;
+  const fs=54; g.font=`600 ${fs}px Segoe UI, Arial`; const w=Math.ceil(g.measureText(t).width)+28;
+  c.width=w;c.height=Math.ceil(fs*1.4); g.font=`600 ${fs}px Segoe UI, Arial`; g.textBaseline='middle';
+  g.shadowColor='rgba(0,0,0,.95)';g.shadowBlur=12;g.fillStyle=col;g.fillText(t,14,c.height/2);
+  if(s.material.map)s.material.map.dispose(); const tx=new THREE.CanvasTexture(c); tx.minFilter=THREE.LinearFilter;
+  s.material.map=tx; s.material.needsUpdate=true; s.scale.set(h*w/c.height,h,1); };
+ s.set(text,color); return s;
+}
+function beam(p1,p2,color,rad,op=.85){
+ const dir=new THREE.Vector3().subVectors(p2,p1),len=dir.length();
+ const m=new THREE.Mesh(new THREE.CylinderGeometry(rad,rad,len,12,1,true),new THREE.MeshBasicMaterial({color,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false}));
+ m.position.copy(p1).addScaledVector(dir,.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize()); return m;
+}
+function stars(){const n=900,pos=new Float32Array(n*3);for(let i=0;i<n;i++){const r=150+Math.random()*150,th=Math.random()*TAU,ph=Math.acos(2*Math.random()-1);pos[i*3]=r*Math.sin(ph)*Math.cos(th);pos[i*3+1]=r*Math.cos(ph);pos[i*3+2]=r*Math.sin(ph)*Math.sin(th);}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));return new THREE.Points(g,new THREE.PointsMaterial({color:0x8899ff,size:.9,transparent:true,opacity:.7}));}
+function baseScene(){const s=new THREE.Scene();s.add(new THREE.AmbientLight(0xffffff,.55));const d=new THREE.DirectionalLight(0xffffff,.85);d.position.set(10,20,15);s.add(d);const d2=new THREE.DirectionalLight(0x88aaff,.35);d2.position.set(-12,-6,-10);s.add(d2);s.add(stars());return s;}
+function V(x,y,z){return new THREE.Vector3(x,y,z);}
+
+/* =========================================================
+   MODULE 1 — EM WAVE
+   ========================================================= */
+const waveMod={
+ id:'wave',name:'① EM Wave',
+ key:'💡 Light is a wave of electric (E) and magnetic (B) fields vibrating at 90° to each other and to the direction of travel. Every colour moves at the same speed c — a shorter λ simply means more waves pass per second (higher ν).',
+ def:{lam:550,amp:1,speed:1,showE:true,showB:true},
+ orbit:{theta:.75,phi:1.12,r:38,tx:0,ty:0,tz:0},
+ wt:0,
+ ui(){return S('lam','Wavelength λ',380,750,1)+S('amp','Amplitude',.3,1.4,.01)+S('speed','Slow-motion speed',.2,2,.05)+CK('showE','Electric field E')+CK('showB','Magnetic field B');},
+ fmt:{lam:v=>v+' nm',amp:v=>(+v).toFixed(2),speed:v=>(+v).toFixed(2)+'×'},
+ values(){const l=this.p.lam*1e-9,nu=PH.c/l;return [
+  ['Colour',`<span class="sw" style="background:${wlCSS(this.p.lam)};color:${wlCSS(this.p.lam)}"></span>${colourName(this.p.lam)}`],
+  ['Wavelength λ',sci(l)+' m'],['Frequency ν = c/λ',sci(nu)+' Hz'],['Wavenumber ν̄ = 1/λ',sci(1/(l*100))+' cm⁻¹'],
+  ['Time period T = 1/ν',sci(1/nu)+' s'],['Photon energy E = hν',sci(PH.h*nu)+' J'],['Energy in eV',(PH.h*nu/PH.e).toFixed(2)+' eV'],['Speed (all colours)','c = 3.0 × 10⁸ m/s']];},
+ step(dt){this.wt+=dt*this.p.speed;},
+ draw2D(g){
+  const p=this.p,t=this.wt; bg2d(g);
+  const x0=60,x1=W-40,my=H*0.54;
+  const lamPx=(70+(p.lam-380)/370*150)*clamp(W/1000,.6,1.3);
+  const k=TAU/lamPx,v=120,w=k*v,A=p.amp*Math.min(H*0.22,140);
+  const col=wlCSS(p.lam);
+  txt(g,'2D view — snapshot of a travelling electromagnetic wave',W/2,34,{a:'center',s:15,w:'600',c:'#cfe3ff'});
+  // axis
+  arrow(g,x0,my,x1+20,my,'rgba(220,230,255,.6)',1.5,10);
+  txt(g,'x → direction of propagation',x1-10,my+22,{a:'right',s:12,c:'#9aa8d6'});
+  arrow(g,x0,my+A+30,x0,my-A-40,'rgba(220,230,255,.4)',1.2,8);
+  txt(g,'Field',x0+6,my-A-34,{s:12,c:'#9aa8d6'});
+  const yE=x=>my-A*Math.sin(k*(x-x0)-w*t);
+  if(p.showB){ g.save(); g.setLineDash([6,5]); g.strokeStyle='rgba(90,170,255,.85)'; g.lineWidth=2; g.beginPath();
+   for(let x=x0;x<=x1;x+=2){const y=my-0.45*A*Math.sin(k*(x-x0)-w*t); x===x0?g.moveTo(x,y):g.lineTo(x,y);} g.stroke(); g.restore();
+   txt(g,'- - B (magnetic field): in phase with E, but vibrating perpendicular to the screen',x0+8,my+A+40,{s:11.5,c:'#7fc0ff'}); }
+  if(p.showE){
+   g.save(); g.strokeStyle=wlCSS(p.lam,.28); g.lineWidth=1;
+   for(let x=x0;x<=x1;x+=14){g.beginPath();g.moveTo(x,my);g.lineTo(x,yE(x));g.stroke();} g.restore();
+   g.save(); g.strokeStyle=col; g.lineWidth=3.2; g.shadowColor=col; g.shadowBlur=14; g.beginPath();
+   for(let x=x0;x<=x1;x+=1.5){x===x0?g.moveTo(x,yE(x)):g.lineTo(x,yE(x));} g.stroke(); g.restore();
+   txt(g,'E (electric field)',x0+8,my-A-14,{s:12,c:col,w:'600'});
+  }
+  // crest annotation
+  let uc=(((Math.PI/2+w*t)/k)%lamPx+lamPx)%lamPx; if(uc<30)uc+=lamPx;
+  const xc=x0+uc+lamPx*0.0;
+  if(xc+lamPx<x1-150){
+   const yb=my-A-34;
+   g.save(); g.strokeStyle='#ffe08a'; g.lineWidth=1.5; g.beginPath(); g.moveTo(xc,yb-6);g.lineTo(xc,yb+6);g.moveTo(xc,yb);g.lineTo(xc+lamPx,yb);g.moveTo(xc+lamPx,yb-6);g.lineTo(xc+lamPx,yb+6);g.stroke();
+   g.setLineDash([3,4]); g.strokeStyle='rgba(255,224,138,.45)'; g.beginPath(); g.moveTo(xc,yb);g.lineTo(xc,my-A);g.moveTo(xc+lamPx,yb);g.lineTo(xc+lamPx,my-A);g.stroke(); g.restore();
+   txt(g,'λ = '+p.lam+' nm',xc+lamPx/2,yb-8,{a:'center',s:13,c:'#ffe08a',w:'700'});
+   arrow(g,xc,my,xc,my-A+3,'#7dffb2',1.6,8); arrow(g,xc,my-A,xc,my-3,'#7dffb2',1.6,8);
+   txt(g,'Amplitude',xc+6,my-A/2,{s:11.5,c:'#7dffb2'});
+   txt(g,'crest',xc-8,my-A-4,{a:'right',s:11.5,c:'#9aa8d6'});
+   txt(g,'trough',xc+lamPx/2,my+A+16,{a:'center',s:11.5,c:'#9aa8d6'});
+  }
+  // observer
+  const xo=x1-110, ph=k*(xo-x0)-w*t, glow=Math.pow(Math.max(0,Math.sin(ph)),10);
+  g.save(); g.setLineDash([4,5]); g.strokeStyle='rgba(255,255,255,.35)'; g.beginPath(); g.moveTo(xo,my-A-50); g.lineTo(xo,my+A+40); g.stroke(); g.restore();
+  g.save(); g.fillStyle=wlCSS(p.lam,.25+.75*glow); g.shadowColor=col; g.shadowBlur=25*glow; g.beginPath(); g.arc(xo,my-A-62,9,0,TAU); g.fill(); g.restore();
+  txt(g,'fixed point',xo,my+A+56,{a:'center',s:11.5,c:'#9aa8d6'});
+  txt(g,'ν = '+sci(PH.c/(p.lam*1e-9))+' waves / s',xo,my+A+72,{a:'center',s:12,c:'#e6ecff',w:'600'});
+  txt(g,'Try it: shorten λ → crests pass the fixed point more often → higher frequency (c = νλ stays constant)',W/2,H-58,{a:'center',s:12,c:'#9aa8d6'});
+ },
+ build3D(s){
+  const N=80; this.X0=-18; this.X1=18;
+  const mk=(n,col,seg)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3));const m=new THREE.LineBasicMaterial({color:col,transparent:true,opacity:seg?.55:1});const o=seg?new THREE.LineSegments(g,m):new THREE.Line(g,m);s.add(o);return o;};
+  this.eSeg=mk(N*2,0xff4d6d,true); this.bSeg=mk(N*2,0x4dabff,true); this.eCur=mk(300,0xff6b81,false); this.bCur=mk(300,0x6ab8ff,false);
+  this.N=N;
+  this.ray=beam(V(-20,0,0),V(20,0,0),0xffffff,.13,.9); s.add(this.ray);
+  s.add(new THREE.ArrowHelper(V(1,0,0),V(19,0,0),3.5,0xffffff,1.2,.7));
+  s.add(new THREE.ArrowHelper(V(0,1,0),V(-20,0,0),6.5,0xff4d6d,1,.6));
+  s.add(new THREE.ArrowHelper(V(0,0,1),V(-20,0,0),6.5,0x4dabff,1,.6));
+  const pl1=new THREE.Mesh(new THREE.PlaneGeometry(40,11),new THREE.MeshBasicMaterial({color:0xff4d6d,transparent:true,opacity:.05,side:THREE.DoubleSide,depthWrite:false}));s.add(pl1);
+  const pl2=pl1.clone();pl2.material=pl1.material.clone();pl2.material.color.set(0x4dabff);pl2.rotation.x=-Math.PI/2;s.add(pl2);
+  const a=label('E – Electric field (y)','#ff8096',1.1);a.position.set(-19,7.4,0);s.add(a);
+  const b=label('B – Magnetic field (z)','#7fc4ff',1.1);b.position.set(-19,0,8);s.add(b);
+  const c=label('Direction of propagation (x)','#ffffff',1.05);c.position.set(19,2.4,0);s.add(c);
+  const d=label('E ⊥ B ⊥ direction of travel','#ffe08a',1);d.position.set(0,-7.5,0);s.add(d);
+  this.lamLine=mk(2,0xffe08a,false); this.lamLbl=label('λ','#ffe08a',1.1); s.add(this.lamLbl);
+ },
+ update3D(){
+  const p=this.p,t=this.wt,X0=this.X0,X1=this.X1,N=this.N;
+  const lam3=3+(p.lam-380)/370*5,k=TAU/lam3,w=k*4,A=p.amp*4;
+  const e=this.eSeg.geometry.attributes.position.array,b=this.bSeg.geometry.attributes.position.array;
+  for(let i=0;i<N;i++){const x=X0+(X1-X0)*i/(N-1),y=A*Math.sin(k*(x-X0)-w*t);
+   e.set([x,0,0,x,y,0],i*6); b.set([x,0,0,x,0,y],i*6);}
+  const ec=this.eCur.geometry.attributes.position.array,bc=this.bCur.geometry.attributes.position.array;
+  for(let i=0;i<300;i++){const x=X0+(X1-X0)*i/299,y=A*Math.sin(k*(x-X0)-w*t);ec.set([x,y,0],i*3);bc.set([x,0,y],i*3);}
+  [this.eSeg,this.bSeg,this.eCur,this.bCur].forEach(o=>o.geometry.attributes.position.needsUpdate=true);
+  this.eSeg.visible=this.eCur.visible=p.showE; this.bSeg.visible=this.bCur.visible=p.showB;
+  const c=wlRGB(p.lam); this.ray.material.color.setRGB(c[0],c[1],c[2]);
+  let uc=(((Math.PI/2+w*t)/k)%lam3+lam3)%lam3; if(uc<1)uc+=lam3; const xc=X0+uc;
+  const la=this.lamLine.geometry.attributes.position.array; la.set([xc,A+1.2,0,xc+lam3,A+1.2,0]); this.lamLine.geometry.attributes.position.needsUpdate=true;
+  this.lamLbl.position.set(xc+lam3/2,A+2.2,0); this.lamLbl.set('λ = '+p.lam+' nm');
+ },
+ notes:{
+ concept:`<h3>What is electromagnetic radiation?</h3>
+<p>It is <b>energy that travels as waves of electric and magnetic fields</b>. James Clerk Maxwell (1870) showed that a moving charged particle produces these oscillating fields.</p>
+<ul><li>The electric field (E) and magnetic field (B) vibrate <b>perpendicular to each other</b> and <b>perpendicular to the direction of travel</b>, so these are <b>transverse waves</b>.</li>
+<li>They need <b>no medium</b> and can travel through vacuum. Light from the Sun reaches us through empty space.</li>
+<li>In vacuum, all EM waves travel at the <b>same speed</b>: c = 3.0 × 10⁸ m s⁻¹.</li></ul>
+<h3>Characteristics of a wave</h3>
+<table><tr><th>Quantity</th><th>Meaning</th><th>SI unit</th></tr>
+<tr><td>Wavelength (λ)</td><td>Distance between two neighbouring crests (or troughs)</td><td>m (also nm, Å, pm)</td></tr>
+<tr><td>Frequency (ν)</td><td>Number of waves passing a point in 1 second</td><td>Hz = s⁻¹</td></tr>
+<tr><td>Wavenumber (ν̄)</td><td>Number of wavelengths per unit length</td><td>m⁻¹ (commonly cm⁻¹)</td></tr>
+<tr><td>Amplitude</td><td>Height of a crest or depth of a trough; it decides brightness (intensity)</td><td>—</td></tr>
+<tr><td>Time period (T)</td><td>Time taken for one complete wave</td><td>s</td></tr></table>
+<div class="tip">🧪 <b>Try it:</b> move the λ slider. The wave's speed doesn't change, but the number of crests passing the fixed point each second does. That's c = νλ in action.</div>`,
+ formula:`<div class="law"><b>Maxwell's EM wave theory:</b> light is made of oscillating electric and magnetic fields that travel at speed c.</div>
+<div class="f">c = ν λ<small>speed = frequency × wavelength</small></div>
+<div class="f">ν̄ = 1 / λ = ν / c<small>wavenumber</small></div>
+<div class="f">T = 1 / ν<small>time period</small></div>
+<h3>Units you must know</h3>
+<table><tr><td>1 nm</td><td>10⁻⁹ m</td></tr><tr><td>1 Å (angstrom)</td><td>10⁻¹⁰ m</td></tr><tr><td>1 pm</td><td>10⁻¹² m</td></tr><tr><td>1 Hz</td><td>1 s⁻¹</td></tr><tr><td>1 cm⁻¹</td><td>100 m⁻¹</td></tr></table>
+<div class="tip">ν ∝ 1/λ: if the wavelength doubles, the frequency halves.</div>`,
+ example:`<div class="sol"><b>Q1.</b> The Vividh Bharati station of All India Radio broadcasts at 1368 kHz. Find the wavelength.<br>
+<b>Sol:</b> λ = c/ν = (3.0 × 10⁸ m s⁻¹)/(1368 × 10³ s⁻¹) = <b>219.3 m</b> (a radio wave)</div>
+<div class="sol"><b>Q2.</b> Find the wavenumber and frequency of yellow light of wavelength 5800 Å.<br>
+<b>Sol:</b> λ = 5800 × 10⁻¹⁰ m = 5.8 × 10⁻⁷ m<br>
+ν̄ = 1/λ = 1.724 × 10⁶ m⁻¹ = <b>1.724 × 10⁴ cm⁻¹</b><br>
+ν = c/λ = 3.0 × 10⁸ / 5.8 × 10⁻⁷ = <b>5.17 × 10¹⁴ Hz</b></div>`,
+ quiz:[['Which travels faster in vacuum, red light or violet light?','Neither. Both travel at c = 3.0 × 10⁸ m/s. Only λ and ν differ.'],['If the wavelength of a radiation is doubled, what happens to its frequency?','It is halved, because ν = c/λ.'],['What is the angle between E and B in an EM wave?','90°. Both are also perpendicular to the direction of propagation.'],['Do EM waves need a medium to travel?','No. They can travel through vacuum.']]
+ }
+};
+
+/* =========================================================
+   MODULE 2 — EM SPECTRUM
+   ========================================================= */
+const REG=[
+ {n:'Gamma rays',lo:-15,hi:-11,col:'#ff4fd8',src:'Radioactive nuclei, nuclear reactions',use:'Cancer radiotherapy, sterilising tools'},
+ {n:'X-rays',lo:-11,hi:-8,col:'#a974ff',src:'Fast electrons striking a metal target',use:'Bone imaging, airport baggage scanners'},
+ {n:'Ultraviolet',lo:-8,hi:Math.log10(4e-7),col:'#6f6bff',src:'The Sun, mercury lamps',use:'Sterilising water, causes sun-tan'},
+ {n:'Visible',lo:Math.log10(4e-7),hi:Math.log10(7.5e-7),col:null,src:'The Sun, bulbs, flames',use:'Vision, photosynthesis'},
+ {n:'Infrared',lo:Math.log10(7.5e-7),hi:-3,col:'#ff6a3d',src:'Hot bodies (heat radiation)',use:'TV remote, night vision, heaters'},
+ {n:'Microwaves',lo:-3,hi:-1,col:'#ffb347',src:'Magnetron / klystron tubes',use:'Microwave oven, radar, Wi-Fi, mobile'},
+ {n:'Radio waves',lo:-1,hi:6,col:'#ffd95e',src:'Oscillating circuits, antennas',use:'Radio and TV broadcasting'}];
+const regionOf=m=>{const L=Math.log10(m);return REG.find(r=>L>=r.lo&&L<r.hi)||REG[6];};
+const specMod={
+ id:'spec',name:'② EM Spectrum',
+ key:'💡 The EM spectrum arranges all radiations by wavelength. Moving from radio waves to gamma rays, λ decreases while ν and photon energy increase. Visible light, VIBGYOR, is only a tiny slice (400–750 nm).',
+ def:{L:Math.log10(5.5e-7)},
+ orbit:{theta:.3,phi:1.28,r:33,tx:2,ty:-1.5,tz:0},
+ wt:0,
+ ui(){return S('L','Wavelength (log scale)',-12.5,1.5,.005)+BTNS([['g','γ-ray'],['x','X-ray'],['uv','UV'],['vis','Visible'],['ir','IR'],['mw','Microwave'],['rw','Radio']]);},
+ fmt:{L:v=>fmtLen(Math.pow(10,v))},
+ actions:{g(){setCtl('L',-12)},x(){setCtl('L',-10)},uv(){setCtl('L',Math.log10(2.5e-7))},vis(){setCtl('L',Math.log10(5.5e-7))},ir(){setCtl('L',-5)},mw(){setCtl('L',-2)},rw(){setCtl('L',0)}},
+ values(){const m=Math.pow(10,this.p.L),r=regionOf(m),nu=PH.c/m,E=PH.h*nu,nm=m*1e9;
+  return [['Region',r.n==='Visible'?`<span class="sw" style="background:${wlCSS(nm)};color:${wlCSS(nm)}"></span>Visible (${colourName(nm)})`:r.n],['Wavelength λ',fmtLen(m)+'  ('+sci(m)+' m)'],['Frequency ν',sci(nu)+' Hz'],['Wavenumber ν̄',sci(1/(m*100))+' cm⁻¹'],['Photon energy',sci(E)+' J'],['Energy in eV',sci(E/PH.e)+' eV'],['Produced by',r.src],['Used for',r.use]];},
+ step(dt){this.wt+=dt;},
+ draw2D(g){
+  bg2d(g); const L=this.p.L,m=Math.pow(10,L),nm=m*1e9,r=regionOf(m);
+  const x0=50,x1=W-50,y0=78,bh=46,Lmin=-12.5,Lmax=1.5,X=l=>x0+(l-Lmin)/(Lmax-Lmin)*(x1-x0);
+  txt(g,'The Electromagnetic Spectrum (logarithmic scale)',W/2,34,{a:'center',s:15,w:'600',c:'#cfe3ff'});
+  REG.forEach(rg=>{const a=X(Math.max(rg.lo,Lmin)),b=X(Math.min(rg.hi,Lmax)); if(b<=a)return;
+   if(rg.col){g.fillStyle=rg.col+'88';g.fillRect(a,y0,b-a,bh);} else rainbowRect(g,a,y0,b-a,bh,400,750);
+   g.strokeStyle='rgba(255,255,255,.35)';g.strokeRect(a+.5,y0+.5,b-a,bh);
+   g.font='600 12px Segoe UI'; const tw=g.measureText(rg.n).width;
+   if(tw+8<b-a) txt(g,rg.n,(a+b)/2,y0+bh/2+4,{a:'center',s:12,w:'600',c:'#0b0f22'});
+   else txt(g,rg.n,(a+b)/2,y0-8,{a:'center',s:11.5,w:'700',c:'#fff'}); });
+  const step=W<800?2:1;
+  for(let l=-12;l<=1;l+=step){const x=X(l); g.strokeStyle='rgba(255,255,255,.5)';g.beginPath();g.moveTo(x,y0+bh);g.lineTo(x,y0+bh+6);g.stroke();
+   txt(g,fmtLen(Math.pow(10,l)),x,y0+bh+19,{a:'center',s:10.5,c:'#cfe3ff'});
+   if((l-(-12))%(2*step)===0) txt(g,sci(PH.c/Math.pow(10,l),1)+' Hz',x,y0+bh+33,{a:'center',s:10,c:'#8f9cc8'});}
+  arrow(g,x1-30,y0+bh+50,x0+40,y0+bh+50,'#ff9bd8',1.5,8); txt(g,'Increasing frequency ν and energy E',x0+48,y0+bh+46,{s:11.5,c:'#ff9bd8'});
+  txt(g,'Increasing wavelength λ →',x1-34,y0+bh+64,{a:'right',s:11.5,c:'#ffd95e'});
+  // marker
+  const mx=X(L); g.save(); g.shadowColor='#fff';g.shadowBlur=12; g.fillStyle='#fff';
+  g.beginPath();g.moveTo(mx,y0-2);g.lineTo(mx-7,y0-14);g.lineTo(mx+7,y0-14);g.closePath();g.fill();
+  g.fillRect(mx-1,y0,2,bh); g.restore();
+  // visible zoom
+  const zy=y0+bh+82,zw=Math.min(520,W-120),zx=(W-zw)/2;
+  const va=X(Math.log10(4e-7)),vb=X(Math.log10(7.5e-7));
+  g.strokeStyle='rgba(255,255,255,.25)';g.beginPath();g.moveTo(va,y0+bh);g.lineTo(zx,zy);g.moveTo(vb,y0+bh);g.lineTo(zx+zw,zy);g.stroke();
+  rainbowRect(g,zx,zy,zw,24,400,750);
+  const VZ=n=>zx+(n-400)/350*zw;
+  [[410,'V'],[440,'I'],[475,'B'],[530,'G'],[580,'Y'],[610,'O'],[690,'R']].forEach(([n,c])=>txt(g,c,VZ(n),zy+17,{a:'center',s:12,w:'800',c:'#0b0f22'}));
+  [400,500,600,700].forEach(n=>txt(g,n+' nm',VZ(n),zy+38,{a:'center',s:10.5,c:'#cfe3ff'}));
+  txt(g,'Visible light zoomed in (VIBGYOR)',W/2,zy-6,{a:'center',s:11.5,c:'#9aa8d6'});
+  if(nm>=400&&nm<=750){const zx2=VZ(nm);g.save();g.fillStyle='#fff';g.shadowColor='#fff';g.shadowBlur=10;g.fillRect(zx2-1.5,zy-4,3,32);g.restore();}
+  // wave preview
+  const by0=zy+56,by1=H-50; if(by1-by0>60){
+   rrect(g,x0,by0,x1-x0,by1-by0,12); g.fillStyle='rgba(255,255,255,.03)';g.fill();g.strokeStyle='rgba(120,160,255,.2)';g.stroke();
+   const col=r.n==='Visible'?wlCSS(nm):r.col; const mid=(by0+by1)/2,A=(by1-by0)*0.28;
+   const px=4*Math.pow(10,(L-Lmin)/(Lmax-Lmin)*2.2),k=TAU/px,v=90;
+   const ex1=x1-110;
+   g.save();g.beginPath();g.rect(x0+10,by0,ex1-x0-20,by1-by0);g.clip();
+   g.strokeStyle=col;g.lineWidth=2.2;g.shadowColor=col;g.shadowBlur=10;g.beginPath();
+   for(let x=x0+10;x<=ex1-10;x+=.7){const y=mid-A*Math.sin(k*(x-x0)-k*v*this.wt);x===x0+10?g.moveTo(x,y):g.lineTo(x,y);} g.stroke();g.restore();
+   txt(g,'Wave at this λ (drawing not to scale): shorter λ ⇒ more crests ⇒ higher ν ⇒ more energetic photons',x0+16,by0+18,{s:11.5,c:'#9aa8d6'});
+   const Ee=1.2408e-6/m,f=clamp((Math.log10(Ee)+7.5)/13,0,1),mbx=x1-70,mby0=by0+28,mby1=by1-24;
+   rrect(g,mbx,mby0,26,mby1-mby0,6);g.fillStyle='rgba(255,255,255,.06)';g.fill();
+   const gr=g.createLinearGradient(0,mby1,0,mby0);gr.addColorStop(0,'#ffd95e');gr.addColorStop(.5,'#ff6a3d');gr.addColorStop(1,'#ff4fd8');
+   g.fillStyle=gr; rrect(g,mbx,mby1-(mby1-mby0)*f,26,(mby1-mby0)*f,6); g.fill();
+   txt(g,'Photon',mbx+13,mby0-14,{a:'center',s:10.5,c:'#9aa8d6'}); txt(g,'energy',mbx+13,mby0-3,{a:'center',s:10.5,c:'#9aa8d6'});
+   txt(g,sci(Ee,2)+' eV',mbx+13,mby1+15,{a:'center',s:10.5,c:'#fff'});
+  }
+ },
+ build3D(s){
+  const geo=new THREE.CylinderGeometry(3.2,3.2,6,3,1);geo.rotateX(-Math.PI/2);
+  const prism=new THREE.Mesh(geo,new THREE.MeshPhongMaterial({color:0x9fd4ff,transparent:true,opacity:.25,shininess:140,specular:0xffffff,side:THREE.DoubleSide,depthWrite:false}));
+  s.add(prism); s.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo),new THREE.LineBasicMaterial({color:0xcfeeff})));
+  const inP=V(-1.45,.75,0),outP=V(1.45,.55,0);
+  s.add(beam(V(-18,-2.2,0),inP,0xffffff,.16,.95));
+  s.add(beam(inP,outP,0xffffff,.22,.35));
+  const scr=new THREE.Mesh(new THREE.BoxGeometry(.25,13,9),new THREE.MeshPhongMaterial({color:0x1a2040}));scr.position.set(16.2,-3.2,0);s.add(scr);
+  this.cols=[[700,'Red'],[610,'Orange'],[580,'Yellow'],[530,'Green'],[470,'Blue'],[440,'Indigo'],[410,'Violet']];
+  this.beams=[];
+  const mkBeam=(nm,i,name,col)=>{const y=-1.3-i*0.78,end=V(16,y,0);const b=beam(outP,end,col,.09,.75);s.add(b);
+   const dot=new THREE.Mesh(new THREE.PlaneGeometry(.6,.6),new THREE.MeshBasicMaterial({color:col}));dot.rotation.y=-Math.PI/2;dot.position.set(16.05,y,0);s.add(dot);
+   const lb=label(name,'#'+new THREE.Color(col).getHexString(),.72);lb.position.set(18.6,y,0);s.add(lb);this.beams.push({nm,b,lb});};
+  this.cols.forEach(([nm,n],i)=>{const c=wlRGB(nm);mkBeam(nm,i,n,new THREE.Color(c[0],c[1],c[2]));});
+  mkBeam(320,-1.2,'IR (invisible)',new THREE.Color(.5,.12,.12)); this.beams[7].nm=1000;
+  mkBeam(320,7.3,'UV (invisible)',new THREE.Color(.35,.25,.6));
+  this.beams.forEach(b=>b.b.material.opacity=.6);
+  const l1=label('White light','#ffffff',1);l1.position.set(-14,-.6,0);s.add(l1);
+  const l2=label('Glass prism','#cfeeff',1);l2.position.set(0,4.6,0);s.add(l2);
+  const l3=label('Dispersion: violet bends most, red least','#ffe08a',.95);l3.position.set(6,6.8,0);s.add(l3);
+  this.sel=label('','#fff',1);this.sel.position.set(8,-11,0);s.add(this.sel);
+ },
+ update3D(){
+  const m=Math.pow(10,this.p.L),nm=m*1e9,r=regionOf(m);
+  let best=-1;
+  if(r.n==='Visible'){let d=1e9;this.cols.forEach(([c],i)=>{if(Math.abs(c-nm)<d){d=Math.abs(c-nm);best=i;}});}
+  else if(r.n==='Infrared')best=7; else if(r.n==='Ultraviolet')best=8;
+  this.beams.forEach((b,i)=>{const on=i===best;b.b.material.opacity=on?1:(i>=7?.25:.5);b.b.scale.set(on?2.4:1,1,on?2.4:1);});
+  this.sel.set(best>=0&&best<7?`Your λ = ${Math.round(nm)} nm → ${colourName(nm)} ray`:best>=7?`Your λ = ${fmtLen(m)} → ${r.n}: invisible to the eye`:`${r.n} (${fmtLen(m)}): far outside what a prism shows`, best>=0&&best<7?wlCSS(nm):'#ffe08a');
+ },
+ notes:{
+ concept:`<h3>Electromagnetic spectrum</h3>
+<p>Electromagnetic radiations come in many wavelengths. Arranged in order of wavelength (or frequency), they make up the <b>electromagnetic spectrum</b>.</p>
+<table><tr><th>Region</th><th>Approx. λ</th><th>Example use</th></tr>
+<tr><td>Radio waves</td><td>&gt; 10 cm</td><td>Broadcasting</td></tr>
+<tr><td>Microwaves</td><td>1 mm – 10 cm</td><td>Radar, ovens</td></tr>
+<tr><td>Infrared</td><td>750 nm – 1 mm</td><td>Heat, TV remote</td></tr>
+<tr><td>Visible</td><td>400 – 750 nm</td><td>Seeing</td></tr>
+<tr><td>Ultraviolet</td><td>10 – 400 nm</td><td>Sterilisation</td></tr>
+<tr><td>X-rays</td><td>10 pm – 10 nm</td><td>Imaging</td></tr>
+<tr><td>Gamma rays</td><td>&lt; 10 pm</td><td>Radiotherapy</td></tr></table>
+<div class="tip">The boundaries are approximate. Regions overlap slightly.</div>
+<h3>Remember the order</h3>
+<p>Increasing <b>frequency and energy</b>:<br><b>Radio &lt; Microwave &lt; IR &lt; Visible &lt; UV &lt; X-ray &lt; γ-ray</b></p>
+<p>Increasing <b>wavelength</b> runs in the opposite direction.</p>
+<p>In visible light: <b>Violet</b> has the shortest λ and highest energy, and <b>Red</b> has the longest λ and lowest energy (VIBGYOR).</p>
+<h3>3D view: the prism</h3><p>A glass prism splits white light into its colours (<b>dispersion</b>). Violet bends the most and red the least. This continuous band of colours is a <b>continuous spectrum</b>.</p>`,
+ formula:`<div class="f">c = ν λ</div>
+<div class="f">E = h ν = h c / λ = h c ν̄<small>energy of one photon</small></div>
+<div class="f">E (in eV) ≈ 1240 / λ (in nm)<small>quick shortcut</small></div>
+<div class="f">1 eV = 1.602 × 10⁻¹⁹ J</div>
+<div class="law">Energy ∝ frequency ∝ 1/wavelength. A γ-ray photon carries millions of times more energy than a radio photon.</div>`,
+ example:`<div class="sol"><b>Q.</b> Calculate the energy of one photon of violet light (λ = 400 nm).<br>
+<b>Sol:</b> E = hc/λ = (6.626 × 10⁻³⁴ × 3.0 × 10⁸) / (400 × 10⁻⁹)<br>= <b>4.97 × 10⁻¹⁹ J</b> ≈ <b>3.10 eV</b></div>
+<div class="sol"><b>Q.</b> Which has more energy per photon, a microwave (λ = 1 cm) or an X-ray (λ = 1 nm)?<br>
+<b>Sol:</b> E ∝ 1/λ, so the X-ray photon has 10⁷ times more energy.</div>`,
+ quiz:[['Arrange in increasing order of frequency: X-rays, IR, radio waves, UV.','Radio waves < IR < UV < X-rays'],['Which colour of visible light has the highest energy per photon?','Violet, because it has the shortest wavelength.'],['Which region does a TV remote use?','Infrared (IR).'],['Which part of the spectrum is absorbed by the ozone layer?','Ultraviolet (UV).']]
+ }
+};
+
+/* =========================================================
+   MODULE 3 — BLACK BODY RADIATION
+   ========================================================= */
+const bbMod={
+ id:'bb',name:'③ Black Body',
+ key:'💡 A hot body glows. As its temperature rises, its colour shifts from red → orange → yellow → white → blue, and the peak of its radiation moves to shorter λ. Max Planck explained this with energy packets called quanta: E = hν.',
+ def:{T:5000,ref:true},
+ orbit:{theta:.5,phi:1.2,r:30,tx:0,ty:0,tz:0},
+ ui(){return S('T','Temperature T',1000,10000,50)+CK('ref','Show cooler curves')+BTNS([['c','🕯 Candle 1900 K'],['b','💡 Bulb 2800 K'],['s','☀ Sun 5800 K'],['st','⭐ Blue star 9500 K']]);},
+ fmt:{T:v=>v+' K'},
+ actions:{c(){setCtl('T',1900)},b(){setCtl('T',2800)},s(){setCtl('T',5800)},st(){setCtl('T',9500)}},
+ values(){const T=this.p.T,lm=PH.b/T,nm=lm*1e9,c=bbRGB(T);return [['Temperature',T+' K  ('+(T-273)+' °C)'],['Glows',`<span class="sw" style="background:${rgbCSS(c)};color:${rgbCSS(c)}"></span>${bbName(T)}`],['Peak λmax = b/T',fmtLen(lm)],['Peak lies in',nm<380?'Ultraviolet':nm>750?'Infrared':'Visible ('+colourName(nm)+')'],['Photon energy at peak',(1240.8/nm).toFixed(2)+' eV'],['Power radiated ∝ T⁴',(Math.pow(T/1000,4)).toFixed(0)+' × that at 1000 K']];},
+ draw2D(g){
+  bg2d(g); const T=this.p.T;
+  const side=W>760?200:0;
+  const gx0=70,gx1=W-40-side,gy0=70,gy1=H-84,X=l=>gx0+l/3000*(gx1-gx0);
+  txt(g,'Black body radiation curve: intensity vs wavelength',(gx0+gx1)/2,34,{a:'center',s:15,w:'600',c:'#cfe3ff'});
+  for(let l=380;l<750;l+=2){g.fillStyle=wlCSS(l,.16);g.fillRect(X(l),gy0,X(l+2)-X(l)+.5,gy1-gy0);}
+  txt(g,'Visible',X(565),gy0+14,{a:'center',s:11,c:'#fff'}); txt(g,'UV',X(190),gy0+14,{a:'center',s:11,c:'#b8a4ff'}); txt(g,'Infrared',X(1600),gy0+14,{a:'center',s:11,c:'#ff9a8a'});
+  g.strokeStyle='rgba(220,230,255,.6)';g.lineWidth=1.3;g.beginPath();g.moveTo(gx0,gy0-6);g.lineTo(gx0,gy1);g.lineTo(gx1+8,gy1);g.stroke();
+  for(let l=0;l<=3000;l+=500){txt(g,l,X(l),gy1+16,{a:'center',s:10.5,c:'#cfe3ff'});}
+  txt(g,'Wavelength λ (nm) →',(gx0+gx1)/2,gy1+34,{a:'center',s:12,c:'#9aa8d6'});
+  g.save();g.translate(gx0-24,(gy0+gy1)/2);g.rotate(-Math.PI/2);txt(g,'Intensity →',0,0,{a:'center',s:12,c:'#9aa8d6'});g.restore();
+  const lm=PH.b/T*1e9,peak=planck(lm,T),ys=peak*1.15,Y=v=>gy1-(v/ys)*(gy1-gy0);
+  const curve=(TT)=>{const pts=[];for(let l=40;l<=3000;l+=6)pts.push([X(l),Math.max(gy0,Y(planck(l,TT)))]);return pts;};
+  if(this.p.ref){ for(let Tr=Math.ceil((T-999)/1000)*1000-1000;Tr>=2000;Tr-=1000){ if(Tr>=T)continue; const c=bbRGB(Tr),pts=curve(Tr);
+    g.strokeStyle=rgbCSS(c,.55);g.lineWidth=1.4;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();
+    const lp=PH.b/Tr*1e9; txt(g,Tr+' K',X(lp),Y(planck(lp,Tr))-6,{a:'center',s:10.5,c:rgbCSS(c,.9)}); }
+   g.save();g.setLineDash([4,4]);g.strokeStyle='rgba(255,255,255,.4)';g.beginPath();let st=false;
+   for(let TT=1500;TT<=T;TT+=50){const lp=PH.b/TT*1e9,x=X(lp),y=Y(planck(lp,TT));if(lp>3000)continue;st?g.lineTo(x,y):g.moveTo(x,y);st=true;}g.stroke();g.restore(); }
+  const c=bbRGB(T),pts=curve(T);
+  const gr=g.createLinearGradient(0,gy0,0,gy1);gr.addColorStop(0,rgbCSS(c,.45));gr.addColorStop(1,rgbCSS(c,.02));
+  g.fillStyle=gr;g.beginPath();g.moveTo(pts[0][0],gy1);pts.forEach(p=>g.lineTo(p[0],p[1]));g.lineTo(pts[pts.length-1][0],gy1);g.closePath();g.fill();
+  g.save();g.strokeStyle=rgbCSS(c);g.lineWidth=3;g.shadowColor=rgbCSS(c);g.shadowBlur=12;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();g.restore();
+  if(lm<=3000){const px=X(lm),py=Y(peak);g.save();g.setLineDash([5,4]);g.strokeStyle='#ffe08a';g.beginPath();g.moveTo(px,py);g.lineTo(px,gy1);g.stroke();g.restore();
+   g.fillStyle='#ffe08a';g.beginPath();g.arc(px,py,5,0,TAU);g.fill(); txt(g,'λmax = '+Math.round(lm)+' nm',px+8,py-8,{s:12.5,w:'700',c:'#ffe08a'});}
+  if(side){ const cx=W-20-side/2,cy=150,br=clamp((T-700)/2600,.15,1);
+   const rg=g.createRadialGradient(cx,cy,0,cx,cy,90);rg.addColorStop(0,rgbCSS([1,1,1],br));rg.addColorStop(.25,rgbCSS(c,br));rg.addColorStop(.55,rgbCSS(c,.25*br));rg.addColorStop(1,rgbCSS(c,0));
+   g.fillStyle=rg;g.beginPath();g.arc(cx,cy,90,0,TAU);g.fill();
+   txt(g,'Hot body at '+T+' K',cx,cy+100,{a:'center',s:13,w:'600'}); txt(g,'Glows: '+bbName(T),cx,cy+118,{a:'center',s:12.5,c:rgbCSS(c)});
+   txt(g,"Wien's law",cx,cy+150,{a:'center',s:12,w:'700',c:'#b07cff'});
+   txt(g,'λmax × T = 2.898 × 10⁻³ m K',cx,cy+168,{a:'center',s:11.5,c:'#e6ecff'});
+   txt(g,'Higher T → peak moves left',cx,cy+192,{a:'center',s:11.5,c:'#9aa8d6'});
+   txt(g,'and the curve grows taller',cx,cy+208,{a:'center',s:11.5,c:'#9aa8d6'});}
+ },
+ build3D(s){
+  this.sph=new THREE.Mesh(new THREE.SphereGeometry(3,48,32),new THREE.MeshBasicMaterial({color:0xffffff}));s.add(this.sph);
+  this.glow=glowSprite(0xffffff,16,.9);s.add(this.glow);
+  const N=700;this.N=N;const pos=new Float32Array(N*3),col=new Float32Array(N*3);this.vel=[];this.rad=new Float32Array(N);
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));
+  this.pts=new THREE.Points(g,new THREE.PointsMaterial({size:.9,vertexColors:true,map:glowTex(),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));s.add(this.pts);
+  for(let i=0;i<N;i++){this.vel.push(new THREE.Vector3());this.respawn(i,true);}
+  const grid=new THREE.GridHelper(40,20,0x334477,0x1c2650);grid.position.y=-7;s.add(grid);
+  this.lbl=label('','#fff',1.2);this.lbl.position.set(0,6.2,0);s.add(this.lbl);
+  const l2=label('Each dot = a photon (quantum, E = hν). Dim red dots = infrared','#9aa8d6',.8);l2.position.set(0,-8.6,0);s.add(l2);
+ },
+ respawn(i,init){const T=this.p.T,lp=PH.b/T*1e9,pk=planck(lp,T);let l=500;
+  for(let k=0;k<25;k++){const c=200+Math.random()*2800;if(Math.random()<planck(c,T)/pk){l=c;break;}}
+  const d=new THREE.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize();this.vel[i].copy(d);
+  this.rad[i]=init?3+Math.random()*22:3;
+  const c=l>780?[.45,.06,.06]:wlRGB(l);const ca=this.pts.geometry.attributes.color.array;ca[i*3]=c[0];ca[i*3+1]=c[1];ca[i*3+2]=c[2];
+ },
+ update3D(t,dt){
+  const T=this.p.T,c=bbRGB(T),br=clamp((T-700)/2600,.12,1);
+  this.sph.material.color.setRGB(lerp(c[0]*.35,Math.min(1,c[0]+.15),br),lerp(c[1]*.35,Math.min(1,c[1]+.15),br),lerp(c[2]*.35,Math.min(1,c[2]+.15),br));
+  this.glow.material.color.setRGB(c[0],c[1],c[2]);this.glow.material.opacity=.25+.75*br;const sc=10+10*br;this.glow.scale.set(sc,sc,1);
+  const act=Math.floor(this.N*clamp(Math.pow(T/10000,1.6),.06,1));this.pts.geometry.setDrawRange(0,act);
+  const pa=this.pts.geometry.attributes.position.array;
+  for(let i=0;i<act;i++){this.rad[i]+=dt*7;if(this.rad[i]>26)this.respawn(i,false);const v=this.vel[i],r=this.rad[i];pa[i*3]=v.x*r;pa[i*3+1]=v.y*r;pa[i*3+2]=v.z*r;}
+  this.pts.geometry.attributes.position.needsUpdate=true;this.pts.geometry.attributes.color.needsUpdate=true;
+  this.lbl.set(`T = ${T} K · glows ${bbName(T).toLowerCase()} · λmax = ${Math.round(PH.b/T*1e9)} nm`,rgbCSS(c));
+ },
+ notes:{
+ concept:`<h3>What is a black body?</h3>
+<p>An <b>ideal black body</b> absorbs <b>all</b> the radiation that falls on it and, when heated, emits radiation of <b>all frequencies</b>. A hollow cavity with a tiny hole behaves almost like one.</p>
+<h3>What we observe</h3>
+<ul><li>A heated iron rod glows <b>dull red</b>, then <b>orange-yellow</b>, then <b>white</b>. Very hot stars look <b>blue-white</b>.</li>
+<li>As T increases, the <b>peak (λmax) shifts to shorter wavelength</b> and the total radiation increases sharply.</li>
+<li>The colour and spectrum depend only on <b>temperature</b>, not on the material.</li></ul>
+<h3>Why it mattered</h3>
+<p>Classical wave theory could not explain the shape of this curve. In 1900 <b>Max Planck</b> proposed that atoms emit or absorb energy only in <b>small discrete packets called quanta</b>, not continuously. A quantum of light is called a <b>photon</b>.</p>
+<div class="law"><b>Planck's quantum theory</b><br>1. Energy is emitted or absorbed discontinuously, in packets (quanta).<br>2. The energy of each quantum is proportional to frequency: E ∝ ν, so E = hν.<br>3. A body can emit or absorb only whole-number multiples of a quantum: E = nhν (n = 1, 2, 3 …). Energy is <b>quantised</b>.</div>`,
+ formula:`<div class="f">E = h ν<small>energy of one quantum (photon)</small></div>
+<div class="f">E = n h ν &nbsp; (n = 1, 2, 3 …)<small>energy is quantised</small></div>
+<div class="f">h = 6.626 × 10⁻³⁴ J s<small>Planck's constant</small></div>
+<div class="f">λ<sub>max</sub> × T = b = 2.898 × 10⁻³ m K<small>Wien's displacement law (extra knowledge)</small></div>
+<div class="f">Total power ∝ T⁴<small>Stefan–Boltzmann law (extra knowledge)</small></div>
+<div class="tip">Wien's and Stefan's laws are beyond the NCERT text but explain what you see in the simulation. Planck's E = hν is the key exam formula.</div>`,
+ example:`<div class="sol"><b>Q.</b> The Sun's surface is at about 5800 K. At what wavelength does it emit most strongly?<br>
+<b>Sol:</b> λmax = b/T = 2.898 × 10⁻³ / 5800 = 5.0 × 10⁻⁷ m = <b>500 nm</b> (blue-green, in the visible region). Our eyes evolved to be most sensitive near this wavelength.</div>
+<div class="sol"><b>Q.</b> Find the energy of one photon with frequency 5 × 10¹⁴ Hz.<br>
+<b>Sol:</b> E = hν = 6.626 × 10⁻³⁴ × 5 × 10¹⁴ = <b>3.313 × 10⁻¹⁹ J</b></div>`,
+ quiz:[['Why does an iron rod glow red first and white later as it is heated?','As T rises, the peak of emission shifts to shorter wavelengths. More of the visible range is covered, so the glow turns from red to white.'],['Who proposed that energy is emitted in packets?','Max Planck (1900), in his quantum theory.'],['If the temperature of a black body doubles, what happens to λmax?','It halves (Wien: λmax ∝ 1/T).'],['What does "energy is quantised" mean?','Energy can only take values that are whole-number multiples of hν, not any value in between.']]
+ }
+};
+
+/* =========================================================
+   MODULE 4 — PHOTOELECTRIC EFFECT
+   ========================================================= */
+const METALS={Li:{W:2.42,c:'#c3c9d4',n:'Lithium'},Na:{W:2.30,c:'#d6dae2',n:'Sodium'},K:{W:2.25,c:'#c4cad8',n:'Potassium'},Mg:{W:3.70,c:'#b0b7c4',n:'Magnesium'},Cu:{W:4.80,c:'#d08455',n:'Copper'},Ag:{W:4.30,c:'#e9ecf2',n:'Silver'}};
+const peMod={
+ id:'pe',name:'④ Photoelectric Effect',
+ key:'💡 Light behaves like particles (photons). One photon knocks out one electron, but only if hν is at least the work function W₀ = hν₀. Brighter light gives more electrons (more current), not faster ones.',
+ def:{metal:'Na',lam:400,I:5},
+ orbit:{theta:.55,phi:1.15,r:34,tx:0,ty:1,tz:0},
+ ui(){return SEL('metal','Metal (cathode)',Object.keys(METALS).map(k=>[k,METALS[k].n+' ('+k+') — W₀ '+METALS[k].W+' eV']))+S('lam','Wavelength of light λ',100,800,1)+S('I','Intensity (brightness)',1,10,1);},
+ fmt:{lam:v=>v+' nm ('+colourName(v).split(' ')[0]+')',I:v=>v+' / 10'},
+ calc(){const p=this.p,M=METALS[p.metal],nu=PH.c/(p.lam*1e-9),E=PH.h*nu/PH.e,KE=E-M.W,nu0=M.W*PH.e/PH.h;return {M,nu,E,KE,emit:KE>0,nu0,lam0:PH.c/nu0*1e9,v:KE>0?Math.sqrt(2*KE*PH.e/PH.me):0};},
+ values(){const c=this.calc(),cur=this.st?this.st.cur:0;return [
+  ['Photon energy hν',c.E.toFixed(2)+' eV ('+sci(c.E*PH.e)+' J)'],['Work function W₀ = hν₀',c.M.W+' eV'],
+  ['Threshold ν₀ / λ₀',sci(c.nu0)+' Hz / '+Math.round(c.lam0)+' nm'],
+  ['Electrons emitted?',c.emit?'✔ YES (ν > ν₀)':'✘ NO (ν < ν₀)',c.emit?'good':'badc'],
+  ['KE max = hν − W₀',c.emit?c.KE.toFixed(2)+' eV':'0'],['Max speed of e⁻',c.emit?sci(c.v)+' m/s':'—'],
+  ['Stopping potential V₀',c.emit?c.KE.toFixed(2)+' V':'—'],['Photocurrent (∝ intensity)',c.emit?(cur*0.08).toFixed(2)+' µA':'0 µA']];},
+ reset(){this.st={ph:[],el:[],acc:0,hits:[],cur:0,time:0,flash:[]};},
+ step(dt){
+  if(!this.st)this.reset(); const s=this.st,c=this.calc(); s.time+=dt;
+  s.acc+=dt*this.p.I*4.5; while(s.acc>1){s.acc--; if(s.ph.length<140)s.ph.push({s:0,hy:Math.random(),hz:Math.random()-.5,ph:Math.random()*6});}
+  for(let i=s.ph.length-1;i>=0;i--){const q=s.ph[i];q.s+=dt*1.15;
+   if(q.s>=1){s.ph.splice(i,1); if(c.emit){const fr=.55+.45*Math.random();s.el.push({x:0,hy:q.hy,hz:q.hz,v:.25+.55*Math.sqrt(c.KE*fr)});} else s.flash.push({hy:q.hy,hz:q.hz,life:.35});}}
+  for(let i=s.el.length-1;i>=0;i--){const e=s.el[i];e.x+=e.v*dt;if(e.x>=1){s.el.splice(i,1);s.hits.push(s.time);}}
+  for(let i=s.flash.length-1;i>=0;i--){s.flash[i].life-=dt;if(s.flash[i].life<=0)s.flash.splice(i,1);}
+  while(s.hits.length&&s.hits[0]<s.time-1.5)s.hits.shift();
+  s.cur=lerp(s.cur,s.hits.length/1.5,Math.min(1,dt*2)); if(!c.emit)s.cur=lerp(s.cur,0,Math.min(1,dt*4));
+ },
+ draw2D(g){
+  if(!this.st)this.reset(); bg2d(g); const s=this.st,c=this.calc(),p=this.p,col=wlCSS(p.lam);
+  const gw=W>780?W*0.36:0, ax0=24, ax1=W-gw-20;
+  const ty0=Math.max(110,H*0.24), ty1=Math.min(H-175,ty0+Math.max(140,H*0.34)), tx0=ax0+24, tx1=ax1-10;
+  txt(g,'Photoelectric effect apparatus',(ax0+ax1)/2,34,{a:'center',s:15,w:'600',c:'#cfe3ff'});
+  rrect(g,tx0,ty0,tx1-tx0,ty1-ty0,(ty1-ty0)/2.2); g.fillStyle='rgba(140,190,255,.05)';g.fill();g.strokeStyle='rgba(160,200,255,.45)';g.lineWidth=1.5;g.stroke();
+  txt(g,'vacuum tube',(tx0+tx1)/2,ty1-8,{a:'center',s:10.5,c:'#7d8ab8'});
+  const px=tx0+34,pt=ty0+18,phh=ty1-ty0-36,ax=tx1-48;
+  const gm=g.createLinearGradient(px,0,px+14,0);gm.addColorStop(0,c.M.c);gm.addColorStop(1,'#59606e');g.fillStyle=gm;g.fillRect(px,pt,14,phh);
+  g.fillStyle='#8c95a8';g.fillRect(ax,pt,10,phh);
+  txt(g,c.M.n+' plate (−)',px+7,ty1+16,{a:'center',s:11.5,c:'#e6ecff',w:'600'}); txt(g,'Collector (+)',ax+5,ty1+16,{a:'center',s:11.5,c:'#e6ecff',w:'600'});
+  const cy=ty1+44; g.strokeStyle='#8090c0';g.lineWidth=1.6;g.beginPath();g.moveTo(px+7,pt+phh);g.lineTo(px+7,cy);g.lineTo(ax+5,cy);g.lineTo(ax+5,pt+phh);g.stroke();
+  const amx=(px+ax)/2; g.fillStyle='#0b1230';g.beginPath();g.arc(amx,cy,15,0,TAU);g.fill();g.strokeStyle=c.emit?'#4ade80':'#8090c0';g.lineWidth=2;g.stroke();
+  txt(g,'µA',amx,cy+4,{a:'center',s:11,w:'700'}); txt(g,'Photocurrent = '+(c.emit?(s.cur*0.08).toFixed(2):'0.00')+' µA',amx,cy+32,{a:'center',s:12,c:c.emit?'#4ade80':'#ff8b8b',w:'600'});void({s:12,c:c.emit?'#4ade80':'#ff8b8b',w:'600'});
+  const lx=px+(ax-px)*0.48,ly=ty0-58;
+  g.fillStyle=wlCSS(p.lam,.035+.012*p.I);g.beginPath();g.moveTo(lx,ly);g.lineTo(px+14,pt);g.lineTo(px+14,pt+phh);g.closePath();g.fill();
+  g.save();g.shadowColor=col;g.shadowBlur=30;g.fillStyle=col;g.beginPath();g.arc(lx,ly,13,0,TAU);g.fill();g.restore();
+  g.fillStyle='#39405a';g.fillRect(lx-8,ly-26,16,12);
+  txt(g,'Light: λ = '+p.lam+' nm'+(p.lam<380?' (UV)':p.lam>750?' (IR)':''),lx+20,ly-4,{s:12,c:col,w:'600'});
+  s.ph.forEach(q=>{const hx=px+14,hy=pt+q.hy*phh,x=lerp(lx,hx,q.s),y=lerp(ly,hy,q.s),a=Math.atan2(hy-ly,hx-lx);squiggle(g,x,y,a,20,4,col,q.ph+q.s*30);});
+  s.flash.forEach(f=>{g.fillStyle=`rgba(255,120,120,${f.life*2})`;g.beginPath();g.arc(px+16,pt+f.hy*phh,4+(.35-f.life)*20,0,TAU);g.fill();});
+  s.el.forEach(e=>{const x=lerp(px+16,ax-2,e.x),y=pt+e.hy*phh;g.save();g.shadowColor='#5ee7ff';g.shadowBlur=10;g.fillStyle='#5ee7ff';g.beginPath();g.arc(x,y,4.2,0,TAU);g.fill();g.restore();
+   g.strokeStyle='rgba(94,231,255,.3)';g.beginPath();g.moveTo(x-6-e.v*14,y);g.lineTo(x-5,y);g.stroke();});
+  txt(g,'● e⁻ = photoelectron   〰 = photon',tx0+6,ty0-8,{s:11,c:'#9aa8d6'});
+  // energy budget
+  const by=Math.min(cy+62,H-80),bx0=ax0+20,bx1=ax1-20,sc=(bx1-bx0)/12.5;
+  txt(g,'Energy budget of one photon:  hν = W₀ + KE',bx0,by-12,{s:12,c:'#cfe3ff',w:'600'});
+  const wW=Math.min(c.E,c.M.W)*sc; g.fillStyle='rgba(160,170,200,.55)';g.fillRect(bx0,by-4,wW,16);
+  if(c.emit){g.fillStyle='#4ade80';g.fillRect(bx0+wW,by-4,c.KE*sc,16);}
+  else{g.save();g.setLineDash([4,3]);g.strokeStyle='#ff8b8b';g.strokeRect(bx0,by-4,c.M.W*sc,16);g.restore();}
+  txt(g,c.emit?'W₀ '+c.M.W+' eV':'hν = '+c.E.toFixed(2)+' eV  <  W₀ = '+c.M.W+' eV  →  no electron',bx0+4,by+8.5,{s:11,c:'#0b0f22',w:'700'});
+  if(c.emit&&c.KE*sc>60)txt(g,'KE '+c.KE.toFixed(2)+' eV',bx0+wW+4,by+8.5,{s:11,c:'#06301a',w:'700'});
+  if(gw){ const gx0=W-gw+34,gx1=W-26,gy0=70,gy1=H-190,nuMax=3.2e15,X=n=>gx0+n/nuMax*(gx1-gx0),Y=k=>gy1-k/11*(gy1-gy0);
+   txt(g,'Graph: KE(max) vs frequency ν',(gx0+gx1)/2,34,{a:'center',s:14,w:'600',c:'#cfe3ff'});
+   g.strokeStyle='rgba(220,230,255,.6)';g.lineWidth=1.3;g.beginPath();g.moveTo(gx0,gy0);g.lineTo(gx0,gy1);g.lineTo(gx1,gy1);g.stroke();
+   for(let k=0;k<=10;k+=2)txt(g,k,gx0-6,Y(k)+4,{a:'right',s:10,c:'#cfe3ff'});
+   for(let n=0;n<=3e15;n+=1e15)txt(g,n?n/1e15+'×10¹⁵':'0',X(n),gy1+14,{a:'center',s:10,c:'#cfe3ff'});
+   txt(g,'ν (Hz) →',gx1,gy1+28,{a:'right',s:11,c:'#9aa8d6'}); txt(g,'KE (eV)',gx0+4,gy0-6,{s:11,c:'#9aa8d6'});
+   Object.keys(METALS).forEach(k=>{const M=METALS[k],n0=M.W*PH.e/PH.h,on=k===p.metal;g.strokeStyle=on?'#ffb547':'rgba(160,170,210,.28)';g.lineWidth=on?2.6:1;
+    g.beginPath();g.moveTo(X(n0),Y(0));g.lineTo(X(nuMax),Y(PH.h*nuMax/PH.e-M.W));g.stroke(); if(!on)txt(g,k,X(n0),gy1-4,{a:'center',s:9.5,c:'rgba(180,190,230,.6)'});});
+   const n0=c.nu0; txt(g,'ν₀',X(n0),gy1-6,{a:'center',s:12,c:'#ffb547',w:'700'});
+   txt(g,'slope = h (same for all metals)',X(2.1e15),Y(PH.h*2.1e15/PH.e-c.M.W)+22,{s:11,c:'#ffb547'});
+   const cx=X(Math.min(c.nu,nuMax)),cyy=Y(Math.max(0,c.KE));g.save();g.shadowColor='#fff';g.shadowBlur=12;g.fillStyle=c.emit?'#4ade80':'#ff6b6b';g.beginPath();g.arc(cx,cyy,6,0,TAU);g.fill();g.restore();
+   const sy=gy1+40; rrect(g,gx0-20,sy,gx1-gx0+20,72,10);g.fillStyle=c.emit?'rgba(74,222,128,.08)':'rgba(255,107,107,.08)';g.fill();g.strokeStyle=c.emit?'rgba(74,222,128,.5)':'rgba(255,107,107,.5)';g.stroke();
+   if(c.emit){txt(g,'✔ Emission: hν ('+c.E.toFixed(2)+' eV) > W₀ ('+c.M.W+' eV)',gx0-8,sy+20,{s:12,c:'#4ade80',w:'700'});txt(g,'Increase intensity → MORE electrons (current ↑)',gx0-8,sy+38,{s:11.5,c:'#cfe3ff'});txt(g,'Increase frequency → FASTER electrons (KE ↑)',gx0-8,sy+54,{s:11.5,c:'#cfe3ff'});}
+   else{txt(g,'✘ No emission: ν < ν₀ (λ > '+Math.round(c.lam0)+' nm)',gx0-8,sy+20,{s:12,c:'#ff8b8b',w:'700'});txt(g,'Even very bright light cannot eject electrons!',gx0-8,sy+38,{s:11.5,c:'#cfe3ff'});txt(g,'Each photon acts alone, and alone it is too weak.',gx0-8,sy+54,{s:11.5,c:'#cfe3ff'});}
+  }
+ },
+ build3D(s){
+  this.plate=new THREE.Mesh(new THREE.BoxGeometry(.6,8,6),new THREE.MeshPhongMaterial({color:0xcccccc,shininess:90,specular:0xffffff}));this.plate.position.x=-8;s.add(this.plate);
+  const an=new THREE.Mesh(new THREE.BoxGeometry(.4,8,6),new THREE.MeshPhongMaterial({color:0x8c95a8,shininess:60}));an.position.x=8;s.add(an);
+  const tube=new THREE.Mesh(new THREE.CylinderGeometry(6.4,6.4,21,40,1,true),new THREE.MeshPhongMaterial({color:0x9fd4ff,transparent:true,opacity:.08,side:THREE.DoubleSide,depthWrite:false}));tube.rotation.z=Math.PI/2;s.add(tube);
+  this.lamp=new THREE.Mesh(new THREE.SphereGeometry(.9,24,16),new THREE.MeshBasicMaterial({color:0xffffff}));this.lamp.position.set(0,10,0);s.add(this.lamp);
+  this.lglow=glowSprite(0xffffff,7);this.lglow.position.copy(this.lamp.position);s.add(this.lglow);
+  this.phS=[];for(let i=0;i<140;i++){const sp=glowSprite(0xffffff,1.3);sp.visible=false;s.add(sp);this.phS.push(sp);}
+  const eg=new THREE.SphereGeometry(.2,12,8),em=new THREE.MeshBasicMaterial({color:0x5ee7ff});
+  this.elS=[];for(let i=0;i<200;i++){const m=new THREE.Mesh(eg,em);m.visible=false;const gl=glowSprite(0x5ee7ff,.9,.8);m.add(gl);s.add(m);this.elS.push(m);}
+  this.mlbl=label('','#fff',.95);this.mlbl.position.set(-8,5.2,0);s.add(this.mlbl);
+  const al=label('Collector (+)','#cfe3ff',.9);al.position.set(8,5.2,0);s.add(al);
+  this.llbl=label('','#fff',.9);this.llbl.position.set(0,12,0);s.add(this.llbl);
+  this.stl=label('','#fff',1);this.stl.position.set(0,-8.4,0);s.add(this.stl);
+ },
+ update3D(){
+  if(!this.st)this.reset(); const s=this.st,c=this.calc(),cl=wlRGB(this.p.lam);
+  this.plate.material.color.set(c.M.c); this.lamp.material.color.setRGB(cl[0],cl[1],cl[2]); this.lglow.material.color.setRGB(cl[0],cl[1],cl[2]);
+  this.phS.forEach((sp,i)=>{const q=s.ph[i];if(!q){sp.visible=false;return;}sp.visible=true;sp.material.color.setRGB(cl[0],cl[1],cl[2]);
+   sp.position.set(lerp(0,-7.6,q.s),lerp(10,-3.6+q.hy*7.2,q.s),lerp(0,q.hz*5,q.s));});
+  this.elS.forEach((m,i)=>{const e=s.el[i];if(!e){m.visible=false;return;}m.visible=true;m.position.set(lerp(-7.5,7.7,e.x),-3.6+e.hy*7.2,e.hz*5);});
+  this.mlbl.set(c.M.n+' (−)  W₀ = '+c.M.W+' eV'); this.llbl.set('Light λ = '+this.p.lam+' nm · hν = '+c.E.toFixed(2)+' eV',wlCSS(this.p.lam));
+  this.stl.set(c.emit?'✔ Electrons ejected · KE max = '+c.KE.toFixed(2)+' eV':'✘ ν < ν₀ — no electrons, however bright the light',c.emit?'#4ade80':'#ff8b8b');
+ },
+ notes:{
+ concept:`<h3>Photoelectric effect (H. Hertz, 1887)</h3>
+<p>When light of a suitable frequency falls on a metal surface, <b>electrons are ejected</b>. These are called <b>photoelectrons</b>. Alkali metals such as K, Rb and Cs show it even with visible light.</p>
+<h3>Key observations</h3>
+<ul><li>Electrons are ejected <b>instantly</b>, with no time lag.</li>
+<li>The <b>number</b> of electrons ejected (the photocurrent) is <b>proportional to the intensity</b> of light.</li>
+<li>Every metal has a minimum <b>threshold frequency ν₀</b>. Below ν₀ <b>no</b> electrons are ejected, however intense the light.</li>
+<li>The <b>kinetic energy</b> of ejected electrons increases with <b>frequency</b> and does not depend on intensity.</li></ul>
+<h3>Einstein's explanation (1905)</h3>
+<p>Light is a stream of <b>photons</b>, each with energy hν. <b>One photon collides with one electron</b> and transfers all its energy. Part of that energy (W₀) frees the electron from the metal, and the rest becomes its kinetic energy. Wave theory could not explain the threshold frequency. The photon idea can.</p>
+<h3>Dual nature of radiation</h3>
+<p>Light behaves as a <b>wave</b> in interference and diffraction, and as a <b>particle</b> in black body radiation and the photoelectric effect. de Broglie (1924) extended this idea to matter as well.</p>`,
+ formula:`<div class="f">h ν = h ν₀ + ½ mₑ v²<small>Einstein's photoelectric equation</small></div>
+<div class="f">W₀ = h ν₀ = h c / λ₀<small>work function (threshold energy)</small></div>
+<div class="f">KE<sub>max</sub> = h (ν − ν₀)</div>
+<div class="f">e V₀ = ½ mₑ v²<sub>max</sub><small>stopping potential</small></div>
+<div class="f">λ = h / (m v) = h / p<small>de Broglie wavelength (dual nature of matter)</small></div>
+<h3>Work functions (NCERT table)</h3>
+<table><tr><th>Metal</th><th>Li</th><th>Na</th><th>K</th><th>Mg</th><th>Cu</th><th>Ag</th></tr><tr><td>W₀ (eV)</td><td>2.42</td><td>2.3</td><td>2.25</td><td>3.7</td><td>4.8</td><td>4.3</td></tr></table>
+<div class="tip">In the KE vs ν graph: slope = h, and the x-intercept is ν₀.</div>`,
+ example:`<div class="sol"><b>Q. (NCERT)</b> The threshold frequency ν₀ of a metal is 7.0 × 10¹⁴ s⁻¹. Find the kinetic energy of an electron emitted when radiation of frequency 1.0 × 10¹⁵ s⁻¹ hits it.<br>
+<b>Sol:</b> KE = h(ν − ν₀) = 6.626 × 10⁻³⁴ × (1.0 × 10¹⁵ − 7.0 × 10¹⁴)<br>= 6.626 × 10⁻³⁴ × 3.0 × 10¹⁴ = <b>1.988 × 10⁻¹⁹ J</b></div>
+<div class="sol"><b>Q.</b> Light of 300 nm falls on potassium (W₀ = 2.25 eV). Find KE<sub>max</sub> and v<sub>max</sub>.<br>
+<b>Sol:</b> E = 1240/300 ≈ 4.14 eV → KE = 4.14 − 2.25 = <b>1.89 eV</b><br>v = √(2KE/m) = √(2 × 1.89 × 1.602 × 10⁻¹⁹ / 9.109 × 10⁻³¹) ≈ <b>8.2 × 10⁵ m/s</b> (try it in the simulation!)</div>`,
+ quiz:[['Bright red light falls on magnesium (W₀ = 3.7 eV). Will electrons be emitted?','No. A red photon (~1.8 eV) has less energy than W₀, and intensity cannot make up for it.'],['What changes when light intensity is increased (above ν₀)?','The number of photoelectrons, and so the photocurrent. Their KE stays the same.'],['What is the slope of the KE vs ν graph?','Planck\'s constant h.'],['Why couldn\'t wave theory explain the photoelectric effect?','In wave theory energy depends on intensity, so there should be no threshold frequency and there should be a time lag. Neither is observed.']]
+ }
+};
+
+/* =========================================================
+   MODULE 5 — HYDROGEN SPECTRUM & BOHR MODEL
+   ========================================================= */
+const SERIES=['','Lyman','Balmer','Paschen','Brackett','Pfund','Humphreys'];
+const r3=n=>1+0.32*n*n;
+const lineNm=(lo,hi)=>1e7/(PH.RH*(1/(lo*lo)-1/(hi*hi)));
+const lineCol=nm=>nm<380?'#b48cff':nm>780?'#ff6b6b':wlCSS(nm);
+const hMod={
+ id:'h',name:'⑤ Hydrogen Spectrum',
+ key:'💡 An electron in hydrogen can only sit in fixed orbits (energy levels). When it jumps down it emits a photon with exactly hν = ΔE, so hydrogen shows sharp lines, not a rainbow. Falling to n=1 gives the Lyman series (UV) and falling to n=2 gives the Balmer series (visible).',
+ def:{hi:3,lo:2,auto:false},
+ orbit:{theta:.15,phi:1.05,r:34,tx:2,ty:1.5,tz:0},
+ ui(){return SEL('hi','Upper level n₂',[2,3,4,5,6,7].map(n=>[n,'n = '+n]))+SEL('lo','Lower level n₁',[1,2,3,4,5,6].map(n=>[n,'n = '+n]))+
+  BTNS([['emit','⬇ Emit (n₂→n₁)','em'],['absorb','⬆ Absorb (n₁→n₂)','ab'],['balmer','✨ Balmer series'],['all','🌈 All series'],['clear','🧹 Clear']])+
+  BTNS([['s1','Lyman'],['s2','Balmer'],['s3','Paschen'],['s4','Brackett'],['s5','Pfund']])+CK('auto','Auto random jumps');},
+ actions:{
+  emit(){if(this.p.hi<=this.p.lo)return toast('Choose n₂ greater than n₁');this.st.q.push({t:'em',from:this.p.hi,to:this.p.lo});},
+  absorb(){if(this.p.hi<=this.p.lo)return toast('Choose n₂ greater than n₁');this.st.q.push({t:'ab',from:this.p.lo,to:this.p.hi});},
+  balmer(){for(let n=3;n<=7;n++)this.st.q.push({t:'em',from:n,to:2});},
+  all(){for(let lo=1;lo<=5;lo++)for(let hi=lo+1;hi<=Math.min(7,lo+3);hi++)this.st.q.push({t:'em',from:hi,to:lo});},
+  clear(){this.st.em=[];this.st.ab=[];},
+  s1(){setCtl('lo',1);setCtl('hi',2)},s2(){setCtl('lo',2);setCtl('hi',3)},s3(){setCtl('lo',3);setCtl('hi',4)},s4(){setCtl('lo',4);setCtl('hi',5)},s5(){setCtl('lo',5);setCtl('hi',6)}},
+ values(){const {hi,lo}=this.p; if(hi<=lo)return [['Transition','Choose n₂ > n₁','badc']];
+  const nb=PH.RH*(1/(lo*lo)-1/(hi*hi)),nm=1e7/nb,dE=PH.RJ*(1/(lo*lo)-1/(hi*hi)),n=this.st?Math.round(this.nEff()):1;
+  return [['Transition',`n = ${hi} ↔ n = ${lo}`],['Series',SERIES[lo]+' ('+(nm<380?'UV':nm>780?'IR':'Visible')+')'],['ΔE = E₂ − E₁',sci(dE)+' J = '+(dE/PH.e).toFixed(3)+' eV'],
+   ['Wavenumber ν̄ (Rydberg)',Math.round(nb)+' cm⁻¹'],['Wavelength λ',`<span class="sw" style="background:${lineCol(nm)};color:${lineCol(nm)}"></span>`+nm.toFixed(1)+' nm'],['Frequency ν = ΔE/h',sci(dE/PH.h)+' Hz'],
+   ['Electron now in n = '+n,'E = '+(-13.6/(n*n)).toFixed(2)+' eV'],['Bohr radius rₙ','52.9 × n² = '+(52.9*n*n).toFixed(1)+' pm']];},
+ reset(){this.st={n:1,from:1,to:1,prog:1,mode:'idle',phase:0,q:[],ph:[],em:[],ab:[],wait:.5,inc:null,last:null};},
+ nEff(){const s=this.st;return s.mode==='jump'?lerp(s.from,s.to,ease(s.prog)):s.n;},
+ rEff(){const s=this.st;return s.mode==='jump'?lerp(r3(s.from),r3(s.to),ease(s.prog)):r3(s.n);},
+ addLine(arr,lo,hi){const nm=lineNm(lo,hi);if(!arr.find(l=>l.lo===lo&&l.hi===hi))arr.push({lo,hi,nm});this.st.last={lo,hi,nm};},
+ step(dt){
+  if(!this.st)this.reset(); const s=this.st;
+  s.phase+=dt*2.4/Math.pow(this.nEff(),1.4);
+  if(s.mode==='jump'){s.prog+=dt/.75;if(s.prog>=1){s.prog=1;s.n=s.to;s.mode='idle';s.wait=.45;}}
+  else if(s.mode==='incoming'){const ph=s.inc;ph.r-=dt*12;ph.ang=s.phase;if(ph.r<=r3(s.from)){s.ph.splice(s.ph.indexOf(ph),1);s.mode='jump';s.prog=0;this.addLine(s.ab,s.from,s.to);}}
+  else{s.wait-=dt; if(s.wait<=0){
+    if(s.q.length){const j=s.q.shift();s.from=j.from;s.to=j.to;s.n=j.from;
+     if(j.t==='em'){s.mode='jump';s.prog=0;const nm=lineNm(j.to,j.from);s.ph.push({r:r3(j.from),ang:s.phase,out:true,nm,ph:0});this.addLine(s.em,j.to,j.from);}
+     else{s.mode='incoming';const nm=lineNm(j.from,j.to);s.inc={r:24,ang:s.phase,out:false,nm,ph:0};s.ph.push(s.inc);}}
+    else if(this.p.auto){const hi=2+Math.floor(Math.random()*6),lo=1+Math.floor(Math.random()*(hi-1));s.q.push({t:'em',from:hi,to:lo});}}}
+  for(let i=s.ph.length-1;i>=0;i--){const q=s.ph[i];q.ph+=dt*20;if(q.out){q.r+=dt*11;if(q.r>28)s.ph.splice(i,1);}}
+ },
+ draw2D(g){
+  if(!this.st)this.reset(); bg2d(g); const s=this.st,p=this.p;
+  const ex0=40,ex1=W*0.54,ey0=72,ey1=H-205,Ey=E=>ey0+Math.pow(E/-13.6,.42)*(ey1-ey0);
+  txt(g,'Energy level diagram of hydrogen (energy axis compressed)',(ex0+ex1)/2,34,{a:'center',s:14,w:'600',c:'#cfe3ff'});
+  g.save();g.setLineDash([5,5]);g.strokeStyle='rgba(255,255,255,.4)';g.beginPath();g.moveTo(ex0+50,ey0);g.lineTo(ex1,ey0);g.stroke();g.restore();
+  txt(g,'n = ∞   E = 0 (electron free → ionisation)',ex0+52,ey0-6,{s:10.5,c:'#9aa8d6'});
+  for(let n=1;n<=7;n++){const y=Ey(-13.6/(n*n));g.strokeStyle=n===Math.round(this.nEff())?'#5ee7ff':'rgba(200,215,255,.55)';g.lineWidth=n===1?2.2:1.4;g.beginPath();g.moveTo(ex0+50,y);g.lineTo(ex1,y);g.stroke();
+   if(n!==6)txt(g,'n='+n,ex0+44,y+4,{a:'right',s:10.5,c:'#cfe3ff',w:'600'}); if(n<=4||n===7)txt(g,(-13.6/(n*n)).toFixed(2)+' eV',ex1+4,y+4,{s:10,c:'#9aa8d6'});}
+  const gwid=(ex1-ex0-70)/5;
+  for(let lo=1;lo<=5;lo++){const gx=ex0+62+(lo-1)*gwid,yl=Ey(-13.6/(lo*lo));
+   for(let hi=lo+1;hi<=7;hi++){const x=gx+(hi-lo-1)*Math.min(7,gwid/7),nm=lineNm(lo,hi),sel=(hi===p.hi&&lo===p.lo);
+    g.save();g.globalAlpha=sel?1:.38;if(sel){g.shadowColor=lineCol(nm);g.shadowBlur=12;}
+    arrow(g,x,Ey(-13.6/(hi*hi)),x,yl,lineCol(nm),sel?3:1.1,sel?9:5);g.restore();}
+   txt(g,SERIES[lo],gx+12,yl+15,{a:'center',s:10.5,w:'700',c:lo===1?'#b48cff':lo===2?'#7dffb2':'#ff8b8b'});}
+  const yE=Ey(-13.6/Math.pow(this.nEff(),2));g.save();g.shadowColor='#5ee7ff';g.shadowBlur=14;g.fillStyle='#5ee7ff';g.beginPath();g.arc(ex1-14,yE,6,0,TAU);g.fill();g.restore();
+  txt(g,'e⁻',ex1-14,yE-10,{a:'center',s:11,c:'#5ee7ff',w:'700'});
+  // bohr model
+  const cx=W*0.785,cy=(ey0+ey1)/2+10,R=Math.min(W*0.2,(ey1-ey0)/2+10),sc=R/r3(7);
+  txt(g,"Bohr's model (not to scale)",cx,34,{a:'center',s:14,w:'600',c:'#cfe3ff'});
+  for(let n=1;n<=7;n++){g.strokeStyle='rgba(150,180,255,'+(n===Math.round(this.nEff())?.8:.25)+')';g.lineWidth=1;g.beginPath();g.arc(cx,cy,r3(n)*sc,0,TAU);g.stroke();
+   if(n>=3&&n!==5&&n!==6)txt(g,'n='+n,cx+r3(n)*sc*.71+3,cy-r3(n)*sc*.71-3,{s:9.5,c:'#8f9cc8'});}
+  g.save();g.shadowColor='#ff5a5a';g.shadowBlur=16;g.fillStyle='#ff5a5a';g.beginPath();g.arc(cx,cy,5.5,0,TAU);g.fill();g.restore();
+  const re=this.rEff()*sc,exx=cx+Math.cos(s.phase)*re,eyy=cy+Math.sin(s.phase)*re;
+  g.save();g.shadowColor='#5ee7ff';g.shadowBlur=14;g.fillStyle='#5ee7ff';g.beginPath();g.arc(exx,eyy,5,0,TAU);g.fill();g.restore();
+  s.ph.forEach(q=>{const x=cx+Math.cos(q.ang)*q.r*sc,y=cy+Math.sin(q.ang)*q.r*sc;squiggle(g,x,y,q.out?q.ang:q.ang+Math.PI,26,5,lineCol(q.nm),q.ph);});
+  if(s.last){txt(g,`Last photon: n=${s.last.hi}→${s.last.lo}, λ = ${s.last.nm.toFixed(1)} nm (${SERIES[s.last.lo]})`,cx,56,{a:'center',s:12,c:lineCol(s.last.nm),w:'600'});}
+  // spectra strips
+  const sx0=80,sx1=W-50,X=l=>sx0+Math.log10(l/80)/2*(sx1-sx0),h1=H-152,h2=H-108,sh=24;
+  g.fillStyle='#000';g.fillRect(sx0,h1,sx1-sx0,sh);g.strokeStyle='rgba(255,255,255,.25)';g.strokeRect(sx0,h1,sx1-sx0,sh);
+  g.fillStyle='rgba(120,130,160,.35)';g.fillRect(sx0,h2,sx1-sx0,sh);rainbowRect(g,X(380),h2,X(750)-X(380),sh,380,750,.9);g.strokeRect(sx0,h2,sx1-sx0,sh);
+  txt(g,'Emission',sx0-6,h1+16,{a:'right',s:11,c:'#cfe3ff',w:'600'});txt(g,'Absorption',sx0-6,h2+16,{a:'right',s:11,c:'#cfe3ff',w:'600'});
+  s.em.forEach(l=>{const x=X(l.nm),c=lineCol(l.nm);g.save();g.fillStyle=c;g.shadowColor=c;g.shadowBlur=8;g.fillRect(x-1.2,h1+1,2.4,sh-2);g.restore();});
+  s.ab.forEach(l=>{g.fillStyle='#000';g.fillRect(X(l.nm)-1.3,h2,2.6,sh);});
+  [100,200,500,1000,2000,5000].forEach(l=>txt(g,l+' nm',X(l),h2+sh+13,{a:'center',s:10,c:'#9aa8d6'}));
+  txt(g,'UV',(X(80)+X(380))/2,h1-5,{a:'center',s:10.5,c:'#b48cff'});txt(g,'Visible',(X(380)+X(750))/2,h1-5,{a:'center',s:10.5,c:'#fff'});txt(g,'Infrared',(X(750)+X(8000))/2,h1-5,{a:'center',s:10.5,c:'#ff8b8b'});
+ },
+ build3D(s){
+  const nuc=new THREE.Mesh(new THREE.SphereGeometry(.55,32,20),new THREE.MeshBasicMaterial({color:0xff5050}));s.add(nuc);s.add(glowSprite(0xff4040,4));
+  const nl=label('Nucleus (proton, p⁺)','#ff9a9a',.75);nl.position.set(0,-1.3,0);s.add(nl);
+  this.rings=[];
+  for(let n=1;n<=7;n++){const t=new THREE.Mesh(new THREE.TorusGeometry(r3(n),.035,8,160),new THREE.MeshBasicMaterial({color:0x7aa0ff,transparent:true,opacity:.35}));t.rotation.x=Math.PI/2;s.add(t);this.rings.push(t);
+   const ly=1+n*1.15,l=label(`n=${n}  (${(-13.6/(n*n)).toFixed(2)} eV)`,'#aebeff',.9);l.center.set(0,.5);l.position.set(r3(n)+.15,ly,0);s.add(l);
+   const lg=new THREE.BufferGeometry().setFromPoints([V(r3(n),0,0),V(r3(n),ly,0)]);s.add(new THREE.Line(lg,new THREE.LineBasicMaterial({color:0x7aa0ff,transparent:true,opacity:.35})));}
+  this.el=new THREE.Mesh(new THREE.SphereGeometry(.33,20,14),new THREE.MeshBasicMaterial({color:0x5ee7ff}));this.el.add(glowSprite(0x5ee7ff,2.2));s.add(this.el);
+  this.phS=[];for(let i=0;i<30;i++){const sp=glowSprite(0xffffff,2.2);sp.visible=false;s.add(sp);this.phS.push(sp);}
+  this.lbl=label('','#fff',1.1);this.lbl.position.set(0,-5,0);s.add(this.lbl);
+ },
+ update3D(){
+  if(!this.st)this.reset(); const s=this.st,r=this.rEff(),n=Math.round(this.nEff());
+  this.el.position.set(Math.cos(s.phase)*r,0,Math.sin(s.phase)*r);
+  this.rings.forEach((t,i)=>{t.material.opacity=i+1===n?.9:.3;t.material.color.set(i+1===n?0x5ee7ff:0x7aa0ff);});
+  this.phS.forEach((sp,i)=>{const q=s.ph[i];if(!q){sp.visible=false;return;}sp.visible=true;const k=wlRGB(q.nm);sp.material.color.setRGB(k[0],k[1],k[2]);
+   const pul=1.8+.6*Math.sin(q.ph);sp.scale.set(pul,pul,1);sp.position.set(Math.cos(q.ang)*q.r,Math.sin(q.ph*.5)*.3,Math.sin(q.ang)*q.r);});
+  this.lbl.set(s.last?`Photon n=${s.last.hi}→${s.last.lo}: λ = ${s.last.nm.toFixed(1)} nm · ${SERIES[s.last.lo]} series`:'Press "Emit photon" to make the electron jump',s.last?lineCol(s.last.nm):'#cfe3ff');
+ },
+ notes:{
+ concept:`<h3>Atomic (line) spectra</h3>
+<p>White light passed through a prism gives a <b>continuous spectrum</b>. When excited hydrogen gas (in an electric discharge tube) emits light, only <b>a few sharp lines</b> appear. This is a <b>line spectrum</b>, and each element has its own unique pattern, like a fingerprint.</p>
+<ul><li><b>Emission spectrum:</b> bright coloured lines on a dark background (light given out by excited atoms).</li>
+<li><b>Absorption spectrum:</b> dark lines on a bright continuous background (light taken in by atoms). It is like a photographic negative of the emission spectrum. The lines appear at the same positions.</li>
+<li>Spectroscopy is used to identify elements. Rubidium, caesium, thallium, indium, gallium and scandium were discovered this way, and helium was found in the Sun.</li></ul>
+<h3>Bohr's model of the hydrogen atom (1913)</h3>
+<ul><li>The electron moves around the nucleus in fixed circular paths called <b>orbits / stationary states / energy levels</b>, and its energy stays constant while it is in one.</li>
+<li>Energy is absorbed or emitted only when the electron <b>jumps</b> between orbits: ΔE = E₂ − E₁ = hν (<b>Bohr's frequency rule</b>).</li>
+<li>Angular momentum is quantised: m v r = n h / 2π.</li>
+<li>Energy is <b>negative</b> because the electron is bound. E = 0 at n = ∞ (a free electron).</li></ul>
+<div class="tip">Limitations: Bohr's model works only for one-electron species (H, He⁺, Li²⁺). It cannot explain the Zeeman or Stark effects, or the spectra of multi-electron atoms.</div>`,
+ formula:`<div class="f">ν̄ = 109 677 ( 1/n₁² − 1/n₂² ) cm⁻¹<small>Rydberg formula · n₂ > n₁ · R<sub>H</sub> = 109 677 cm⁻¹</small></div>
+<div class="f">Eₙ = − 2.18 × 10⁻¹⁸ ( Z² / n² ) J<small>= −13.6 Z²/n² eV · energy of nth orbit</small></div>
+<div class="f">ΔE = 2.18 × 10⁻¹⁸ ( 1/nᵢ² − 1/n<sub>f</sub>² ) J</div>
+<div class="f">ν = ΔE / h &nbsp;&nbsp; λ = c / ν</div>
+<div class="f">rₙ = 52.9 ( n² / Z ) pm<small>radius of nth orbit (a₀ = 52.9 pm)</small></div>
+<div class="f">m v r = n h / 2π<small>quantisation of angular momentum</small></div>
+<div class="f">Number of lines (n → 1) = n (n − 1) / 2</div>
+<h3>Spectral series of hydrogen</h3>
+<table><tr><th>Series</th><th>n₁</th><th>n₂</th><th>Region</th></tr>
+<tr><td>Lyman</td><td>1</td><td>2, 3, 4…</td><td>Ultraviolet</td></tr>
+<tr><td>Balmer</td><td>2</td><td>3, 4, 5…</td><td>Visible</td></tr>
+<tr><td>Paschen</td><td>3</td><td>4, 5, 6…</td><td>Infrared</td></tr>
+<tr><td>Brackett</td><td>4</td><td>5, 6, 7…</td><td>Infrared</td></tr>
+<tr><td>Pfund</td><td>5</td><td>6, 7, 8…</td><td>Infrared</td></tr></table>`,
+ example:`<div class="sol"><b>Q.</b> Find the wavelength of the line for the n = 3 → n = 2 transition (Hα line, Balmer).<br>
+<b>Sol:</b> ν̄ = 109 677 (1/2² − 1/3²) = 109 677 × 5/36 = <b>15 233 cm⁻¹</b><br>λ = 1/ν̄ = 6.565 × 10⁻⁵ cm = <b>656.5 nm</b> (red line)</div>
+<div class="sol"><b>Q. (NCERT)</b> What are the frequency and wavelength of the photon emitted when an electron goes from n = 5 to n = 2?<br>
+<b>Sol:</b> ΔE = 2.18 × 10⁻¹⁸ (1/5² − 1/2²) = −4.58 × 10⁻¹⁹ J (negative sign: energy is emitted)<br>
+ν = 4.58 × 10⁻¹⁹ / 6.626 × 10⁻³⁴ = <b>6.91 × 10¹⁴ Hz</b><br>λ = c/ν = 3.0 × 10⁸ / 6.91 × 10¹⁴ = <b>434 nm</b> (violet line)</div>
+<div class="sol"><b>Q.</b> Energy needed to ionise an H atom from its ground state?<br><b>Sol:</b> E = 0 − (−2.18 × 10⁻¹⁸) = <b>2.18 × 10⁻¹⁸ J</b> = 13.6 eV</div>`,
+ quiz:[['Which series of the hydrogen spectrum lies in the visible region?','The Balmer series (n₁ = 2).'],['Why is the energy of an electron in an orbit negative?','The electron is bound to the nucleus. Its energy is lower than that of a free electron, which is taken as zero (n = ∞).'],['How many spectral lines are possible when an electron falls from n = 5 to n = 1?','n(n−1)/2 = 5 × 4/2 = 10 lines.'],['How are emission and absorption spectra related?','The absorption spectrum is like a photographic negative of the emission spectrum: dark lines appear at the same wavelengths as the bright emission lines.']]
+ }
+};
+
+/* =========================================================
+   FULL FORMULA SHEET
+   ========================================================= */
+const SHEET=`<h3>1. Wave nature</h3>
+<div class="f">c = ν λ &nbsp;·&nbsp; ν̄ = 1/λ &nbsp;·&nbsp; T = 1/ν</div>
+<h3>2. Particle nature: Planck's quantum theory</h3>
+<div class="f">E = h ν = h c / λ = h c ν̄ &nbsp;·&nbsp; E = n h ν</div>
+<div class="f">E (eV) ≈ 1240 / λ (nm)</div>
+<h3>3. Black body</h3>
+<div class="f">λ<sub>max</sub> T = 2.898 × 10⁻³ m K</div>
+<h3>4. Photoelectric effect</h3>
+<div class="f">h ν = h ν₀ + ½ m v² &nbsp;·&nbsp; W₀ = h ν₀ &nbsp;·&nbsp; e V₀ = KE<sub>max</sub></div>
+<h3>5. Hydrogen spectrum &amp; Bohr model</h3>
+<div class="f">ν̄ = R<sub>H</sub> ( 1/n₁² − 1/n₂² ), R<sub>H</sub> = 109 677 cm⁻¹</div>
+<div class="f">Eₙ = −2.18 × 10⁻¹⁸ Z²/n² J = −13.6 Z²/n² eV</div>
+<div class="f">rₙ = 52.9 n²/Z pm &nbsp;·&nbsp; m v r = n h / 2π &nbsp;·&nbsp; ΔE = h ν</div>
+<div class="f">Lines from level n to ground = n(n − 1)/2</div>
+<h3>6. Dual nature of matter</h3>
+<div class="f">λ = h / m v = h / p</div>
+<h3>Constants</h3>
+<table><tr><th>Constant</th><th>Value</th></tr>
+<tr><td>Speed of light, c</td><td>3.0 × 10⁸ m s⁻¹</td></tr>
+<tr><td>Planck's constant, h</td><td>6.626 × 10⁻³⁴ J s</td></tr>
+<tr><td>Electron charge, e</td><td>1.602 × 10⁻¹⁹ C</td></tr>
+<tr><td>Electron mass, mₑ</td><td>9.109 × 10⁻³¹ kg</td></tr>
+<tr><td>Rydberg constant, R<sub>H</sub></td><td>109 677 cm⁻¹ (2.18 × 10⁻¹⁸ J)</td></tr>
+<tr><td>Bohr radius, a₀</td><td>52.9 pm</td></tr>
+<tr><td>Avogadro constant, N<sub>A</sub></td><td>6.022 × 10²³ mol⁻¹</td></tr>
+<tr><td>1 eV</td><td>1.602 × 10⁻¹⁹ J</td></tr>
+<tr><td>1 Å / 1 nm / 1 pm</td><td>10⁻¹⁰ / 10⁻⁹ / 10⁻¹² m</td></tr></table>
+<h3>Spectrum order (increasing ν, E)</h3>
+<p>Radio → Microwave → Infrared → Visible (R O Y G B I V) → UV → X-ray → γ-ray</p>
+<div class="tip">Exam tip: always convert λ to metres before using c = νλ or E = hc/λ. For energy per mole, multiply by N<sub>A</sub>.</div>`;
+
+/* =========================================================
+   APP CORE
+   ========================================================= */
+const MODS=[waveMod,specMod,bbMod,peMod,hMod];
+MODS.forEach(m=>{m.p=JSON.parse(JSON.stringify(m.def));});
+let cur=MODS[0],view='2d',paused=false,simT=0,last=performance.now(),autoRot=false,noteTab='concept';
+const stage=$('#stage'),cv=$('#c2d'),ctx=cv.getContext('2d');
+let renderer=null,camera=null,orbit={};
+if(has3D){try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));$('#three').appendChild(renderer.domElement);camera=new THREE.PerspectiveCamera(50,1,.1,1000);}catch(e){renderer=null;}}
+let CW=0,SC=1;
+function resize(){const r=stage.getBoundingClientRect(),q=cv.getBoundingClientRect();CW=q.width;W=Math.max(q.width,620);SC=q.width/W;H=q.height/SC;DPR=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(q.width*DPR);cv.height=Math.round(q.height*DPR);ctx.setTransform(DPR*SC,0,0,DPR*SC,0,0);
+ if(renderer){renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix();}}
+new ResizeObserver(resize).observe(stage); resize();
+function applyCam(){const o=orbit;camera.position.set(o.tx+o.r*Math.sin(o.phi)*Math.sin(o.theta),o.ty+o.r*Math.cos(o.phi),o.tz+o.r*Math.sin(o.phi)*Math.cos(o.theta));camera.lookAt(o.tx,o.ty,o.tz);}
+let drag=null;
+stage.addEventListener('pointerdown',e=>{if(view!=='3d'||e.target.closest('button,#notes,.vt'))return;drag={x:e.clientX,y:e.clientY};});
+window.addEventListener('pointermove',e=>{if(!drag)return;orbit.theta-=(e.clientX-drag.x)*.006;orbit.phi=clamp(orbit.phi-(e.clientY-drag.y)*.006,.12,3.0);drag={x:e.clientX,y:e.clientY};});
+window.addEventListener('pointerup',()=>drag=null);
+stage.addEventListener('wheel',e=>{if(view!=='3d'||e.target.closest('#notes'))return;e.preventDefault();orbit.r=clamp(orbit.r*(e.deltaY>0?1.08:.92),8,120);},{passive:false});
+$('#bZin').onclick=()=>orbit.r=clamp(orbit.r*.85,8,120); $('#bZout').onclick=()=>orbit.r=clamp(orbit.r*1.18,8,120);
+$('#bRot').onclick=()=>{autoRot=!autoRot;$('#bRot').style.borderColor=autoRot?'#5ee7ff':'';};
+
+/* UI builders */
+function S(k,l,min,max,step){return `<div class="ctl"><label>${l}: <b id="v_${k}"></b></label><input type="range" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${cur.p[k]}"></div>`;}
+function CK(k,l){return `<label class="ck"><input type="checkbox" data-k="${k}" ${cur.p[k]?'checked':''}> ${l}</label>`;}
+function SEL(k,l,opts){return `<div class="ctl"><label>${l}</label><select data-k="${k}">${opts.map(o=>`<option value="${o[0]}" ${String(cur.p[k])===String(o[0])?'selected':''}>${o[1]}</option>`).join('')}</select></div>`;}
+function BTNS(a){return `<div class="btnrow">${a.map(b=>`<button class="act ${b[2]||''}" data-a="${b[0]}">${b[1]}</button>`).join('')}</div>`;}
+function buildControls(){const c=$('#ctls');c.innerHTML=cur.ui();
+ c.querySelectorAll('[data-k]').forEach(el=>el.addEventListener('input',()=>{const k=el.dataset.k;let v=el.type==='checkbox'?el.checked:el.value;if(el.type!=='checkbox'&&v!==''&&!isNaN(v))v=parseFloat(v);cur.p[k]=v;refreshLabels();updateVals();}));
+ c.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>{cur.actions[b.dataset.a].call(cur);refreshLabels();updateVals();}));refreshLabels();}
+function refreshLabels(){for(const k in(cur.fmt||{})){const el=$('#v_'+k);if(el)el.textContent=cur.fmt[k](cur.p[k]);}}
+function setCtl(k,v){cur.p[k]=v;const el=document.querySelector(`#ctls [data-k="${k}"]`);if(el){if(el.type==='checkbox')el.checked=v;else el.value=v;}}
+function updateVals(){$('#vals').innerHTML=cur.values().map(([a,b,c])=>`<div class="chip ${c||''}"><span>${a}</span><b>${b}</b></div>`).join('');}
+let toastT=null;function toast(m){const t=$('#toast');t.textContent=m;t.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>t.style.opacity=0,1800);}
+
+function renderNotes(){$('#nmod').textContent='· '+cur.name;const n=cur.notes;let h='';
+ if(noteTab==='quiz')h='<h3>Check yourself (click to reveal the answer)</h3>'+n.quiz.map(([q,a])=>`<details class="q"><summary>${q}</summary><p>✔ ${a}</p></details>`).join('');
+ else if(noteTab==='sheet')h=SHEET; else h=n[noteTab];
+ $('#nbody').innerHTML=h;$('#nbody').scrollTop=0;}
+document.querySelectorAll('.ntabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.ntabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');noteTab=b.dataset.t;renderNotes();});
+$('#notesBtn').onclick=()=>$('#notes').classList.toggle('open'); $('#nclose').onclick=()=>$('#notes').classList.remove('open');
+
+function ensure3D(){if(!cur.scene){cur.scene=baseScene();cur.build3D(cur.scene);}}
+function setView(v){if(v==='3d'&&!renderer){toast('3D needs internet (Three.js) + WebGL. Showing 2D.');v='2d';}
+ view=v;$('#b2d').classList.toggle('on',v==='2d');$('#b3d').classList.toggle('on',v==='3d');
+ cv.style.display=v==='2d'?'block':'none';$('#three').style.display=v==='3d'?'block':'none';$('#hint').style.display=v==='3d'?'block':'none';
+ document.querySelectorAll('.only3d').forEach(e=>e.style.display=v==='3d'?'inline-block':'none');}
+$('#b2d').onclick=()=>setView('2d');$('#b3d').onclick=()=>setView('3d');
+function select(m){cur=m;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.id===m.id));
+ orbit={...m.orbit};$('#keyidea').innerHTML=m.key;if(m.reset&&!m.st)m.reset();buildControls();updateVals();renderNotes();}
+$('#nav').innerHTML=MODS.map(m=>`<button data-id="${m.id}">${m.name}</button>`).join('');
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>select(MODS.find(m=>m.id===b.dataset.id)));
+$('#bPause').onclick=()=>{paused=!paused;$('#bPause').textContent=paused?'▶ Play':'⏸ Pause';};
+$('#bReset').onclick=()=>{cur.p=JSON.parse(JSON.stringify(cur.def));if(cur.reset)cur.reset();orbit={...cur.orbit};buildControls();updateVals();};
+$('#bFull').onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();else document.exitFullscreen();};
+window.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+ if(e.key>='1'&&e.key<='5')select(MODS[+e.key-1]); else if(e.key===' '){e.preventDefault();$('#bPause').click();} else if(e.key.toLowerCase()==='d')setView(view==='2d'?'3d':'2d'); else if(e.key.toLowerCase()==='n')$('#notesBtn').click();});
+
+let vt=0;
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;const sdt=paused?0:dt;simT+=sdt;
+ try{ if(cur.step)cur.step(sdt);
+  if(view==='2d')cur.draw2D(ctx,simT);
+  else if(renderer){ensure3D();cur.update3D(simT,sdt);if(autoRot)orbit.theta+=dt*.15;applyCam();renderer.render(cur.scene,camera);}
+ }catch(err){console.error(err);}
+ vt+=dt;if(vt>.25){vt=0;updateVals();}
+ requestAnimationFrame(loop);}
+select(MODS[0]);setView('2d');requestAnimationFrame(loop);
+</script>
+<!-- ras-brand: school identity -->
+<style id="ras-brand-style">
+.ras-brand{display:inline-flex!important;align-items:center;gap:10px;flex:none;margin:0 0 10px;padding:0;text-decoration:none;color:inherit;line-height:1.15;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;text-align:left;vertical-align:middle;position:relative;z-index:2}
+.ras-brand img{height:42px;width:auto;flex:none;display:block;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
+.ras-brand .ras-t{display:flex;flex-direction:column;gap:2px;white-space:nowrap}
+.ras-brand b{font-size:14px;font-weight:800;letter-spacing:.01em}
+.ras-brand small{font-size:10.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;opacity:.72}
+.ras-brand.ras-inline{margin:0 6px 0 0}
+.ras-brand.ras-inline img{height:36px}
+.ras-brand.ras-inline b{font-size:13px}
+.ras-brand.ras-inline::after{content:"";width:1px;align-self:stretch;margin-left:6px;background:currentColor;opacity:.18}
+.ras-brand.ras-fixed{position:fixed;z-index:2147483000;margin:0;padding:6px 12px 6px 6px;border-radius:14px;background:rgba(10,16,32,.72);color:#eef2ff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.12);box-shadow:0 10px 26px -12px rgba(0,0,0,.6);pointer-events:none}
+.ras-brand.ras-fixed img{height:34px}
+.ras-brand.ras-fixed b{font-size:12.5px}
+.ras-brand.ras-fixed small{font-size:9.5px}
+.ras-brand.ras-fixed.ras-tl{left:12px;top:12px}.ras-brand.ras-fixed.ras-tr{right:12px;top:12px}
+.ras-brand.ras-fixed.ras-bl{left:12px;bottom:12px}.ras-brand.ras-fixed.ras-br{right:12px;bottom:12px}
+@media (max-width:600px){.ras-brand.ras-fixed .ras-t{display:none}.ras-brand.ras-fixed{padding:4px;border-radius:12px}.ras-brand.ras-fixed img{height:30px}}
+@media (max-width:600px){.ras-brand.ras-inline img{height:28px}.ras-brand.ras-inline b{font-size:11.5px}.ras-brand.ras-inline small{display:none}.ras-brand.ras-inline::after{margin-left:4px}}
+@media (max-width:600px){.app > header:has(> .ras-brand){flex-wrap:wrap}.app > header > .ras-brand{flex-basis:100%}.app > header > .ras-brand::after{display:none}}
+#controls > .ras-brand{display:none!important}
+@media (max-width:760px){#controls > .ras-brand{display:flex!important;margin:0 0 6px}#controls > .ras-brand img{height:28px}}
+html.app-port .ras-brand{margin:0 0 2px;width:auto;flex:0 0 100%;max-width:100%}
+html.app-port :has(> .ras-brand){flex-wrap:wrap}
+html.app-port .ras-brand img{height:30px}
+html.app-port .ras-brand .ras-t{flex-direction:row;align-items:baseline;gap:8px}
+html.app-port .ras-brand b{font-size:13px}
+html.app-port .ras-brand small{font-size:10px}
+html.app-port .ras-brand.ras-inline::after{display:none}
+html.app-lock.app-land.app-narrow .ras-brand~.kicker,html.app-lock.app-land.app-narrow .ras-brand~div .kicker{display:none!important}
+.ras-brand.ras-fixed.ras-plain{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0}
+body.ras-hydro header.sticky.top-0{padding-left:238px!important}
+@media (max-width:760px){body.ras-hydro header.sticky.top-0{padding-left:56px!important}}
+@media print{.ras-brand.ras-fixed{position:absolute}}
+</style>
+<script id="ras-brand">
+(() => {
+  const PLACE = "auto";
+  const LOGO = "data:image/webp;base64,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";
+  function make(cls) {
+    const el = document.createElement('div'); el.className = 'ras-brand ' + cls;
+    el.setAttribute('role', 'img'); el.setAttribute('aria-label', 'Rakesh Academy School, Pilani');
+    el.innerHTML = '<img alt="" src="' + LOGO + '"><span class="ras-t"><b>Rakesh Academy School</b><small>Pilani &middot; Rajasthan</small></span>';
+    return el;
+  }
+  function fixed(corner) { if (document.querySelector('.ras-brand')) return true; document.body.appendChild(make('ras-fixed ras-' + corner)); return true; }
+  function put(spec) {
+    let host = null, before = null;
+    if (spec.startsWith('sel:')) { const t = document.querySelector(spec.slice(4)); if (!t) return false; if (t.querySelector(':scope > .ras-brand')) return true; host = t; before = t.firstChild; }
+    else if (spec.startsWith('before:')) { const t = document.querySelector(spec.slice(7)); if (!t) return false; if (t.previousElementSibling && t.previousElementSibling.classList.contains('ras-brand')) return true; host = t.parentNode; before = t; }
+    else {
+      if (document.querySelector('.ras-brand')) return true;
+      const h = [...document.querySelectorAll('h1')].find(x => x.getClientRects().length) || document.querySelector('h1');
+      if (!h) return false;
+      host = h.parentNode; before = host.firstChild;
+    }
+    const cs = getComputedStyle(host), row = cs.display.includes('flex') && !cs.flexDirection.startsWith('column') || cs.display.includes('grid');
+    const el = make(row ? 'ras-inline' : 'ras-block');
+    host.insertBefore(el, before);
+    if (!row) { el.style.setProperty('display', 'flex', 'important'); el.style.width = 'max-content'; }
+    return true;
+  }
+  function place() {
+    if (PLACE === 'hydro') { document.body.classList.add('ras-hydro'); if (!document.querySelector('.ras-brand')) { const el = make('ras-fixed ras-plain ras-tl'); el.style.top = '10px'; el.style.left = '14px'; document.body.appendChild(el); } return true; }
+    if (PLACE.startsWith('fixed-')) return fixed(PLACE.slice(6));
+    if (PLACE.startsWith('multi:')) { PLACE.slice(6).split('|').forEach(put); return false; }
+    return put(PLACE);
+  }
+  function go() {
+    if (PLACE.startsWith('multi:')) { place(); setInterval(place, 1200); return; }
+    if (place()) return;
+    const mo = new MutationObserver(() => { if (place()) mo.disconnect(); });
+    mo.observe(document.body, { childList: true, subtree: true });
+    setTimeout(() => { mo.disconnect(); if (!document.querySelector('.ras-brand')) fixed('tl'); }, 8000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();
+</script>
+<!-- /ras-brand -->
+</body>
+</html>

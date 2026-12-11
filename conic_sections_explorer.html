@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conic Sections Explorer</title>
+<style>*{box-sizing:border-box}
+:root{--ink:#e2e8f0;--muted:#94a3b8;--glass:rgba(255,255,255,.055);--line:rgba(255,255,255,.11);--cyan:#22d3ee;--pink:#f472b6;--lime:#a3e635;--orange:#fb923c;--violet:#a78bfa}
+body{margin:0;font-family:"Poppins","Segoe UI",system-ui,sans-serif;color:var(--ink);min-height:100vh;
+ background:radial-gradient(1200px 600px at 10% -10%,rgba(124,58,237,.35),transparent 60%),radial-gradient(900px 500px at 100% 0%,rgba(14,165,233,.28),transparent 60%),radial-gradient(800px 600px at 50% 120%,rgba(236,72,153,.22),transparent 60%),#060918;background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.55;
+ background-image:radial-gradient(1px 1px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 120px 80px,#c7d2fe,transparent),radial-gradient(1.5px 1.5px at 200px 160px,#fff,transparent),radial-gradient(1px 1px at 300px 40px,#a5f3fc,transparent),radial-gradient(1px 1px at 380px 210px,#fff,transparent);background-size:420px 260px}
+header{padding:26px 28px 18px;position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:32px;font-weight:800;letter-spacing:.01em;background:linear-gradient(90deg,var(--cyan),var(--violet),var(--pink),var(--orange),var(--cyan));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 8s linear infinite}
+@keyframes shine{to{background-position:300% 0}}
+header p{margin:6px 0 0;color:var(--muted);font-size:14px}
+header .home{display:inline-block;margin-bottom:10px;font-size:13px;font-weight:600;color:#cbd5e1;text-decoration:none;border:1px solid var(--line);background:var(--glass);padding:5px 12px;border-radius:999px}
+header .home:hover{color:#fff;border-color:rgba(167,139,250,.6)}
+header::after{content:"○  ◠  ⬭  )(";position:absolute;right:28px;top:22px;font-size:34px;letter-spacing:10px;color:rgba(255,255,255,.12);font-weight:300}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:12px 24px;position:sticky;top:0;z-index:5;background:rgba(6,9,24,.75);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+nav button{border:1px solid var(--line);background:var(--glass);padding:9px 17px;border-radius:999px;font-weight:600;cursor:pointer;color:#cbd5e1;font-size:14px;transition:.25s}
+nav button:hover{transform:translateY(-2px);border-color:rgba(167,139,250,.6);color:#fff}
+nav button.active{color:#0b1026;border-color:transparent;background:linear-gradient(90deg,var(--cyan),var(--violet));box-shadow:0 0 18px rgba(34,211,238,.45)}
+main{padding:20px 22px;max-width:1440px;margin:0 auto}
+.tab{display:none}.tab.active{display:block;animation:fade .45s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.stage{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(310px,1fr);gap:18px}
+@media(max-width:920px){.stage{grid-template-columns:1fr}}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-bottom:16px;backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.card h3{margin:0 0 12px;font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--cyan);display:flex;align-items:center;gap:8px}
+.card h3::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+.cw{position:relative;border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:16px;box-shadow:0 0 0 1px rgba(34,211,238,.08),0 14px 40px rgba(0,0,0,.45)}
+.cw canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.cw.big{height:500px}.cw.mid{height:320px}
+.cap{position:absolute;left:12px;top:10px;font-size:12px;font-weight:700;color:#e0f2fe;background:rgba(15,23,42,.7);border:1px solid var(--line);padding:4px 10px;border-radius:8px;pointer-events:none}
+.hint{position:absolute;left:12px;bottom:8px;font-size:11px;color:#64748b;pointer-events:none}
+.legend{position:absolute;right:12px;top:10px;background:rgba(15,23,42,.78);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:11.5px;line-height:1.7;color:#cbd5e1;pointer-events:none}
+.legend i{display:inline-block;width:16px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px;box-shadow:0 0 6px currentColor}
+.legend i.d{background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 7px)!important;height:2px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:720px){.row2{grid-template-columns:1fr}}
+.ctrl{margin-bottom:13px}
+.ctrl label{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:#cbd5e1;margin-bottom:5px}
+.ctrl label b{color:#0b1026;background:var(--cyan);padding:0 8px;border-radius:6px;font-variant-numeric:tabular-nums;box-shadow:0 0 10px rgba(34,211,238,.5)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:6px;background:linear-gradient(90deg,var(--cyan),var(--violet),var(--pink));outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--violet);box-shadow:0 0 12px var(--violet);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--violet);box-shadow:0 0 12px var(--violet);cursor:pointer}
+select{width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--line);font-size:14px;background:#0f172a;color:var(--ink)}
+.chk{font-size:13px;display:flex;gap:7px;align-items:center;margin:4px 0 12px;color:#cbd5e1}
+.chk input{accent-color:var(--pink);width:16px;height:16px}
+.btns{display:flex;flex-wrap:wrap;gap:7px}
+.btns button{border:1px solid rgba(167,139,250,.45);background:linear-gradient(135deg,rgba(124,58,237,.25),rgba(14,165,233,.18));color:#e0e7ff;border-radius:10px;padding:7px 11px;font-size:13px;cursor:pointer;font-family:"Cambria Math","Times New Roman",serif;font-weight:600;transition:.2s}
+.btns button:hover{transform:translateY(-2px);box-shadow:0 0 14px rgba(167,139,250,.55);border-color:var(--violet)}
+.sub{font-size:11.5px;color:var(--pink);margin:14px 0 8px;font-weight:700;text-transform:uppercase;letter-spacing:.1em}
+.eq{font-size:26px;font-weight:700;text-align:center;padding:8px;font-family:"Cambria Math","Times New Roman",serif;background:linear-gradient(90deg,#fde047,#fb923c,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(251,146,60,.35))}
+.calc{font-size:14px;line-height:1.85;color:#e2e8f0}
+.calc .k{color:var(--muted)}
+.calc b{color:#fde047}
+.calc .m{font-family:"Cambria Math","Times New Roman",serif;font-size:15px}
+.live{font-family:ui-monospace,Consolas,monospace;font-size:13.5px;background:linear-gradient(135deg,rgba(2,6,23,.85),rgba(30,27,75,.75));color:#a5f3fc;line-height:1.75;border-color:rgba(34,211,238,.3)}
+.live .ok{color:var(--lime);text-shadow:0 0 8px rgba(163,230,53,.6)}
+.badge{display:inline-block;padding:7px 22px;border-radius:999px;color:#0b1026;font-weight:800;font-size:20px;box-shadow:0 0 24px rgba(255,255,255,.18);transition:.3s}
+table.ft{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+table.ft th,table.ft td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;color:#e2e8f0}
+table.ft th{background:linear-gradient(90deg,rgba(124,58,237,.35),rgba(14,165,233,.25));color:#fff}
+table.ft tr:nth-child(even) td{background:rgba(255,255,255,.025)}
+table.ft td.m,table.ft .m{font-family:"Cambria Math","Times New Roman",serif;font-size:14.5px}
+table.ft tr.hl td{background:rgba(253,224,71,.16)!important;color:#fde047;font-weight:700}
+.ex{background:linear-gradient(135deg,rgba(251,146,60,.14),rgba(244,114,182,.12));border:1px solid rgba(251,146,60,.4);border-radius:12px;padding:11px 13px;font-size:13.5px;line-height:1.7;margin-top:12px;display:none;color:#fde68a}
+.ex b{color:#fff}
+dl{margin:0}
+dt{font-weight:700;color:var(--pink);font-size:14px}
+dd{margin:0 0 10px;font-size:13.5px;color:#cbd5e1;line-height:1.55}
+dd b{color:#fff}
+.note{font-size:13px;color:#a5b4cb;line-height:1.6}
+.note b{color:#fde047}
+.scroll{overflow-x:auto}
+canvas[id^=c3] + .cap{top:auto;bottom:10px}
+footer{text-align:center;font-size:12px;color:#64748b;padding:10px 0 26px}
+.eq + .calc{margin-top:8px;padding-top:10px;border-top:1px solid var(--line)}
+/* phones: one scrolling row of tabs, the key below the graph instead of over it, no header symbols */
+/* ===== Desktop / laptop: compact controls, main drawing fills the screen at 100% zoom ===== */
+@media(min-width:921px){
+ header{padding:10px 22px 9px;display:flex;align-items:baseline;gap:16px;flex-wrap:nowrap}
+ header h1{font-size:23px;flex:none}
+ header p{margin:0;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+ header::after{display:none}
+ nav{padding:7px 18px;gap:6px}
+ nav button{padding:6px 13px;font-size:13px}
+ main{padding:12px 16px;max-width:none}
+ .stage{grid-template-columns:minmax(0,1fr) clamp(260px,22vw,310px);gap:14px;align-items:start}
+ .stage>div:first-child>.cw.big{height:max(380px,calc(100vh - var(--chrome,120px)));margin-bottom:14px}
+ .stage>div:last-child{position:sticky;top:calc(var(--navh,46px) + 10px);max-height:calc(100vh - var(--navh,46px) - 20px);overflow-y:auto;scrollbar-width:thin;padding-right:2px}
+ .stage>div:last-child .card{padding:11px 13px;margin-bottom:10px;border-radius:14px}
+ .stage>div:last-child .card h3{font-size:11.5px;margin-bottom:9px}
+ .stage>div:last-child .ctrl{margin-bottom:9px}
+ .stage>div:last-child .ctrl label{font-size:12px;margin-bottom:4px}
+ .stage>div:last-child .chk{font-size:12px;margin:2px 0 8px}
+ .stage>div:last-child .sub{margin:8px 0 6px;font-size:10.5px}
+ .stage>div:last-child .btns{gap:5px}
+ .stage>div:last-child .btns button{padding:4px 8px;font-size:12px;border-radius:8px}
+ .stage>div:last-child .eq{font-size:19px;padding:4px}
+ .stage>div:last-child .calc{font-size:12.5px;line-height:1.65}
+ .stage>div:last-child .calc .m{font-size:13.5px}
+ .stage>div:last-child .live{font-size:11.5px;line-height:1.6}
+ .stage>div:last-child .badge{font-size:16px;padding:5px 18px}
+ .stage>div:last-child .ex{font-size:12.5px;padding:9px 11px}
+ .stage>div:last-child select{padding:6px 8px;font-size:12.5px}
+ .stage>div:last-child table.ft{font-size:12px}
+ .legend{font-size:11px;line-height:1.6;padding:6px 9px}
+}
+@media(max-width:920px){ .cw.big{height:min(500px,68vh)} }
+@media(max-width:720px){
+ header{padding:18px 16px 14px} header h1{font-size:26px} header::after{display:none}
+ nav{flex-wrap:nowrap;overflow-x:auto;padding:8px 12px;gap:6px;scrollbar-width:none} nav::-webkit-scrollbar{display:none}
+ nav button{flex:none;padding:7px 13px;font-size:13px}
+ main{padding:14px 12px}
+ .cw.big{height:auto} .cw.big canvas{height:380px}
+ .cw .legend{position:static;display:flex;flex-wrap:wrap;gap:2px 14px;border:0;border-top:1px solid var(--line);border-radius:0;padding:8px 12px;line-height:1.6}
+ .cw .hint{display:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Conic Sections Explorer</h1>
+  <p>Mathematics · Circle · Parabola · Ellipse · Hyperbola: where they come from, what their parts are, and how the formulas work</p>
+</header>
+<nav id="tabs">
+  <button data-tab="origin" class="active">① Origin (3D Cone)</button>
+  <button data-tab="circle">② Circle</button>
+  <button data-tab="parabola">③ Parabola</button>
+  <button data-tab="ellipse">④ Ellipse</button>
+  <button data-tab="hyperbola">⑤ Hyperbola</button>
+  <button data-tab="ecc">⑥ Eccentricity</button>
+  <button data-tab="summary">⑦ Summary</button>
+</nav>
+<main>
+
+<!-- ============ ORIGIN ============ -->
+<section class="tab active" id="tab-origin">
+ <div class="stage">
+  <div>
+   <div class="cw big"><canvas id="o3d"></canvas><span class="cap">Double-napped cone cut by a plane (drag to rotate)</span><span class="hint">The cone is infinite; only part of it is drawn</span></div>
+   <div class="row2">
+    <div class="cw mid"><canvas id="o2d"></canvas><span class="cap">The curve as seen on the cutting plane</span><span class="hint">Scroll to zoom · double-click to reset</span></div>
+    <div class="card">
+     <h3>The rule (NCERT)</h3>
+     <p class="note">α = semi-vertical angle of the cone, β = angle between the cutting plane and the vertical axis.</p>
+     <table class="ft" id="o-rules">
+      <tr><th>Plane NOT through vertex</th><th>Section</th></tr>
+      <tr id="r-circle"><td class="m">β = 90°</td><td>Circle</td></tr>
+      <tr id="r-ellipse"><td class="m">α &lt; β &lt; 90°</td><td>Ellipse</td></tr>
+      <tr id="r-parabola"><td class="m">β = α</td><td>Parabola</td></tr>
+      <tr id="r-hyperbola"><td class="m">0 ≤ β &lt; α</td><td>Hyperbola</td></tr>
+      <tr><th>Plane THROUGH vertex</th><th>Degenerate</th></tr>
+      <tr id="r-point"><td class="m">α &lt; β ≤ 90°</td><td>A point</td></tr>
+      <tr id="r-line"><td class="m">β = α</td><td>A straight line (generator)</td></tr>
+      <tr id="r-pair"><td class="m">0 ≤ β &lt; α</td><td>Pair of intersecting lines</td></tr>
+     </table>
+    </div>
+   </div>
+  </div>
+  <div>
+   <div class="card">
+    <h3>Controls</h3>
+    <div class="ctrl"><label>Semi-vertical angle of cone α <b id="o-alpha-v"></b></label><input type="range" id="o-alpha" min="15" max="60" step="1" value="30" data-u="°"></div>
+    <div class="ctrl"><label>Angle of plane with axis β <b id="o-beta-v"></b></label><input type="range" id="o-beta" min="0" max="90" step="1" value="60" data-u="°"></div>
+    <div class="ctrl"><label>Distance of plane from vertex d <b id="o-d-v"></b></label><input type="range" id="o-d" min="-3" max="3" step="0.1" value="1.8"></div>
+    <label class="chk"><input type="checkbox" id="o-auto" checked> Auto-rotate the cone</label>
+    <div class="sub">Quick presets</div>
+    <div class="btns" id="o-presets">
+     <button data-p="circle">Circle</button><button data-p="ellipse">Ellipse</button><button data-p="parabola">Parabola</button><button data-p="hyperbola">Hyperbola</button>
+     <button data-p="point">Point</button><button data-p="line">Line</button><button data-p="pair">Pair of lines</button>
+    </div>
+   </div>
+   <div class="card" style="text-align:center">
+    <h3 style="text-align:left">Resulting section</h3>
+    <span class="badge" id="o-badge">Ellipse</span>
+    <div class="calc" id="o-info" style="text-align:left;margin-top:10px"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ CIRCLE ============ -->
+<section class="tab" id="tab-circle">
+ <div class="stage">
+  <div>
+   <div class="cw big"><canvas id="pc"></canvas><span class="cap">Circle: every point P is at distance r from the centre C</span><span class="hint">Scroll to zoom · double-click to reset</span>
+    <div class="legend"><div><i style="background:#22d3ee"></i>Circle</div><div><i style="background:#fde047"></i>Radius CP</div><div><i class="d" style="color:#94a3b8"></i>Diameter</div></div></div>
+   <div class="row2">
+    <div class="cw mid"><canvas id="c3c"></canvas><span class="cap">3D: plane ⟂ axis (β = 90°)</span></div>
+    <div class="card"><h3>Key terms</h3><dl>
+     <dt>Circle</dt><dd>The set of all points in a plane that are at the same distance from a fixed point.</dd>
+     <dt>Centre and radius</dt><dd>The fixed point is the <b>centre</b> (h, k). The fixed distance is the <b>radius</b> r.</dd>
+     <dt>Diameter</dt><dd>A chord through the centre. Its length is 2r.</dd>
+     <dt>Eccentricity</dt><dd>e = 0. A circle is an ellipse whose two foci both sit at the centre.</dd>
+     <dt>From the cone</dt><dd>The plane cuts the cone at right angles to the axis (β = 90°).</dd>
+    </dl></div>
+   </div>
+  </div>
+  <div>
+   <div class="card"><h3>Controls</h3>
+    <div class="ctrl"><label>Centre x-coordinate h <b id="c-h-v"></b></label><input type="range" id="c-h" min="-6" max="6" step="0.5" value="0"></div>
+    <div class="ctrl"><label>Centre y-coordinate k <b id="c-k-v"></b></label><input type="range" id="c-k" min="-6" max="6" step="0.5" value="0"></div>
+    <div class="ctrl"><label>Radius r <b id="c-r-v"></b></label><input type="range" id="c-r" min="0.5" max="7" step="0.5" value="4"></div>
+    <label class="chk"><input type="checkbox" id="c-anim" checked> Move point P</label>
+    <div class="sub">Worked examples (click one)</div>
+    <div class="btns" id="c-exbtns"></div>
+    <div class="ex" id="c-ex"></div>
+   </div>
+   <div class="card"><h3>Equation</h3><div class="eq" id="c-eq"></div><div class="calc" id="c-calc"></div></div>
+   <div class="card live" id="c-live"></div>
+  </div>
+ </div>
+ <div class="card scroll"><h3>Formula sheet: circle</h3>
+  <table class="ft">
+   <tr><th>Form</th><th>Equation</th><th>Centre</th><th>Radius</th></tr>
+   <tr><td>Centre at origin</td><td class="m">x² + y² = r²</td><td class="m">(0, 0)</td><td class="m">r</td></tr>
+   <tr><td>Centre–radius (standard) form</td><td class="m">(x − h)² + (y − k)² = r²</td><td class="m">(h, k)</td><td class="m">r</td></tr>
+   <tr><td>General form</td><td class="m">x² + y² + 2gx + 2fy + c = 0</td><td class="m">(−g, −f)</td><td class="m">√(g² + f² − c)</td></tr>
+   <tr><td>Diameter form (ends (x₁,y₁), (x₂,y₂))</td><td class="m">(x − x₁)(x − x₂) + (y − y₁)(y − y₂) = 0</td><td>Midpoint of the diameter</td><td>Half the length of the diameter</td></tr>
+  </table>
+  <p class="note">In the general form: if g² + f² − c &gt; 0 you get a real circle; if it is 0 you get a <b>point circle</b>; if it is negative there is no real circle.</p>
+ </div>
+</section>
+
+<!-- ============ PARABOLA ============ -->
+<section class="tab" id="tab-parabola">
+ <div class="stage">
+  <div>
+   <div class="cw big"><canvas id="pp"></canvas><span class="cap">Parabola: PS (distance to focus) = PM (distance to directrix)</span><span class="hint">Scroll to zoom · double-click to reset</span>
+    <div class="legend"><div><i style="background:#a3e635"></i>Parabola</div><div><i class="d" style="color:#c084fc"></i>Directrix</div><div><i class="d" style="color:#60a5fa"></i>Axis</div><div><i style="background:#fb923c"></i>Latus rectum</div><div><i style="background:#f87171"></i>PS</div><div><i style="background:#c084fc"></i>PM</div></div></div>
+   <div class="row2">
+    <div class="cw mid"><canvas id="c3p"></canvas><span class="cap">3D: plane parallel to a generator (β = α)</span></div>
+    <div class="card"><h3>Key terms</h3><dl>
+     <dt>Parabola</dt><dd>The set of all points in a plane that are the same distance from a fixed line (the <b>directrix</b>) and a fixed point (the <b>focus</b> S) that is not on that line.</dd>
+     <dt>Axis and vertex</dt><dd>The <b>axis</b> is the line through the focus at right angles to the directrix. The <b>vertex</b> is where the parabola crosses its axis.</dd>
+     <dt>Latus rectum</dt><dd>The chord through the focus at right angles to the axis. Its length is <b>4a</b>.</dd>
+     <dt>Focal distance</dt><dd>The distance of a point on the parabola from the focus. For y² = 4ax it is x + a.</dd>
+     <dt>Eccentricity</dt><dd>e = PS / PM = <b>1</b>, always.</dd>
+    </dl></div>
+   </div>
+  </div>
+  <div>
+   <div class="card"><h3>Controls</h3>
+    <div class="ctrl"><label>Standard form (opening direction)</label>
+     <select id="p-or"><option value="R">y² = 4ax  (opens right)</option><option value="L">y² = −4ax  (opens left)</option><option value="U">x² = 4ay  (opens up)</option><option value="D">x² = −4ay  (opens down)</option></select></div>
+    <div class="ctrl"><label>a (distance from vertex to focus) <b id="p-a-v"></b></label><input type="range" id="p-a" min="0.25" max="4" step="0.25" value="1.5"></div>
+    <label class="chk"><input type="checkbox" id="p-anim" checked> Move point P</label>
+    <div class="sub">Worked examples (click one)</div>
+    <div class="btns" id="p-exbtns"></div>
+    <div class="ex" id="p-ex"></div>
+   </div>
+   <div class="card"><h3>Equation</h3><div class="eq" id="p-eq"></div><div class="calc" id="p-calc"></div></div>
+   <div class="card live" id="p-live"></div>
+  </div>
+ </div>
+ <div class="card scroll"><h3>Formula sheet: parabola (vertex at origin, a &gt; 0)</h3>
+  <table class="ft">
+   <tr><th>Equation</th><th>Focus</th><th>Directrix</th><th>Axis</th><th>Opens</th><th>Ends of latus rectum</th><th>Length of LR</th><th>Focal distance of P(x, y)</th></tr>
+   <tr><td class="m">y² = 4ax</td><td class="m">(a, 0)</td><td class="m">x = −a</td><td>x-axis</td><td>Right</td><td class="m">(a, ±2a)</td><td class="m">4a</td><td class="m">x + a</td></tr>
+   <tr><td class="m">y² = −4ax</td><td class="m">(−a, 0)</td><td class="m">x = a</td><td>x-axis</td><td>Left</td><td class="m">(−a, ±2a)</td><td class="m">4a</td><td class="m">a − x</td></tr>
+   <tr><td class="m">x² = 4ay</td><td class="m">(0, a)</td><td class="m">y = −a</td><td>y-axis</td><td>Up</td><td class="m">(±2a, a)</td><td class="m">4a</td><td class="m">y + a</td></tr>
+   <tr><td class="m">x² = −4ay</td><td class="m">(0, −a)</td><td class="m">y = a</td><td>y-axis</td><td>Down</td><td class="m">(±2a, −a)</td><td class="m">4a</td><td class="m">a − y</td></tr>
+  </table>
+  <p class="note">A quick way to tell them apart: the axis is the variable that is <b>not</b> squared. The sign tells you which way it opens.</p>
+ </div>
+</section>
+
+<!-- ============ ELLIPSE ============ -->
+<section class="tab" id="tab-ellipse">
+ <div class="stage">
+  <div>
+   <div class="cw big"><canvas id="pe"></canvas><span class="cap">Ellipse: PS + PS′ = 2a (always the same)</span><span class="hint">Scroll to zoom · double-click to reset</span>
+    <div class="legend"><div><i style="background:#f472b6"></i>Ellipse</div><div><i style="background:#60a5fa"></i>Major axis (2a)</div><div><i style="background:#34d399"></i>Minor axis (2b)</div><div><i style="background:#fb923c"></i>Latera recta</div><div><i class="d" style="color:#c084fc"></i>Directrices</div><div><i style="background:#f87171"></i>Focal distances</div></div></div>
+   <div class="row2">
+    <div class="cw mid"><canvas id="c3e"></canvas><span class="cap">3D: α &lt; β &lt; 90°</span></div>
+    <div class="card"><h3>Key terms</h3><dl>
+     <dt>Ellipse</dt><dd>The set of all points in a plane whose distances from two fixed points (the <b>foci</b> S, S′) add up to a constant, 2a.</dd>
+     <dt>Major and minor axis</dt><dd>The <b>major axis</b> is the chord through both foci, length 2a. The <b>minor axis</b> is at right angles to it through the centre, length 2b.</dd>
+     <dt>Centre, vertices, c</dt><dd>The centre is the midpoint of the foci. The vertices are the ends of the major axis. c is the distance from the centre to a focus, with <b>c² = a² − b²</b>.</dd>
+     <dt>Eccentricity</dt><dd><b>e = c / a</b>, and 0 &lt; e &lt; 1. The smaller e is, the rounder the ellipse.</dd>
+     <dt>Latus rectum</dt><dd>A chord through a focus at right angles to the major axis. Its length is <b>2b²/a</b>.</dd>
+    </dl></div>
+   </div>
+  </div>
+  <div>
+   <div class="card"><h3>Controls</h3>
+    <div class="ctrl"><label>Semi-axis along x (under x²) <b id="e-A-v"></b></label><input type="range" id="e-A" min="1" max="8" step="0.5" value="5"></div>
+    <div class="ctrl"><label>Semi-axis along y (under y²) <b id="e-B-v"></b></label><input type="range" id="e-B" min="1" max="8" step="0.5" value="3"></div>
+    <label class="chk"><input type="checkbox" id="e-anim" checked> Move point P</label>
+    <div class="sub">Worked examples (click one)</div>
+    <div class="btns" id="e-exbtns"></div>
+    <div class="ex" id="e-ex"></div>
+   </div>
+   <div class="card"><h3>Equation</h3><div class="eq" id="e-eq"></div><div class="calc" id="e-calc"></div></div>
+   <div class="card live" id="e-live"></div>
+  </div>
+ </div>
+ <div class="card scroll"><h3>Formula sheet: ellipse (centre at origin, a &gt; b &gt; 0)</h3>
+  <table class="ft">
+   <tr><th>Property</th><th>Major axis along x-axis<br><span class="m">x²/a² + y²/b² = 1</span></th><th>Major axis along y-axis<br><span class="m">x²/b² + y²/a² = 1</span></th></tr>
+   <tr><td>Vertices</td><td class="m">(±a, 0)</td><td class="m">(0, ±a)</td></tr>
+   <tr><td>Ends of minor axis</td><td class="m">(0, ±b)</td><td class="m">(±b, 0)</td></tr>
+   <tr><td>Foci</td><td class="m">(±c, 0)</td><td class="m">(0, ±c)</td></tr>
+   <tr><td>Relation</td><td class="m" colspan="2">c² = a² − b²  ⇔  b² = a²(1 − e²)</td></tr>
+   <tr><td>Eccentricity</td><td class="m" colspan="2">e = c/a, 0 &lt; e &lt; 1</td></tr>
+   <tr><td>Length of major / minor axis</td><td class="m" colspan="2">2a  /  2b</td></tr>
+   <tr><td>Length of latus rectum</td><td class="m" colspan="2">2b²/a</td></tr>
+   <tr><td>Directrices</td><td class="m">x = ±a/e</td><td class="m">y = ±a/e</td></tr>
+   <tr><td>Focal distances of P</td><td class="m" colspan="2">PS + PS′ = 2a</td></tr>
+  </table>
+  <p class="note">A quick way to tell them apart: the <b>bigger denominator</b> belongs to the major axis.</p>
+ </div>
+</section>
+
+<!-- ============ HYPERBOLA ============ -->
+<section class="tab" id="tab-hyperbola">
+ <div class="stage">
+  <div>
+   <div class="cw big"><canvas id="ph"></canvas><span class="cap">Hyperbola: |PS′ − PS| = 2a (always the same)</span><span class="hint">Scroll to zoom · double-click to reset</span>
+    <div class="legend"><div><i style="background:#fb923c"></i>Hyperbola</div><div><i style="background:#60a5fa"></i>Transverse axis (2a)</div><div><i style="background:#34d399"></i>Conjugate axis (2b)</div><div><i class="d" style="color:#94a3b8"></i>Asymptotes</div><div><i style="background:#fbbf24"></i>Latera recta</div><div><i class="d" style="color:#c084fc"></i>Directrices</div></div></div>
+   <div class="row2">
+    <div class="cw mid"><canvas id="c3h"></canvas><span class="cap">3D: 0 ≤ β &lt; α (cuts both nappes)</span></div>
+    <div class="card"><h3>Key terms</h3><dl>
+     <dt>Hyperbola</dt><dd>The set of all points in a plane where the <b>difference</b> of their distances from two fixed points (the foci) is a constant, 2a.</dd>
+     <dt>Transverse axis</dt><dd>The line through the foci. The part between the two vertices has length <b>2a</b>.</dd>
+     <dt>Conjugate axis</dt><dd>The line through the centre at right angles to the transverse axis. Its length is taken as <b>2b</b>.</dd>
+     <dt>c and eccentricity</dt><dd><b>c² = a² + b²</b> and <b>e = c/a &gt; 1</b>.</dd>
+     <dt>Asymptotes</dt><dd>The lines y = ±(b/a)x. The branches get closer and closer to them but never touch.</dd>
+     <dt>Rectangular hyperbola</dt><dd>When a = b. Then e = √2 and the asymptotes are at right angles.</dd>
+    </dl></div>
+   </div>
+  </div>
+  <div>
+   <div class="card"><h3>Controls</h3>
+    <div class="ctrl"><label>Standard form</label>
+     <select id="h-or"><option value="x">x²/a² − y²/b² = 1  (transverse axis: x)</option><option value="y">y²/a² − x²/b² = 1  (transverse axis: y)</option></select></div>
+    <div class="ctrl"><label>a (semi-transverse axis) <b id="h-a-v"></b></label><input type="range" id="h-a" min="1" max="8" step="0.5" value="3"></div>
+    <div class="ctrl"><label>b (semi-conjugate axis) <b id="h-b-v"></b></label><input type="range" id="h-b" min="1" max="8" step="0.5" value="4"></div>
+    <label class="chk"><input type="checkbox" id="h-anim" checked> Move point P</label>
+    <div class="sub">Worked examples (click one)</div>
+    <div class="btns" id="h-exbtns"></div>
+    <div class="ex" id="h-ex"></div>
+   </div>
+   <div class="card"><h3>Equation</h3><div class="eq" id="h-eq"></div><div class="calc" id="h-calc"></div></div>
+   <div class="card live" id="h-live"></div>
+  </div>
+ </div>
+ <div class="card scroll"><h3>Formula sheet: hyperbola (centre at origin)</h3>
+  <table class="ft">
+   <tr><th>Property</th><th>Transverse axis along x-axis<br><span class="m">x²/a² − y²/b² = 1</span></th><th>Transverse axis along y-axis<br><span class="m">y²/a² − x²/b² = 1</span></th></tr>
+   <tr><td>Vertices</td><td class="m">(±a, 0)</td><td class="m">(0, ±a)</td></tr>
+   <tr><td>Foci</td><td class="m">(±c, 0)</td><td class="m">(0, ±c)</td></tr>
+   <tr><td>Relation</td><td class="m" colspan="2">c² = a² + b²  ⇔  b² = a²(e² − 1)</td></tr>
+   <tr><td>Eccentricity</td><td class="m" colspan="2">e = c/a, e &gt; 1</td></tr>
+   <tr><td>Length of transverse / conjugate axis</td><td class="m" colspan="2">2a  /  2b</td></tr>
+   <tr><td>Length of latus rectum</td><td class="m" colspan="2">2b²/a</td></tr>
+   <tr><td>Asymptotes</td><td class="m">y = ±(b/a)x</td><td class="m">y = ±(a/b)x</td></tr>
+   <tr><td>Directrices</td><td class="m">x = ±a/e</td><td class="m">y = ±a/e</td></tr>
+   <tr><td>Focal distances of P</td><td class="m" colspan="2">|PS′ − PS| = 2a</td></tr>
+  </table>
+  <p class="note">A quick way to tell them apart: the transverse axis goes with the variable that has the <b>positive</b> sign. Here a² is not necessarily bigger than b².</p>
+ </div>
+</section>
+
+<!-- ============ ECCENTRICITY ============ -->
+<section class="tab" id="tab-ecc">
+ <div class="stage">
+  <div>
+   <div class="cw big"><canvas id="px"></canvas><span class="cap">One rule for every conic: PS = e · PD (S = focus, D on directrix)</span><span class="hint">Scroll to zoom · double-click to reset</span>
+    <div class="legend"><div><i style="background:#f87171"></i>PS (to focus)</div><div><i style="background:#c084fc"></i>PD (to directrix)</div><div><i class="d" style="color:#c084fc"></i>Directrix</div></div></div>
+  </div>
+  <div>
+   <div class="card"><h3>Controls</h3>
+    <div class="ctrl"><label>Eccentricity e <b id="x-e-v"></b></label><input type="range" id="x-e" min="0" max="2.5" step="0.01" value="0.6"></div>
+    <div class="ctrl"><label>Semi-latus rectum ℓ <b id="x-l-v"></b></label><input type="range" id="x-l" min="1" max="4" step="0.25" value="2"></div>
+    <label class="chk"><input type="checkbox" id="x-fam"> Show the family (e = 0, 0.5, 0.8, 1, 1.5, 2.5)</label>
+    <label class="chk"><input type="checkbox" id="x-anim" checked> Move point P</label>
+    <div class="btns" id="x-pre">
+     <button data-e="0">e = 0</button><button data-e="0.5">e = 0.5</button><button data-e="0.8">e = 0.8</button><button data-e="1">e = 1</button><button data-e="1.5">e = 1.5</button><button data-e="2">e = 2</button>
+    </div>
+   </div>
+   <div class="card" style="text-align:center"><span class="badge" id="x-badge">Ellipse</span>
+    <div class="calc" id="x-info" style="text-align:left;margin-top:10px"></div></div>
+   <div class="card live" id="x-live"></div>
+   <div class="card"><h3>What e tells you</h3>
+    <table class="ft">
+     <tr><th>Eccentricity</th><th>Conic</th><th>On the cone</th></tr>
+     <tr id="xe-c"><td class="m">e = 0</td><td>Circle</td><td class="m">β = 90°</td></tr>
+     <tr id="xe-e"><td class="m">0 &lt; e &lt; 1</td><td>Ellipse</td><td class="m">α &lt; β &lt; 90°</td></tr>
+     <tr id="xe-p"><td class="m">e = 1</td><td>Parabola</td><td class="m">β = α</td></tr>
+     <tr id="xe-h"><td class="m">e &gt; 1</td><td>Hyperbola</td><td class="m">β &lt; α</td></tr>
+    </table>
+    <p class="note">The focus S is kept at the origin and the directrix is x = −ℓ/e. Watch how the curve changes as e goes past 1. When e → 0 the directrix moves off to infinity and the curve becomes a circle of radius ℓ.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ SUMMARY ============ -->
+<section class="tab" id="tab-summary">
+ <div class="card scroll"><h3>All four conics at a glance (standard position)</h3>
+  <table class="ft">
+   <tr><th></th><th>Circle</th><th>Parabola</th><th>Ellipse</th><th>Hyperbola</th></tr>
+   <tr><td><b>Definition</b></td><td>Fixed distance r from the centre</td><td>PS = PM (focus = directrix)</td><td>PS + PS′ = 2a</td><td>|PS − PS′| = 2a</td></tr>
+   <tr><td><b>Standard equation</b></td><td class="m">x² + y² = r²</td><td class="m">y² = 4ax</td><td class="m">x²/a² + y²/b² = 1</td><td class="m">x²/a² − y²/b² = 1</td></tr>
+   <tr><td><b>Eccentricity</b></td><td class="m">e = 0</td><td class="m">e = 1</td><td class="m">0 &lt; e &lt; 1, e = c/a</td><td class="m">e &gt; 1, e = c/a</td></tr>
+   <tr><td><b>Relation</b></td><td>–</td><td>–</td><td class="m">c² = a² − b²</td><td class="m">c² = a² + b²</td></tr>
+   <tr><td><b>Foci</b></td><td>Centre (0, 0)</td><td class="m">(a, 0)</td><td class="m">(±c, 0)</td><td class="m">(±c, 0)</td></tr>
+   <tr><td><b>Axes</b></td><td>Any diameter</td><td>Axis: y = 0</td><td>Major 2a, minor 2b</td><td>Transverse 2a, conjugate 2b</td></tr>
+   <tr><td><b>Latus rectum</b></td><td>Diameter, 2r</td><td class="m">4a</td><td class="m">2b²/a</td><td class="m">2b²/a</td></tr>
+   <tr><td><b>Directrix</b></td><td>At infinity</td><td class="m">x = −a</td><td class="m">x = ±a/e</td><td class="m">x = ±a/e</td></tr>
+   <tr><td><b>Cone cut (β)</b></td><td class="m">β = 90°</td><td class="m">β = α</td><td class="m">α &lt; β &lt; 90°</td><td class="m">0 ≤ β &lt; α</td></tr>
+  </table>
+ </div>
+ <div class="row2">
+  <div class="card"><h3>Identify the conic from Ax² + Cy² + Dx + Ey + F = 0</h3>
+   <table class="ft">
+    <tr><th>Condition</th><th>Conic</th><th>Example</th></tr>
+    <tr><td class="m">A = C (≠ 0)</td><td>Circle</td><td class="m">x² + y² − 4x + 6y − 12 = 0</td></tr>
+    <tr><td class="m">A·C &gt; 0, A ≠ C</td><td>Ellipse</td><td class="m">4x² + 9y² = 36</td></tr>
+    <tr><td class="m">A·C = 0 (only one variable squared)</td><td>Parabola</td><td class="m">y² = 12x</td></tr>
+    <tr><td class="m">A·C &lt; 0</td><td>Hyperbola</td><td class="m">9x² − 16y² = 144</td></tr>
+   </table>
+   <p class="note">(This is for equations with no xy term. Always check for degenerate cases such as a point or a pair of lines.)</p>
+  </div>
+  <div class="card"><h3>Steps for any question</h3>
+   <ol class="note" style="padding-left:18px;margin:0">
+    <li>Get the equation into standard form so the right-hand side is 1 (or y² = 4ax and so on).</li>
+    <li>Read off a² and b² (or 4a) by comparing.</li>
+    <li>Find c: <span class="m">c² = a² − b²</span> for an ellipse, <span class="m">c² = a² + b²</span> for a hyperbola.</li>
+    <li>Then e = c/a, foci (±c, 0), vertices (±a, 0), LR = 2b²/a (4a for a parabola).</li>
+    <li>Check whether the axis is along x or y, and swap the coordinates if needed.</li>
+   </ol>
+  </div>
+ </div>
+</section>
+</main>
+<footer>Drag any 3D view to rotate it · Scroll on a 2D graph to zoom, double-click to reset</footer>
+
+<script>
+"use strict";
+const D2R = Math.PI/180;
+const $ = id => document.getElementById(id);
+const val = id => parseFloat($(id).value);
+const fmt = (v, d=2) => { if(!isFinite(v)) return '∞'; let r = Math.round(v*10**d)/10**d; if (Object.is(r,-0)) r = 0; return r.toString().replace('-', '−'); };
+const COL = {Circle:'#22d3ee', Ellipse:'#f472b6', Parabola:'#a3e635', Hyperbola:'#fb923c', deg:'#cbd5e1'};
+function niceStep(r){ const p = 10**Math.floor(Math.log10(r)); const m = r/p; return (m<1.5?1:m<3.5?2:m<7.5?5:10)*p; }
+function poly(parts){ let s=''; for(const [c,v] of parts){ if(Math.abs(c)<1e-9) continue; const ac=Math.abs(c); const cs=(v && Math.abs(ac-1)<1e-9)?'':fmt(ac); if(!s) s=(c<0?'−':'')+cs+v; else s+=(c<0?' − ':' + ')+cs+v; } return (s||'0')+' = 0'; }
+const sq = (v,a) => Math.abs(a)<1e-9 ? `${v}²` : `(${v} ${a>0?'−':'+'} ${fmt(Math.abs(a))})²`;
+const pt = (name,p) => `${name}(${fmt(p[0])}, ${fmt(p[1])})`;
+// one row of the live-values panel under each equation
+const kv = (k,v) => `<div><span class="k">${k}</span> <b class="m">${v}</b></div>`;
+
+/* ===================== 2D plot ===================== */
+class Plot{
+  constructor(id){
+    this.cv=$(id); this.ctx=this.cv.getContext('2d'); this.zoom=1; this.range=8; this.cx=0; this.cy=0; this.w=1; this.h=1;
+    new ResizeObserver(()=>this.resize()).observe(this.cv); this.resize();
+    this.cv.addEventListener('wheel',e=>{e.preventDefault(); this.zoom*=e.deltaY>0?1.12:1/1.12; this.zoom=Math.min(6,Math.max(0.15,this.zoom));},{passive:false});
+    this.cv.addEventListener('dblclick',()=>this.zoom=1);
+  }
+  resize(){ const r=this.cv.getBoundingClientRect(), dpr=window.devicePixelRatio||1; this.w=Math.max(1,r.width); this.h=Math.max(1,r.height); this.cv.width=this.w*dpr; this.cv.height=this.h*dpr; this.ctx.setTransform(dpr,0,0,dpr,0,0); }
+  get s(){ return Math.min(this.w,this.h)/(2*this.range*this.zoom); }
+  get ext(){ return this.range*this.zoom; }
+  X(x){ return this.w/2+(x-this.cx)*this.s; }
+  Y(y){ return this.h/2-(y-this.cy)*this.s; }
+  clear(){ const c=this.ctx; c.clearRect(0,0,this.w,this.h); const g=c.createRadialGradient(this.w/2,this.h/2,10,this.w/2,this.h/2,Math.max(this.w,this.h)*0.75); g.addColorStop(0,'#141b3d'); g.addColorStop(1,'#070b1d'); c.fillStyle=g; c.fillRect(0,0,this.w,this.h); }
+  grid(){
+    const c=this.ctx, s=this.s, x0=this.cx-this.w/2/s, x1=this.cx+this.w/2/s, y0=this.cy-this.h/2/s, y1=this.cy+this.h/2/s;
+    const st=niceStep((x1-x0)/14); c.save(); c.lineWidth=1; c.strokeStyle='rgba(148,163,184,.10)'; c.beginPath();
+    for(let i=Math.ceil(x0/st); i*st<=x1; i++){ const X=Math.round(this.X(i*st))+.5; c.moveTo(X,0); c.lineTo(X,this.h); }
+    for(let i=Math.ceil(y0/st); i*st<=y1; i++){ const Y=Math.round(this.Y(i*st))+.5; c.moveTo(0,Y); c.lineTo(this.w,Y); }
+    c.stroke();
+    c.strokeStyle='rgba(203,213,225,.5)'; c.lineWidth=1.4; c.beginPath(); c.moveTo(0,this.Y(0)); c.lineTo(this.w,this.Y(0)); c.moveTo(this.X(0),0); c.lineTo(this.X(0),this.h); c.stroke();
+    c.fillStyle='#7d8bb3'; c.font='11px system-ui,sans-serif'; c.textAlign='center';
+    const ay=Math.min(this.h-4,Math.max(12,this.Y(0)+14));
+    for(let i=Math.ceil(x0/st); i*st<=x1; i++) if(i!==0) c.fillText(fmt(i*st),this.X(i*st),ay);
+    c.textAlign='right'; const ax=Math.min(this.w-4,Math.max(26,this.X(0)-5));
+    for(let i=Math.ceil(y0/st); i*st<=y1; i++) if(i!==0) c.fillText(fmt(i*st),ax,this.Y(i*st)+4);
+    c.font='italic 600 13px serif'; c.fillStyle='#94a3b8'; c.fillText('x',this.w-6,this.Y(0)-6); c.textAlign='left'; c.fillText('y',this.X(0)+6,14);
+    c.restore();
+  }
+  seg(x1,y1,x2,y2,col='#000',lw=2,dash=null){ const c=this.ctx; c.save(); c.strokeStyle=col; c.lineWidth=lw; c.lineCap='round'; if(dash) c.setLineDash(dash); c.beginPath(); c.moveTo(this.X(x1),this.Y(y1)); c.lineTo(this.X(x2),this.Y(y2)); c.stroke(); c.restore(); }
+  line(x1,y1,x2,y2,col,lw,dash){ const dx=x2-x1, dy=y2-y1, L=Math.hypot(dx,dy)||1, k=2000/L; this.seg(x1-dx*k,y1-dy*k,x1+dx*k,y1+dy*k,col,lw,dash); }
+  curve(f,t0,t1,n,col,lw=3,dash=null){
+    const c=this.ctx; c.save(); c.strokeStyle=col; c.lineWidth=lw; c.lineJoin='round'; if(lw>=3){c.shadowColor=col; c.shadowBlur=14;} if(dash) c.setLineDash(dash); c.beginPath();
+    let pen=false, px=0, py=0;
+    for(let i=0;i<=n;i++){ const p=f(t0+(t1-t0)*i/n); if(!p||!isFinite(p[0])||!isFinite(p[1])){pen=false;continue;}
+      const X=this.X(p[0]), Y=this.Y(p[1]); if(pen && Math.hypot(X-px,Y-py)<1500) c.lineTo(X,Y); else c.moveTo(X,Y); pen=true; px=X; py=Y; }
+    c.stroke(); c.restore();
+  }
+  poly(pts,col,lw=3,close=false,fill=null){ const c=this.ctx; c.save(); c.beginPath(); pts.forEach((p,i)=>i?c.lineTo(this.X(p[0]),this.Y(p[1])):c.moveTo(this.X(p[0]),this.Y(p[1]))); if(close) c.closePath(); if(fill){c.fillStyle=fill;c.fill();} c.strokeStyle=col; c.lineWidth=lw; c.lineJoin='round'; c.stroke(); c.restore(); }
+  dot(x,y,col,label,r=5,dx=9,dy=-9,align='left'){ const c=this.ctx, X=this.X(x), Y=this.Y(y); c.beginPath(); c.arc(X,Y,r,0,7); c.fillStyle=col; c.fill(); c.shadowColor=col; c.shadowBlur=12; c.fill(); c.shadowBlur=0; c.lineWidth=2; c.strokeStyle='#070b1d'; c.stroke(); if(label) this.text(x,y,label,col,dx,dy,align); }
+  // labels are kept inside the canvas so they are never cut off at an edge
+  text(x,y,t,col='#fff',dx=0,dy=0,align='left'){ const c=this.ctx; c.save(); c.font='600 12.5px system-ui,sans-serif'; c.textAlign='left'; c.lineWidth=4; c.lineJoin='round'; c.strokeStyle='rgba(7,11,29,.92)';
+    const tw=c.measureText(t).width; let X=this.X(x)+dx-(align==='right'?tw:align==='center'?tw/2:0), Y=this.Y(y)+dy;
+    X=Math.max(4,Math.min(this.w-4-tw,X)); Y=Math.max(14,Math.min(this.h-4,Y));
+    c.strokeText(t,X,Y); c.fillStyle=col; c.fillText(t,X,Y); c.restore(); }
+}
+
+/* ===================== 3D cone ===================== */
+class Cone3D{
+  constructor(id,o={}){
+    this.cv=$(id); this.ctx=this.cv.getContext('2d'); this.w=1; this.h=1;
+    this.alpha=(o.alpha??30)*D2R; this.beta=(o.beta??60)*D2R; this.d=o.d??1.8; this.H=o.H??6; this.auto=o.auto??true;
+    this.yaw=-0.7; this.pitch=0.32; this.drag=false;
+    new ResizeObserver(()=>this.resize()).observe(this.cv); this.resize();
+    const cv=this.cv;
+    cv.addEventListener('pointerdown',e=>{this.drag=true; this.lx=e.clientX; this.ly=e.clientY; cv.setPointerCapture(e.pointerId);});
+    cv.addEventListener('pointermove',e=>{ if(!this.drag) return; this.yaw+=(e.clientX-this.lx)*0.01; this.pitch=Math.max(-1.35,Math.min(1.35,this.pitch+(e.clientY-this.ly)*0.01)); this.lx=e.clientX; this.ly=e.clientY; });
+    const up=()=>this.drag=false; cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
+  }
+  resize(){ const r=this.cv.getBoundingClientRect(), dpr=window.devicePixelRatio||1; this.w=Math.max(1,r.width); this.h=Math.max(1,r.height); this.cv.width=this.w*dpr; this.cv.height=this.h*dpr; this.ctx.setTransform(dpr,0,0,dpr,0,0); }
+  P([x,y,z]){
+    const cy=Math.cos(this.yaw), sy=Math.sin(this.yaw), x1=x*cy-y*sy, y1=x*sy+y*cy;
+    const cp=Math.cos(this.pitch), sp=Math.sin(this.pitch), u=z*cp+y1*sp, dep=y1*cp-z*sp;
+    const f=30/(30+dep), sc=Math.min(this.w,this.h)/(2.9*this.H);
+    return [this.w/2+x1*f*sc, this.h/2-u*f*sc, dep];
+  }
+  // plane: n·p = d,  n = (0, −cosβ, sinβ) ; β = angle between plane and axis
+  planeVecs(){ const b=this.beta; return { n:[0,-Math.cos(b),Math.sin(b)], u:[1,0,0], v:[0,Math.sin(b),Math.cos(b)] }; }
+  type(){
+    const a=this.alpha/D2R, b=this.beta/D2R, tol=0.5;
+    if(Math.abs(this.d)<0.05){ if(b>a+tol) return 'Point'; if(Math.abs(b-a)<=tol) return 'Straight line'; return 'Pair of lines'; }
+    if(b>=90-tol) return 'Circle'; if(b>a+tol) return 'Ellipse'; if(Math.abs(b-a)<=tol) return 'Parabola'; return 'Hyperbola';
+  }
+  ecc(){ return Math.cos(this.beta)/Math.cos(this.alpha); }
+  sections(){
+    const ta=Math.tan(this.alpha), sb=Math.sin(this.beta), cb=Math.cos(this.beta), d=this.d, H=this.H;
+    const g=(th,t)=>[t*ta*Math.cos(th), t*ta*Math.sin(th), t];
+    if(Math.abs(d)<0.05){
+      const k=ta*cb;
+      if(k>1e-9 && sb/k<=1+1e-9){ const s1=Math.asin(Math.min(1,sb/k)); return [s1,Math.PI-s1].map(th=>[g(th,-H),g(th,H)]); }
+      return [[[0,0,0]]];
+    }
+    const N=1440, pts=[];
+    for(let i=0;i<N;i++){ const th=2*Math.PI*i/N, den=sb-ta*cb*Math.sin(th), t=d/den; pts.push(Math.abs(den)>1e-9 && Math.abs(t)<=H ? g(th,t) : null); }
+    let start=pts.findIndex(p=>!p);
+    if(start<0) return [pts.concat([pts[0]])];
+    const segs=[]; let cur=[];
+    for(let k=1;k<=N;k++){ const p=pts[(start+k)%N]; if(p) cur.push(p); else { if(cur.length>1) segs.push(cur); cur=[]; } }
+    if(cur.length>1) segs.push(cur);
+    return segs;
+  }
+  render(dt=0){
+    if(this.auto && !this.drag) this.yaw+=dt*0.35;
+    const c=this.ctx, w=this.w, h=this.h, ta=Math.tan(this.alpha), H=this.H, R=H*ta, N=48;
+    const gr=c.createLinearGradient(0,0,0,h); gr.addColorStop(0,'#0b1030'); gr.addColorStop(1,'#1b1145'); c.fillStyle=gr; c.fillRect(0,0,w,h);
+    const A=this.P([0,0,0]);
+    for(const s of [1,-1]) for(let i=0;i<N;i++){
+      const a0=i/N*2*Math.PI, a1=(i+1)/N*2*Math.PI, am=(a0+a1)/2;
+      const B=this.P([R*Math.cos(a0),R*Math.sin(a0),s*H]), C=this.P([R*Math.cos(a1),R*Math.sin(a1),s*H]);
+      const nr=[Math.cos(am),Math.sin(am),-s*ta], L=Math.hypot(...nr), lit=Math.max(0,(nr[0]*0.55-nr[1]*0.55+nr[2]*0.6)/L);
+      c.fillStyle=`rgba(34,211,238,${(0.05+0.16*lit).toFixed(3)})`; c.beginPath(); c.moveTo(A[0],A[1]); c.lineTo(B[0],B[1]); c.lineTo(C[0],C[1]); c.closePath(); c.fill();
+    }
+    c.lineWidth=1; c.strokeStyle='rgba(125,211,252,.16)'; c.beginPath();
+    for(let k=0;k<12;k++){ const a=k/12*2*Math.PI, p=this.P([R*Math.cos(a),R*Math.sin(a),H]), q=this.P([-R*Math.cos(a),-R*Math.sin(a),-H]); c.moveTo(p[0],p[1]); c.lineTo(q[0],q[1]); }
+    c.stroke();
+    c.strokeStyle='rgba(125,211,252,.65)'; c.lineWidth=1.4;
+    for(const s of [1,-1]){ c.beginPath(); for(let i=0;i<=64;i++){ const a=i/64*2*Math.PI, p=this.P([R*Math.cos(a),R*Math.sin(a),s*H]); i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]); } c.stroke(); }
+    c.save(); c.setLineDash([6,5]); c.strokeStyle='#cbd5e1'; c.lineWidth=1.3; const ax0=this.P([0,0,-H-1]), ax1=this.P([0,0,H+1]); c.beginPath(); c.moveTo(ax0[0],ax0[1]); c.lineTo(ax1[0],ax1[1]); c.stroke(); c.restore();
+    // plane
+    const {n,u,v}=this.planeVecs(), P0=n.map(x=>x*this.d), L=H*1.15;
+    const cor=[[-L,-L],[L,-L],[L,L],[-L,L]].map(([a,b])=>this.P([P0[0]+a*u[0]+b*v[0], P0[1]+a*u[1]+b*v[1], P0[2]+a*u[2]+b*v[2]]));
+    c.beginPath(); cor.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])); c.closePath(); c.fillStyle='rgba(250,204,21,.12)'; c.fill(); c.strokeStyle='rgba(253,224,71,.75)'; c.lineWidth=1.5; c.stroke();
+    // section curve
+    const ty=this.type(), col=COL[ty]||COL.deg;
+    c.strokeStyle=col; c.lineWidth=3.8; c.lineJoin='round'; c.lineCap='round'; c.shadowColor=col; c.shadowBlur=18;
+    for(const sgm of this.sections()){
+      if(sgm.length===1){ const p=this.P(sgm[0]); c.beginPath(); c.arc(p[0],p[1],6,0,7); c.fillStyle=col; c.fill(); continue; }
+      c.beginPath(); sgm.forEach((q,i)=>{const p=this.P(q); i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]);}); c.stroke();
+    }
+    c.shadowBlur=0; c.beginPath(); c.arc(A[0],A[1],4,0,7); c.fillStyle='#ffffff'; c.fill();
+    c.font='600 12px system-ui,sans-serif'; c.fillStyle='#cbd5e1';
+    c.fillText('V (vertex)',A[0]+8,A[1]+4);
+    const t1=this.P([0,0,H+1.2]); c.fillText('Upper nappe',t1[0]+6,t1[1]);
+    const t2=this.P([0,0,-H-1.2]); c.fillText('Lower nappe',t2[0]+6,t2[1]+10);
+    const t3=this.P([0,0,H+0.4]); c.fillText('Axis',t3[0]-34,t3[1]);
+    c.fillStyle=col; c.font="700 14px system-ui,sans-serif"; c.textAlign="right"; c.fillText(ty,w-12,h-12); c.textAlign="left";
+  }
+}
+
+/* ===================== instances ===================== */
+const cone=new Cone3D('o3d',{alpha:30,beta:60,d:1.8,H:6});
+const o2d=new Plot('o2d');
+const mini={
+  circle:new Cone3D('c3c',{alpha:30,beta:90,d:2.5,H:5}),
+  parabola:new Cone3D('c3p',{alpha:30,beta:30,d:1.5,H:5}),
+  ellipse:new Cone3D('c3e',{alpha:30,beta:60,d:2,H:5}),
+  hyperbola:new Cone3D('c3h',{alpha:30,beta:10,d:1.2,H:5})
+};
+const pc=new Plot('pc'), pp=new Plot('pp'), pe=new Plot('pe'), ph=new Plot('ph'), px=new Plot('px');
+const tp={circle:0,parabola:0,ellipse:0,hyperbola:0,ecc:0};
+
+/* ===================== ORIGIN ===================== */
+function uOrigin(){
+  cone.alpha=val('o-alpha')*D2R; cone.beta=val('o-beta')*D2R; cone.d=val('o-d'); cone.auto=$('o-auto').checked;
+  const ty=cone.type(), a=val('o-alpha'), b=val('o-beta'), col=COL[ty]||COL.deg;
+  $('o-badge').textContent=ty; $('o-badge').style.background=col;
+  const deg=Math.abs(cone.d)<0.05;
+  let why;
+  if(deg) why='The plane passes <b>through the vertex</b> (d = 0), so you get a <b>degenerate</b> conic.';
+  else if(ty==='Circle') why='β = 90°: the plane is at right angles to the axis.';
+  else if(ty==='Ellipse') why=`α &lt; β &lt; 90°  (${a}° &lt; ${b}° &lt; 90°): the plane cuts one nappe all the way round.`;
+  else if(ty==='Parabola') why=`β = α = ${a}°: the plane is parallel to a generator, so the curve never closes.`;
+  else why=`β &lt; α  (${b}° &lt; ${a}°): the plane is steep enough to cut <b>both nappes</b>, which gives two branches.`;
+  $('o-info').innerHTML=`<div><span class="k">Cone angle α =</span> <b>${a}°</b> · <span class="k">plane angle β =</span> <b>${b}°</b> · <span class="k">d =</span> <b>${fmt(cone.d,1)}</b></div>
+    <div>${why}</div>
+    ${deg?'':`<div class="m"><span class="k">Eccentricity</span> e = cos β / cos α = cos ${b}° / cos ${a}° = <b>${ty==='Parabola'?'1':ty==='Circle'?'0':fmt(cone.ecc(),3)}</b></div>`}`;
+  const map={Circle:'r-circle',Ellipse:'r-ellipse',Parabola:'r-parabola',Hyperbola:'r-hyperbola',Point:'r-point','Straight line':'r-line','Pair of lines':'r-pair'};
+  document.querySelectorAll('#o-rules tr').forEach(r=>r.classList.toggle('hl',r.id===map[ty]));
+}
+document.querySelectorAll('#o-presets button').forEach(bt=>bt.onclick=()=>{
+  const a=val('o-alpha'), P={circle:[90,2],ellipse:[Math.min(89,a+30),1.8],parabola:[a,1.5],hyperbola:[Math.max(0,a-20),1.2],point:[Math.min(89,a+30),0],line:[a,0],pair:[Math.max(0,a-20),0]}[bt.dataset.p];
+  setVals({'o-beta':P[0],'o-d':P[1]});
+});
+function rOrigin(dt){
+  cone.render(dt);
+  const P=o2d, ty=cone.type(), col=COL[ty]||COL.deg, {v}=cone.planeVecs();
+  let m=1.5; const segs=cone.sections().map(s=>s.map(p=>{ const q=[p[0], p[1]*v[1]+p[2]*v[2]]; m=Math.max(m,Math.abs(q[0]),Math.abs(q[1])); return q; }));
+  P.range=Math.min(m*1.12,14); P.clear(); P.grid();
+  segs.forEach(s=>{ if(s.length===1) P.dot(0,0,col,'A single point (the vertex)',6); else P.poly(s,col,3.5); });
+}
+
+/* ===================== CIRCLE ===================== */
+const CIRCLE_EX=[
+ {t:'x² + y² = 25', v:{'c-h':0,'c-k':0,'c-r':5}, s:'Compare with x² + y² = r². The centre is (0, 0), and r² = 25 gives <b>r = 5</b>.'},
+ {t:'(x − 2)² + (y + 3)² = 16', v:{'c-h':2,'c-k':-3,'c-r':4}, s:'Compare with (x − h)² + (y − k)² = r². So h = 2, k = −3 and r = √16 = 4. <b>Centre (2, −3), radius 4.</b>'},
+ {t:'x² + y² − 4x + 6y − 12 = 0', v:{'c-h':2,'c-k':-3,'c-r':5}, s:'2g = −4 gives g = −2. 2f = 6 gives f = 3. c = −12.<br>Centre (−g, −f) = <b>(2, −3)</b>.<br>r = √(g² + f² − c) = √(4 + 9 + 12) = √25 = <b>5</b>.'},
+ {t:'x² + y² + 8x − 10y + 5 = 0', v:{'c-h':-4,'c-k':5,'c-r':6}, s:'2g = 8 gives g = 4. 2f = −10 gives f = −5. c = 5.<br>Centre = <b>(−4, 5)</b>.<br>r = √(16 + 25 − 5) = √36 = <b>6</b>.'},
+ {t:'Centre (1, 1) through (4, 5)', v:{'c-h':1,'c-k':1,'c-r':5}, s:'r = distance from (1, 1) to (4, 5) = √(3² + 4²) = 5.<br>So the circle is (x − 1)² + (y − 1)² = 25, which expands to <b>x² + y² − 2x − 2y − 23 = 0</b>.'}
+];
+function uCircle(){
+  const h=val('c-h'), k=val('c-k'), r=val('c-r'), g=-h, f=-k, c=h*h+k*k-r*r;
+  $('c-eq').innerHTML=`${sq('x',h)} + ${sq('y',k)} = ${fmt(r*r)}`;
+  $('c-calc').innerHTML=kv('Centre (h, k)',`(${fmt(h)}, ${fmt(k)})`)+kv('Radius r',fmt(r))+kv('Diameter 2r',fmt(2*r))
+    +kv('General form',poly([[1,'x²'],[1,'y²'],[2*g,'x'],[2*f,'y'],[c,'']]))+kv('g, f, c',`${fmt(g)}, ${fmt(f)}, ${fmt(c)}`);
+}
+function rCircle(){
+  const h=val('c-h'), k=val('c-k'), r=val('c-r'), P=pc;
+  P.range=Math.max(Math.abs(h)+r, Math.abs(k)+r, 3)*1.15; P.clear(); P.grid();
+  P.seg(h-r,k,h+r,k,'#94a3b8',1.6,[5,5]);
+  P.curve(a=>[h+r*Math.cos(a),k+r*Math.sin(a)],0,2*Math.PI,240,COL.Circle,3.5);
+  const a=tp.circle*0.8, x=h+r*Math.cos(a), y=k+r*Math.sin(a);
+  P.seg(h,k,x,y,'#fde047',2.8); P.text((h+x)/2,(k+y)/2,'r = '+fmt(r),'#fde047',6,-6);
+  P.dot(h,k,'#f87171',pt('C',[h,k])); P.dot(x,y,'#ffffff',pt('P',[x,y]));
+  $('c-live').innerHTML=`P = (${fmt(x)}, ${fmt(y)})<br>CP = √((x − h)² + (y − k)²) = √(${fmt((x-h)**2)} + ${fmt((y-k)**2)}) = ${fmt(Math.hypot(x-h,y-k))} <span class="ok">= r ✔</span>`;
+  mini.circle.render(1/60);
+}
+
+/* ===================== PARABOLA ===================== */
+const PAR={
+ R:{std:'y² = 4ax', eq:a=>`y² = ${fmt(4*a)}x`, F:a=>[a,0], dir:a=>`x = ${fmt(-a)}`, axis:'y = 0 (the x-axis)', open:'right', lr:a=>`(${fmt(a)}, ±${fmt(2*a)})`, fd:'PS = x + a'},
+ L:{std:'y² = −4ax', eq:a=>`y² = −${fmt(4*a)}x`, F:a=>[-a,0], dir:a=>`x = ${fmt(a)}`, axis:'y = 0 (the x-axis)', open:'left', lr:a=>`(${fmt(-a)}, ±${fmt(2*a)})`, fd:'PS = a − x'},
+ U:{std:'x² = 4ay', eq:a=>`x² = ${fmt(4*a)}y`, F:a=>[0,a], dir:a=>`y = ${fmt(-a)}`, axis:'x = 0 (the y-axis)', open:'upward', lr:a=>`(±${fmt(2*a)}, ${fmt(a)})`, fd:'PS = y + a'},
+ D:{std:'x² = −4ay', eq:a=>`x² = −${fmt(4*a)}y`, F:a=>[0,-a], dir:a=>`y = ${fmt(a)}`, axis:'x = 0 (the y-axis)', open:'downward', lr:a=>`(±${fmt(2*a)}, ${fmt(-a)})`, fd:'PS = a − y'}
+};
+const pMap=(o,X,Y)=>o==='R'?[X,Y]:o==='L'?[-X,Y]:o==='U'?[Y,X]:[Y,-X];
+const PAR_EX=[
+ {t:'y² = 12x', v:{'p-or':'R','p-a':3}, s:'Compare with y² = 4ax: 4a = 12, so <b>a = 3</b>.<br>Focus (3, 0), directrix x = −3, axis is the x-axis, length of latus rectum = 4a = <b>12</b>.'},
+ {t:'x² = −16y', v:{'p-or':'D','p-a':4}, s:'Compare with x² = −4ay: 4a = 16, so <b>a = 4</b>.<br>Focus (0, −4), directrix y = 4, it opens downward, LR = <b>16</b>.'},
+ {t:'y² = −8x', v:{'p-or':'L','p-a':2}, s:'Compare with y² = −4ax: 4a = 8, so <b>a = 2</b>.<br>Focus (−2, 0), directrix x = 2, it opens left, LR = <b>8</b>.'},
+ {t:'x² = 6y', v:{'p-or':'U','p-a':1.5}, s:'Compare with x² = 4ay: 4a = 6, so <b>a = 3/2</b>.<br>Focus (0, 3/2), directrix y = −3/2, LR = <b>6</b>.'},
+ {t:'Focus (0, 2), vertex at origin', v:{'p-or':'U','p-a':2}, s:'The focus is on the +y-axis, so the form is x² = 4ay with a = 2.<br>So the equation is <b>x² = 8y</b>.'}
+];
+function uParabola(){
+  const o=$('p-or').value, a=val('p-a'), d=PAR[o], F=d.F(a);
+  $('p-eq').innerHTML=d.eq(a);
+  $('p-calc').innerHTML=kv('Standard form',`${d.std}, a = ${fmt(a)}`)+kv('Vertex','(0, 0)')+kv('Focus S',`(${fmt(F[0])}, ${fmt(F[1])})`)+kv('Directrix',d.dir(a))
+    +kv('Axis',d.axis)+kv('Opens',d.open)+kv('Ends of latus rectum',d.lr(a))+kv('Length of latus rectum 4a',fmt(4*a))+kv('Focal distance',d.fd)+kv('Eccentricity e','1');
+}
+function rParabola(){
+  const o=$('p-or').value, a=val('p-a'), P=pp, M=(X,Y)=>pMap(o,X,Y), big=1000;
+  P.range=Math.max(3,a*3.2); P.clear(); P.grid();
+  let A=M(-big,0), B=M(big,0); P.seg(...A,...B,'#60a5fa',1.5,[6,5]);
+  A=M(-a,-big); B=M(-a,big); P.seg(...A,...B,'#c084fc',2.2,[8,6]);
+  P.text(...M(-a,P.ext*0.72),'Directrix '+PAR[o].dir(a),'#c084fc',6,0);
+  const tm=Math.sqrt(P.ext*3/a)+1;
+  P.curve(t=>M(a*t*t,2*a*t),-tm,tm,500,COL.Parabola,3.6);
+  A=M(a,-2*a); B=M(a,2*a); P.seg(...A,...B,'#fb923c',3); P.dot(...A,'#fb923c','L′',4); P.dot(...B,'#fb923c','L',4);
+  const T=1.7*Math.sin(tp.parabola*0.7), Pp=M(a*T*T,2*a*T), Mf=M(-a,2*a*T), F=M(a,0);
+  P.seg(...Pp,...F,'#f87171',2.4); P.seg(...Pp,...Mf,'#c084fc',2.4);
+  P.dot(...M(0,0),'#60a5fa','O (vertex)',4.5,8,16); P.dot(...F,'#f87171',pt('S',F)); P.dot(...Mf,'#c084fc','M',4.5); P.dot(...Pp,'#ffffff','P');
+  const PS=Math.hypot(Pp[0]-F[0],Pp[1]-F[1]), PM=Math.hypot(Pp[0]-Mf[0],Pp[1]-Mf[1]);
+  $('p-live').innerHTML=`P = (${fmt(Pp[0])}, ${fmt(Pp[1])})<br>PS (to focus)     = ${fmt(PS,3)}<br>PM (to directrix) = ${fmt(PM,3)}<br>PS / PM = ${fmt(PS/PM,3)} <span class="ok">= e = 1 ✔</span>`;
+  mini.parabola.render(1/60);
+}
+
+/* ===================== ELLIPSE ===================== */
+const ELL_EX=[
+ {t:'x²/25 + y²/9 = 1', v:{'e-A':5,'e-B':3}, s:'25 &gt; 9, so the major axis is along x. a = 5, b = 3.<br>c = √(25 − 9) = 4, e = 4/5.<br>Foci (±4, 0), vertices (±5, 0), major axis 10, minor axis 6, LR = 2(9)/5 = <b>18/5</b>.'},
+ {t:'x²/16 + y²/25 = 1', v:{'e-A':4,'e-B':5}, s:'25 &gt; 16, so the major axis is along <b>y</b>. a = 5, b = 4.<br>c = √(25 − 16) = 3, e = 3/5.<br>Foci (0, ±3), vertices (0, ±5), LR = 2(16)/5 = <b>32/5</b>.'},
+ {t:'4x² + 9y² = 36', v:{'e-A':3,'e-B':2}, s:'Divide by 36: x²/9 + y²/4 = 1. So a = 3, b = 2.<br>c = √5 ≈ 2.24, e = √5/3.<br>Foci (±√5, 0), LR = 2(4)/3 = <b>8/3</b>.'},
+ {t:'x²/36 + y²/16 = 1', v:{'e-A':6,'e-B':4}, s:'a = 6, b = 4. c = √(36 − 16) = √20 = 2√5.<br>e = √5/3 ≈ 0.745. LR = 2(16)/6 = <b>16/3</b>.'},
+ {t:'a = b = 4 (special case)', v:{'e-A':4,'e-B':4}, s:'When a = b: c = 0 and e = 0. Both foci land on the centre and the ellipse becomes the <b>circle x² + y² = 16</b>.'}
+];
+function ellP(){ const A=val('e-A'), B=val('e-B'), hor=A>=B, a=Math.max(A,B), b=Math.min(A,B), c=Math.sqrt(a*a-b*b); return {A,B,hor,a,b,c,e:c/a}; }
+function uEllipse(){
+  const {A,B,hor,a,b,c,e}=ellP(), X=hor?'x':'y';
+  $('e-eq').innerHTML=`x²/${fmt(A*A)} + y²/${fmt(B*B)} = 1`;
+  const F=hor?`(±${fmt(c)}, 0)`:`(0, ±${fmt(c)})`, V=hor?`(±${fmt(a)}, 0)`:`(0, ±${fmt(a)})`, CV=hor?`(0, ±${fmt(b)})`:`(±${fmt(b)}, 0)`;
+  if(c<1e-9){ $('e-calc').innerHTML=kv('a = b',fmt(a))+kv('c',`√(a² − b²) = 0`)+kv('Eccentricity e','0')+'<div>Both foci sit at the centre: this ellipse is the circle x² + y² = '+fmt(a*a)+'.</div>'; return; }
+  $('e-calc').innerHTML=kv('Major axis along',`the ${X}-axis (bigger denominator under ${X}²)`)+kv('a, b',`${fmt(a)}, ${fmt(b)}`)
+    +kv('c = √(a² − b²)',`√(${fmt(a*a)} − ${fmt(b*b)}) = ${fmt(c,3)}`)+kv('Eccentricity e = c/a',fmt(e,3))
+    +kv('Foci',F)+kv('Vertices',V)+kv('Ends of minor axis',CV)
+    +kv('Major / minor axis',`${fmt(2*a)} / ${fmt(2*b)}`)+kv('Latus rectum 2b²/a',fmt(2*b*b/a,3))+kv('Directrices',`${X} = ±a/e = ±${fmt(a/e,3)}`);
+}
+function rEllipse(){
+  const {hor,a,b,c,e}=ellP(), P=pe, M=(X,Y)=>hor?[X,Y]:[Y,X], big=1000;
+  P.range=Math.max(a*1.2, e>0.05?Math.min(a/e,2.4*a)*1.06:0); P.clear(); P.grid();
+  if(e>0.02) for(const s of [1,-1]){ const A=M(s*a/e,-big), B=M(s*a/e,big); P.seg(...A,...B,'#c084fc',2,[8,6]); P.text(...M(s*a/e,-a*0.9*(hor?1:-1)),(hor?'x':'y')+' = '+fmt(s*a/e),'#c084fc',6,0); }
+  P.seg(...M(-a,0),...M(a,0),'#60a5fa',2.6); P.seg(...M(0,-b),...M(0,b),'#34d399',2.6);
+  const l=b*b/a; for(const s of [1,-1]) P.seg(...M(s*c,-l),...M(s*c,l),'#fb923c',2.6);
+  P.curve(t=>M(a*Math.cos(t),b*Math.sin(t)),0,2*Math.PI,300,COL.Ellipse,3.6);
+  const tau=tp.ellipse*0.6, Pp=M(a*Math.cos(tau),b*Math.sin(tau)), F1=M(c,0), F2=M(-c,0);
+  P.seg(...Pp,...F1,'#f87171',2.2); P.seg(...Pp,...F2,'#fb7185',2.2,[5,4]);
+  // vertices labelled outside the curve, foci labelled inside it, so the S′ and A′ labels never sit on top of each other
+  if(hor){ P.dot(a,0,'#60a5fa',pt('A',[a,0]),4.5,8,18); P.dot(-a,0,'#60a5fa',pt('A′',[-a,0]),4.5,-8,18,'right'); }
+  else { P.dot(0,a,'#60a5fa',pt('A',[0,a]),4.5,9,-9); P.dot(0,-a,'#60a5fa',pt('A′',[0,-a]),4.5,9,18); }
+  P.dot(...M(0,b),'#34d399',pt('B',M(0,b)),4.5); P.dot(...M(0,-b),'#34d399',pt('B′',M(0,-b)),4.5,8,16);
+  if(hor){ P.dot(...F1,'#f87171',pt('S',F1),5,-8,-10,'right'); P.dot(...F2,'#f87171',pt('S′',F2),5,8,-10); }
+  else { P.dot(...F1,'#f87171',pt('S',F1),5,9,4); P.dot(...F2,'#f87171',pt('S′',F2),5,9,4); } P.dot(0,0,'#cbd5e1','C',3.5,6,14); P.dot(...Pp,'#ffffff','P');
+  const d1=Math.hypot(Pp[0]-F1[0],Pp[1]-F1[1]), d2=Math.hypot(Pp[0]-F2[0],Pp[1]-F2[1]);
+  $('e-live').innerHTML=`P = (${fmt(Pp[0])}, ${fmt(Pp[1])})<br>PS  = ${fmt(d1,3)}<br>PS′ = ${fmt(d2,3)}<br>PS + PS′ = ${fmt(d1+d2,3)} <span class="ok">= 2a = ${fmt(2*a)} ✔</span>`;
+  mini.ellipse.render(1/60);
+}
+
+/* ===================== HYPERBOLA ===================== */
+const HYP_EX=[
+ {t:'x²/9 − y²/16 = 1', v:{'h-or':'x','h-a':3,'h-b':4}, s:'a = 3, b = 4. c = √(9 + 16) = 5, e = 5/3.<br>Foci (±5, 0), vertices (±3, 0), transverse axis 6, conjugate axis 8, LR = 2(16)/3 = <b>32/3</b>, asymptotes y = ±(4/3)x.'},
+ {t:'y²/16 − x²/9 = 1', v:{'h-or':'y','h-a':4,'h-b':3}, s:'y² comes first, so the transverse axis is along <b>y</b>. a = 4, b = 3.<br>c = 5, e = 5/4.<br>Foci (0, ±5), vertices (0, ±4), LR = 2(9)/4 = <b>9/2</b>.'},
+ {t:'9x² − 16y² = 144', v:{'h-or':'x','h-a':4,'h-b':3}, s:'Divide by 144: x²/16 − y²/9 = 1. So a = 4, b = 3.<br>c = 5, e = 5/4. Foci (±5, 0), LR = <b>9/2</b>.'},
+ {t:'x²/36 − y²/64 = 1', v:{'h-or':'x','h-a':6,'h-b':8}, s:'a = 6, b = 8. c = √(36 + 64) = 10, e = 10/6 = 5/3.<br>LR = 2(64)/6 = <b>64/3</b>. Asymptotes y = ±(4/3)x.'},
+ {t:'x² − y² = 4 (rectangular)', v:{'h-or':'x','h-a':2,'h-b':2}, s:'x²/4 − y²/4 = 1, so a = b = 2.<br>c = 2√2 and e = <b>√2</b>. The asymptotes y = ±x are at right angles.'}
+];
+function uHyperbola(){
+  const o=$('h-or').value, a=val('h-a'), b=val('h-b'), c=Math.hypot(a,b), e=c/a, X=o, Y=o==='x'?'y':'x';
+  $('h-eq').innerHTML=`${X}²/${fmt(a*a)} − ${Y}²/${fmt(b*b)} = 1`;
+  const F=o==='x'?`(±${fmt(c,3)}, 0)`:`(0, ±${fmt(c,3)})`, V=o==='x'?`(±${fmt(a)}, 0)`:`(0, ±${fmt(a)})`;
+  const asym=o==='x'?`y = ±(${fmt(b)}/${fmt(a)})x = ±${fmt(b/a,3)}x`:`y = ±(${fmt(a)}/${fmt(b)})x = ±${fmt(a/b,3)}x`;
+  $('h-calc').innerHTML=kv('Transverse axis along',`the ${X}-axis`)+kv('a, b',`${fmt(a)}, ${fmt(b)}`)
+    +kv('c = √(a² + b²)',`√(${fmt(a*a)} + ${fmt(b*b)}) = ${fmt(c,3)}`)+kv('Eccentricity e = c/a',fmt(e,3))
+    +kv('Foci',F)+kv('Vertices',V)+kv('Transverse / conjugate axis',`${fmt(2*a)} / ${fmt(2*b)}`)
+    +kv('Latus rectum 2b²/a',fmt(2*b*b/a,3))+kv('Asymptotes',asym)+kv('Directrices',`${X} = ±a/e = ±${fmt(a/e,3)}`)
+    +(Math.abs(a-b)<1e-9?'<div>a = b: a <b>rectangular hyperbola</b>, e = √2 and the asymptotes are at right angles.</div>':'');
+}
+function rHyperbola(){
+  const o=$('h-or').value, a=val('h-a'), b=val('h-b'), c=Math.hypot(a,b), e=c/a, P=ph, M=(X,Y)=>o==='x'?[X,Y]:[Y,X], big=1000;
+  P.range=Math.max(c*1.45,b*1.4,4); P.clear(); P.grid();
+  P.poly([M(-a,-b),M(a,-b),M(a,b),M(-a,b)],'#64748b',1.3,true,'rgba(148,163,184,.08)');
+  P.line(0,0,...M(a,b),'#94a3b8',1.6,[7,5]); P.line(0,0,...M(a,-b),'#94a3b8',1.6,[7,5]);
+  for(const s of [1,-1]){ P.seg(...M(s*a/e,-big),...M(s*a/e,big),'#c084fc',1.8,[8,6]); }
+  P.seg(...M(-a,0),...M(a,0),'#60a5fa',3); P.seg(...M(0,-b),...M(0,b),'#34d399',3);
+  const l=b*b/a; for(const s of [1,-1]) P.seg(...M(s*c,-l),...M(s*c,l),'#fbbf24',2.6);
+  const U=Math.acosh(Math.max(1.001,P.ext*2.5/a));
+  P.curve(u=>M(a*Math.cosh(u),b*Math.sinh(u)),-U,U,400,COL.Hyperbola,3.6);
+  P.curve(u=>M(-a*Math.cosh(u),b*Math.sinh(u)),-U,U,400,COL.Hyperbola,3.6);
+  const tau=1.3*Math.sin(tp.hyperbola*0.6), Pp=M(a*Math.cosh(tau),b*Math.sinh(tau)), F1=M(c,0), F2=M(-c,0);
+  P.seg(...Pp,...F1,'#f87171',2.2); P.seg(...Pp,...F2,'#fb7185',2.2,[5,4]);
+  // vertices labelled towards the centre, foci labelled outwards, so A′ and S′ stay apart
+  if(o==='x'){ P.dot(a,0,'#60a5fa',pt('A',[a,0]),4.5,-8,18,'right'); P.dot(-a,0,'#60a5fa',pt('A′',[-a,0]),4.5,8,18);
+    P.dot(c,0,'#f87171',pt('S',[c,0]),5,8,-10); P.dot(-c,0,'#f87171',pt('S′',[-c,0]),5,-8,-10,'right'); }
+  else { P.dot(0,a,'#60a5fa',pt('A',[0,a]),4.5,9,18); P.dot(0,-a,'#60a5fa',pt('A′',[0,-a]),4.5,9,-9);
+    P.dot(0,c,'#f87171',pt('S',[0,c]),5,9,-9); P.dot(0,-c,'#f87171',pt('S′',[0,-c]),5,9,18); }
+  P.dot(...M(0,b),'#34d399','B',4); P.dot(...M(0,-b),'#34d399','B′',4,8,16); P.dot(0,0,'#cbd5e1','C',3.5,6,14); P.dot(...Pp,'#ffffff','P');
+  const d1=Math.hypot(Pp[0]-F1[0],Pp[1]-F1[1]), d2=Math.hypot(Pp[0]-F2[0],Pp[1]-F2[1]);
+  $('h-live').innerHTML=`P = (${fmt(Pp[0])}, ${fmt(Pp[1])})<br>PS  = ${fmt(d1,3)}<br>PS′ = ${fmt(d2,3)}<br>|PS′ − PS| = ${fmt(Math.abs(d2-d1),3)} <span class="ok">= 2a = ${fmt(2*a)} ✔</span>`;
+  mini.hyperbola.render(1/60);
+}
+
+/* ===================== ECCENTRICITY ===================== */
+function eType(e){ return e<0.005?'Circle':e<0.995?'Ellipse':e<=1.005?'Parabola':'Hyperbola'; }
+function uEcc(){
+  const e=val('x-e'), l=val('x-l'), ty=eType(e), col=COL[ty];
+  $('x-badge').textContent=ty; $('x-badge').style.background=col;
+  let extra='';
+  if(ty==='Ellipse'){ const a=l/(1-e*e), b=l/Math.sqrt(1-e*e); extra=`<div class="m"><span class="k">Semi-major axis</span> a = ℓ/(1 − e²) = ${fmt(a,3)} · <span class="k">semi-minor</span> b = ℓ/√(1 − e²) = ${fmt(b,3)}</div>`; }
+  if(ty==='Hyperbola'){ const a=l/(e*e-1), b=l/Math.sqrt(e*e-1); extra=`<div class="m"><span class="k">a</span> = ℓ/(e² − 1) = ${fmt(a,3)} · <span class="k">b</span> = ℓ/√(e² − 1) = ${fmt(b,3)}</div>`; }
+  if(ty==='Parabola') extra=`<div class="m"><span class="k">Here ℓ = 2a</span>, so a = ${fmt(l/2,3)} and the latus rectum is 4a = ${fmt(2*l)}</div>`;
+  $('x-info').innerHTML=`<div class="m"><span class="k">Focus</span> S(0, 0) · <span class="k">Directrix</span> ${e>0.005?'x = −ℓ/e = '+fmt(-l/e,3):'at infinity'}</div>
+    <div class="m"><span class="k">Polar equation</span> r = ℓ / (1 − e cos θ) = ${fmt(l)} / (1 − ${fmt(e)} cos θ)</div>${extra}
+    <div class="m"><span class="k">Latus rectum</span> = 2ℓ = ${fmt(2*l)}</div>`;
+  const id={Circle:'xe-c',Ellipse:'xe-e',Parabola:'xe-p',Hyperbola:'xe-h'}[ty];
+  ['xe-c','xe-e','xe-p','xe-h'].forEach(i=>$(i).classList.toggle('hl',i===id));
+}
+function polar(P,e,l,col,lw){ P.curve(th=>{ const den=1-e*Math.cos(th); if(Math.abs(den)<2e-3) return null; const r=l/den; if(Math.abs(r)>400) return null; return [r*Math.cos(th),r*Math.sin(th)]; },0,2*Math.PI,2000,col,lw); }
+function rEcc(){
+  const e=val('x-e'), l=val('x-l'), P=px, ty=eType(e), col=COL[ty];
+  P.range=l*2.6; P.clear(); P.grid();
+  if($('x-fam').checked) for(const ee of [0,0.5,0.8,1,1.5,2.5]) polar(P,ee,l,COL[eType(ee)]+'55',1.6);
+  if(e>0.005){ P.seg(-l/e,-1000,-l/e,1000,'#c084fc',2.2,[8,6]); P.text(-l/e,P.ext*0.8,'Directrix x = '+fmt(-l/e),'#c084fc',6,0); }
+  polar(P,e,l,col,3.6);
+  let th;
+  if(e<0.85) th=tp.ecc*0.7; else { const tmin=Math.acos(Math.min(1,0.85/e)); th=Math.PI+(Math.PI-tmin)*Math.sin(tp.ecc*0.6); }
+  const r=l/(1-e*Math.cos(th)), x=r*Math.cos(th), y=r*Math.sin(th);
+  P.seg(x,y,0,0,'#f87171',2.4);
+  if(e>0.005) P.seg(x,y,-l/e,y,'#c084fc',2.4);
+  P.dot(0,0,'#f87171','S (focus)'); if(e>0.005) P.dot(-l/e,y,'#c084fc','D',4.5); P.dot(x,y,'#ffffff','P');
+  const PS=Math.hypot(x,y), PD=e>0.005?Math.abs(x+l/e):Infinity;
+  $('x-live').innerHTML=e>0.005?`P = (${fmt(x)}, ${fmt(y)})<br>PS = ${fmt(PS,3)}<br>PD = ${fmt(PD,3)}<br>PS / PD = ${fmt(PS/PD,3)} <span class="ok">= e ✔</span>`:
+    `e = 0: the directrix is at infinity.<br>PS = ${fmt(PS,3)} = ℓ for every P, <span class="ok">so it is a circle ✔</span>`;
+}
+document.querySelectorAll('#x-pre button').forEach(b=>b.onclick=()=>setVals({'x-e':b.dataset.e}));
+
+/* ===================== wiring ===================== */
+function setVals(o){ for(const k in o){ const el=$(k); el.value=o[k]; el.dispatchEvent(new Event('input')); } }
+function makeEx(prefix,list){
+  const box=$(prefix+'-exbtns');
+  list.forEach(ex=>{ const b=document.createElement('button'); b.textContent=ex.t; b.onclick=()=>{ setVals(ex.v); const e=$(prefix+'-ex'); e.style.display='block'; e.innerHTML=`<b>Example: ${ex.t}</b><br>${ex.s}`; }; box.appendChild(b); });
+}
+makeEx('c',CIRCLE_EX); makeEx('p',PAR_EX); makeEx('e',ELL_EX); makeEx('h',HYP_EX);
+const updaters={origin:uOrigin,circle:uCircle,parabola:uParabola,ellipse:uEllipse,hyperbola:uHyperbola,ecc:uEcc};
+const renders={origin:rOrigin,circle:rCircle,parabola:rParabola,ellipse:rEllipse,hyperbola:rHyperbola,ecc:rEcc};
+document.querySelectorAll('main input, main select').forEach(el=>{
+  const h=()=>{ const v=$(el.id+'-v'); if(v) v.textContent=fmt(+el.value)+(el.dataset.u||''); const t=el.closest('.tab').id.slice(4); updaters[t]&&updaters[t](); };
+  el.addEventListener('input',h); el.addEventListener('change',h); h();
+});
+let active='origin';
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
+  active=b.dataset.tab;
+  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('active',x===b));
+  document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('active',s.id==='tab-'+active));
+  window.scrollTo({top:0});
+  const nav=$('tabs'); if(nav.scrollWidth>nav.clientWidth) nav.scrollTo({left:b.offsetLeft-(nav.clientWidth-b.offsetWidth)/2,behavior:'smooth'});
+});
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(0.05,(now-last)/1000); last=now;
+  const animId={circle:'c-anim',parabola:'p-anim',ellipse:'e-anim',hyperbola:'h-anim',ecc:'x-anim'}[active];
+  if(animId && $(animId).checked) tp[active]+=dt;
+  if(renders[active]) renders[active](dt);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+<script>
+/* Size the main drawing to the space left under the header and tabs */
+(function(){
+ function fit(){ var h=document.querySelector('header'), n=document.getElementById('tabs')||document.querySelector('nav'), m=document.querySelector('main');
+  if(!h||!n||!m) return; var mp=parseFloat(getComputedStyle(m).paddingTop)||0;
+  document.documentElement.style.setProperty('--chrome',(h.offsetHeight+n.offsetHeight+mp*2)+'px');
+  document.documentElement.style.setProperty('--navh',n.offsetHeight+'px'); }
+ fit(); addEventListener('resize',fit); addEventListener('load',fit);
+})();
+</script>
+<!-- ras-brand: school identity -->
+<style id="ras-brand-style">
+.ras-brand{display:inline-flex!important;align-items:center;gap:10px;flex:none;margin:0 0 10px;padding:0;text-decoration:none;color:inherit;line-height:1.15;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;text-align:left;vertical-align:middle;position:relative;z-index:2}
+.ras-brand img{height:42px;width:auto;flex:none;display:block;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
+.ras-brand .ras-t{display:flex;flex-direction:column;gap:2px;white-space:nowrap}
+.ras-brand b{font-size:14px;font-weight:800;letter-spacing:.01em}
+.ras-brand small{font-size:10.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;opacity:.72}
+.ras-brand.ras-inline{margin:0 6px 0 0}
+.ras-brand.ras-inline img{height:36px}
+.ras-brand.ras-inline b{font-size:13px}
+.ras-brand.ras-inline::after{content:"";width:1px;align-self:stretch;margin-left:6px;background:currentColor;opacity:.18}
+.ras-brand.ras-fixed{position:fixed;z-index:2147483000;margin:0;padding:6px 12px 6px 6px;border-radius:14px;background:rgba(10,16,32,.72);color:#eef2ff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.12);box-shadow:0 10px 26px -12px rgba(0,0,0,.6);pointer-events:none}
+.ras-brand.ras-fixed img{height:34px}
+.ras-brand.ras-fixed b{font-size:12.5px}
+.ras-brand.ras-fixed small{font-size:9.5px}
+.ras-brand.ras-fixed.ras-tl{left:12px;top:12px}.ras-brand.ras-fixed.ras-tr{right:12px;top:12px}
+.ras-brand.ras-fixed.ras-bl{left:12px;bottom:12px}.ras-brand.ras-fixed.ras-br{right:12px;bottom:12px}
+@media (max-width:600px){.ras-brand.ras-fixed .ras-t{display:none}.ras-brand.ras-fixed{padding:4px;border-radius:12px}.ras-brand.ras-fixed img{height:30px}}
+@media (max-width:600px){.ras-brand.ras-inline img{height:28px}.ras-brand.ras-inline b{font-size:11.5px}.ras-brand.ras-inline small{display:none}.ras-brand.ras-inline::after{margin-left:4px}}
+@media (max-width:600px){.app > header:has(> .ras-brand){flex-wrap:wrap}.app > header > .ras-brand{flex-basis:100%}.app > header > .ras-brand::after{display:none}}
+#controls > .ras-brand{display:none!important}
+@media (max-width:760px){#controls > .ras-brand{display:flex!important;margin:0 0 6px}#controls > .ras-brand img{height:28px}}
+html.app-port .ras-brand{margin:0 0 2px;width:auto;flex:0 0 100%;max-width:100%}
+html.app-port :has(> .ras-brand){flex-wrap:wrap}
+html.app-port .ras-brand img{height:30px}
+html.app-port .ras-brand .ras-t{flex-direction:row;align-items:baseline;gap:8px}
+html.app-port .ras-brand b{font-size:13px}
+html.app-port .ras-brand small{font-size:10px}
+html.app-port .ras-brand.ras-inline::after{display:none}
+html.app-lock.app-land.app-narrow .ras-brand~.kicker,html.app-lock.app-land.app-narrow .ras-brand~div .kicker{display:none!important}
+.ras-brand.ras-fixed.ras-plain{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0}
+body.ras-hydro header.sticky.top-0{padding-left:238px!important}
+@media (max-width:760px){body.ras-hydro header.sticky.top-0{padding-left:56px!important}}
+@media print{.ras-brand.ras-fixed{position:absolute}}
+</style>
+<script id="ras-brand">
+(() => {
+  const PLACE = "auto";
+  const LOGO = "data:image/webp;base64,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";
+  function make(cls) {
+    const el = document.createElement('div'); el.className = 'ras-brand ' + cls;
+    el.setAttribute('role', 'img'); el.setAttribute('aria-label', 'Rakesh Academy School, Pilani');
+    el.innerHTML = '<img alt="" src="' + LOGO + '"><span class="ras-t"><b>Rakesh Academy School</b><small>Pilani &middot; Rajasthan</small></span>';
+    return el;
+  }
+  function fixed(corner) { if (document.querySelector('.ras-brand')) return true; document.body.appendChild(make('ras-fixed ras-' + corner)); return true; }
+  function put(spec) {
+    let host = null, before = null;
+    if (spec.startsWith('sel:')) { const t = document.querySelector(spec.slice(4)); if (!t) return false; if (t.querySelector(':scope > .ras-brand')) return true; host = t; before = t.firstChild; }
+    else if (spec.startsWith('before:')) { const t = document.querySelector(spec.slice(7)); if (!t) return false; if (t.previousElementSibling && t.previousElementSibling.classList.contains('ras-brand')) return true; host = t.parentNode; before = t; }
+    else {
+      if (document.querySelector('.ras-brand')) return true;
+      const h = [...document.querySelectorAll('h1')].find(x => x.getClientRects().length) || document.querySelector('h1');
+      if (!h) return false;
+      host = h.parentNode; before = host.firstChild;
+    }
+    const cs = getComputedStyle(host), row = cs.display.includes('flex') && !cs.flexDirection.startsWith('column') || cs.display.includes('grid');
+    const el = make(row ? 'ras-inline' : 'ras-block');
+    host.insertBefore(el, before);
+    if (!row) { el.style.setProperty('display', 'flex', 'important'); el.style.width = 'max-content'; }
+    return true;
+  }
+  function place() {
+    if (PLACE === 'hydro') { document.body.classList.add('ras-hydro'); if (!document.querySelector('.ras-brand')) { const el = make('ras-fixed ras-plain ras-tl'); el.style.top = '10px'; el.style.left = '14px'; document.body.appendChild(el); } return true; }
+    if (PLACE.startsWith('fixed-')) return fixed(PLACE.slice(6));
+    if (PLACE.startsWith('multi:')) { PLACE.slice(6).split('|').forEach(put); return false; }
+    return put(PLACE);
+  }
+  function go() {
+    if (PLACE.startsWith('multi:')) { place(); setInterval(place, 1200); return; }
+    if (place()) return;
+    const mo = new MutationObserver(() => { if (place()) mo.disconnect(); });
+    mo.observe(document.body, { childList: true, subtree: true });
+    setTimeout(() => { mo.disconnect(); if (!document.querySelector('.ras-brand')) fixed('tl'); }, 8000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();
+</script>
+<!-- /ras-brand -->
+</body>
+</html>

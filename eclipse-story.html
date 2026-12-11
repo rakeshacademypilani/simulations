@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eclipse Explorer — The Story of Solar & Lunar Eclipses</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--glass:rgba(10,16,36,.74);--glass2:rgba(18,26,54,.85);--line:rgba(255,255,255,.13);--txt:#eef2ff;--muted:#a3b3d9;--gold:#ffc94d;--orange:#ff9a3c;--blue:#6ec3ff;--red:#ff6b5a;--green:#5ee49a;--violet:#b48cff}
+html,body{height:100%;background:#02040b;color:var(--txt);font-family:'Nunito',system-ui,-apple-system,Segoe UI,sans-serif;overflow:hidden}
+button{font-family:inherit;cursor:pointer}
+.hidden{display:none!important}
+#stage{position:fixed;inset:0;display:flex}
+.view{position:relative;flex:1;min-width:0;min-height:0;overflow:hidden;background:#02040b}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#stage.split .view+.view{border-left:2px solid rgba(255,255,255,.15)}
+@media (orientation:portrait){#stage.split{flex-direction:column}#stage.split .view+.view{border-left:0;border-top:2px solid rgba(255,255,255,.15)}}
+.viewtag{position:absolute;left:12px;top:64px;padding:3px 10px;border-radius:8px;font-size:11px;font-weight:800;letter-spacing:.08em;background:rgba(0,0,0,.45);border:1px solid var(--line);color:var(--muted);z-index:2;display:none}
+#stage.split .viewtag{display:block}
+#labels{position:absolute;inset:0;pointer-events:none;z-index:1}
+.lbl{position:absolute;transform:translate(-50%,-100%);padding:2px 9px;border-radius:10px;background:rgba(4,8,20,.6);border:1px solid var(--line);font-size:12px;font-weight:700;white-space:nowrap;color:#fff}
+.lbl.sh{color:#bcd3ff;border-color:rgba(110,160,255,.4)}
+.lbl.pe{color:#ffd9a0;border-color:rgba(255,190,90,.4)}
+
+/* top bar */
+#topbar{position:fixed;top:10px;left:10px;right:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;z-index:30;pointer-events:none}
+#topbar>*{pointer-events:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:6px 14px 6px 8px;background:var(--glass);border:1px solid var(--line);border-radius:999px;backdrop-filter:blur(10px)}
+.brand .logo{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 60% 40%,#111 0 44%,transparent 46%),radial-gradient(circle,#fff6d0 0 40%,#ffb340 52%,rgba(255,150,40,0) 70%);box-shadow:0 0 18px rgba(255,190,80,.6)}
+.brand h1{font-family:'Baloo 2',Nunito,sans-serif,cursive;font-size:19px;line-height:1;letter-spacing:.3px}
+.brand small{display:block;font-size:11px;color:var(--muted);font-weight:600}
+.seg{display:flex;background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:3px;backdrop-filter:blur(10px)}
+.seg button{border:0;background:transparent;color:var(--muted);font-weight:800;font-size:13px;padding:6px 12px;border-radius:999px;transition:.2s}
+.seg button.on{background:linear-gradient(135deg,#ffd35a,#ff9a3c);color:#221400;box-shadow:0 2px 10px rgba(255,160,60,.35)}
+.seg button:disabled{opacity:.35;cursor:not-allowed}
+.spacer{flex:1}
+.chip{border:1px solid var(--line);background:var(--glass);color:var(--muted);font-weight:700;font-size:12.5px;padding:7px 12px;border-radius:999px;backdrop-filter:blur(10px);transition:.2s}
+.chip.on{border-color:rgba(110,195,255,.7);color:#fff;background:rgba(40,90,150,.55)}
+#status{position:fixed;top:62px;left:50%;transform:translateX(-50%);z-index:25;padding:6px 16px;border-radius:999px;background:var(--glass);border:1px solid var(--line);font-weight:800;font-size:14px;white-space:nowrap;backdrop-filter:blur(10px);transition:background .4s,border-color .4s}
+#status.solar{border-color:rgba(255,200,80,.8);background:rgba(70,45,5,.75)}
+#status.lunar{border-color:rgba(255,100,80,.8);background:rgba(80,15,10,.75)}
+
+/* info panel */
+#info{position:fixed;right:10px;top:104px;width:370px;max-height:calc(100vh - 290px);min-height:44px;display:flex;flex-direction:column;background:var(--glass);border:1px solid var(--line);border-radius:18px;z-index:26;backdrop-filter:blur(12px);box-shadow:0 10px 40px rgba(0,0,0,.45);overflow:hidden}
+#info .head{display:flex;align-items:center;gap:8px;padding:10px 12px 4px 14px}
+#info .head b{font-family:'Baloo 2',Nunito,sans-serif;font-size:17px;flex:1}
+#info .head button{border:1px solid var(--line);background:rgba(255,255,255,.06);color:#fff;border-radius:10px;width:30px;height:28px;font-size:14px}
+#info.min{max-height:46px}
+#info.min .tabs,#info.min .body{display:none}
+.tabs{display:flex;flex-wrap:wrap;gap:5px;padding:6px 10px 8px}
+.tab{border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--muted);font-weight:800;font-size:12px;padding:5px 9px;border-radius:10px}
+.tab.on{background:rgba(255,201,77,.18);border-color:rgba(255,201,77,.7);color:#fff}
+.body{overflow:auto;padding:2px 14px 16px;font-size:13.6px;line-height:1.55}
+.body h3{font-family:'Baloo 2',Nunito,sans-serif;font-size:16px;margin:12px 0 4px;color:var(--gold)}
+.body h3:first-child{margin-top:4px}
+.body p{margin:4px 0;color:#dbe3fb}
+.body ul{margin:4px 0 6px 18px}
+.body li{margin:3px 0;color:#dbe3fb}
+.card{border:1px solid var(--line);background:rgba(255,255,255,.045);border-radius:12px;padding:8px 11px;margin:7px 0}
+.card.sol{border-left:4px solid var(--gold)}
+.card.lun{border-left:4px solid var(--red)}
+.card.ok{border-left:4px solid var(--green)}
+.card.no{border-left:4px solid var(--red)}
+.card .t{font-weight:800}
+.order{font-weight:800;letter-spacing:.3px}
+table.cmp{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
+table.cmp th,table.cmp td{border:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
+table.cmp th{background:rgba(255,255,255,.06);color:var(--gold)}
+.myth{color:#ffb4a8;font-weight:800}.fact{color:#9ff0c4;font-weight:800}
+.body .q{margin:10px 0 4px;font-weight:800}
+.opt{display:block;width:100%;text-align:left;margin:4px 0;border:1px solid var(--line);background:rgba(255,255,255,.05);color:#fff;padding:7px 10px;border-radius:10px;font-size:13px}
+.opt.right{background:rgba(94,228,154,.22);border-color:var(--green)}
+.opt.wrong{background:rgba(255,107,90,.22);border-color:var(--red)}
+.expl{font-size:12.5px;color:var(--muted);margin:2px 0 6px}
+#score{font-weight:800;color:var(--gold);margin-top:8px}
+
+/* caption */
+#caption{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);width:min(880px,calc(100vw - 20px));display:flex;gap:14px;align-items:center;padding:12px 18px 12px 12px;background:var(--glass2);border:1px solid var(--line);border-radius:20px;z-index:24;backdrop-filter:blur(12px);box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.avatar{width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#3b5ea8,#16244a);border:2px solid rgba(255,201,77,.7);display:grid;place-items:center;font-size:32px;flex:none;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px) rotate(-4deg)}}
+#capTitle{font-size:12px;font-weight:800;color:var(--gold);letter-spacing:.06em;text-transform:uppercase}
+#capText{font-size:17px;font-weight:700;line-height:1.4;min-height:48px}
+@media (max-width:700px){#capText{font-size:14.5px;min-height:40px}.avatar{width:42px;height:42px;font-size:24px}}
+
+/* controls */
+#controls{position:fixed;left:10px;right:10px;bottom:10px;display:flex;gap:6px;align-items:center;padding:8px 10px;background:var(--glass);border:1px solid var(--line);border-radius:16px;z-index:24;backdrop-filter:blur(12px)}
+.cbtn{border:1px solid var(--line);background:rgba(255,255,255,.07);color:#fff;font-size:16px;width:38px;height:36px;border-radius:11px;flex:none}
+.cbtn.play{background:linear-gradient(135deg,#ffd35a,#ff9a3c);color:#2a1700;border:0;width:46px;font-size:18px}
+select.cbtn{width:auto;padding:0 6px;font-size:13px;font-weight:800;font-family:inherit}
+select.cbtn option{background:#101830}
+.timeline{flex:1;display:flex;gap:3px;height:14px;min-width:120px}
+.tseg{flex:var(--w);background:rgba(255,255,255,.12);border-radius:7px;position:relative;overflow:hidden;cursor:pointer;transition:transform .15s}
+.tseg:hover{transform:scaleY(1.35)}
+.tseg i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#ffd35a,#ff8a3c)}
+.tseg.done i{width:100%!important}
+#chapName{font-size:12px;font-weight:800;color:var(--muted);white-space:nowrap;max-width:210px;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:700px){#chapName{display:none}}
+
+/* explore */
+#explore{position:fixed;left:10px;bottom:62px;width:330px;padding:12px 14px;background:var(--glass2);border:1px solid var(--line);border-radius:18px;z-index:25;backdrop-filter:blur(12px);font-size:13px}
+#explore h4{font-family:'Baloo 2',Nunito,sans-serif;font-size:17px;margin-bottom:6px}
+#explore label{display:block;margin:7px 0 2px;font-weight:700;color:var(--muted)}
+#explore label span{float:right;color:#fff}
+#explore input[type=range]{width:100%;accent-color:#ffb340}
+#explore .row{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+#explore .row button,#explore select{border:1px solid var(--line);background:rgba(255,255,255,.07);color:#fff;font-weight:700;font-size:12px;padding:6px 9px;border-radius:9px;font-family:inherit}
+#explore select option{background:#101830}
+#explore .hint{font-size:11.5px;color:var(--muted);margin-top:6px}
+
+/* loader & end card */
+#loader{position:fixed;inset:0;background:radial-gradient(circle at 50% 40%,#0c1634,#02040b);display:grid;place-items:center;z-index:100;transition:opacity .6s}
+#loader .ecl{width:110px;height:110px;border-radius:50%;margin:0 auto 18px;position:relative;background:radial-gradient(circle,#fff7d6 0 45%,#ffb340 60%,rgba(255,150,40,0) 72%)}
+#loader .ecl:after{content:'';position:absolute;width:62px;height:62px;border-radius:50%;background:#02040b;top:24px;left:-40px;animation:slide 2.4s ease-in-out infinite}
+@keyframes slide{50%{left:24px}100%{left:90px}}
+#loader p{text-align:center;font-family:'Baloo 2',Nunito,sans-serif;font-size:20px}
+#loader small{display:block;text-align:center;color:var(--muted);margin-top:4px}
+#endcard{position:fixed;inset:0;display:grid;place-items:center;z-index:60;background:rgba(0,0,0,.55)}
+#endcard .box{width:min(520px,92vw);text-align:center;padding:26px;border-radius:22px;background:var(--glass2);border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.6)}
+#endcard h2{font-family:'Baloo 2',Nunito,sans-serif;font-size:30px;color:var(--gold)}
+#endcard p{color:#dbe3fb;margin:8px 0 16px}
+#endcard button{margin:4px;border:0;padding:10px 16px;border-radius:12px;font-weight:800;font-size:14px;background:rgba(255,255,255,.1);color:#fff}
+#endcard button.pri{background:linear-gradient(135deg,#ffd35a,#ff9a3c);color:#251500}
+#notice{position:fixed;left:50%;top:104px;transform:translateX(-50%);z-index:40;background:rgba(80,30,10,.9);border:1px solid var(--orange);padding:8px 14px;border-radius:12px;font-size:13px;max-width:90vw}
+@media (max-width:760px){
+  .brand h1,.brand small{display:none}.brand{padding:4px}
+  .seg button{padding:5px 9px;font-size:12px}.chip{padding:6px 9px;font-size:11.5px}
+  #info{width:calc(100vw - 20px);top:138px;max-height:42vh}
+  #status{top:100px;font-size:12px;padding:5px 12px}
+  #explore{width:calc(100vw - 20px);bottom:62px;max-height:50vh;overflow:auto}
+}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<style id="phonefix">
+@media (max-width:600px){
+  #status{top:calc(var(--tbB,90px) + 8px)!important}
+  #info{top:calc(var(--tbB,90px) + 46px)!important}
+}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="view" id="view3d"><div class="viewtag">3D VIEW</div><canvas id="c3d"></canvas><div id="labels"></div></div>
+  <div class="view hidden" id="view2d"><div class="viewtag">2D VIEW</div><canvas id="c2d"></canvas></div>
+</div>
+
+<div id="topbar">
+  <div class="brand"><div class="logo"></div><div><h1>Eclipse Explorer</h1><small>The story of shadows in space</small></div></div>
+  <div class="seg" id="viewSeg"><button data-v="3d" class="on">3D</button><button data-v="2d">2D</button><button data-v="both">Both</button></div>
+  <div class="seg" id="modeSeg"><button data-m="story" class="on">📖 Story</button><button data-m="explore">🧪 Explore</button></div>
+  <div class="spacer"></div>
+  <button class="chip on" id="tCones" title="Show shadow cones">🔦 Shadows</button>
+  <button class="chip on" id="tLabels" title="Show labels">🏷️ Labels</button>
+  <button class="chip" id="tVoice" title="Read the story aloud">🔊 Voice</button>
+  <button class="chip on" id="tInfo" title="Show the guide panel">📚 Guide</button>
+</div>
+
+<div id="status">🌙 Getting ready…</div>
+
+<aside id="info">
+  <div class="head"><b>📚 Eclipse Guide</b><button id="infoMin" title="Minimise">—</button></div>
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-tab="why">🧠 Why?</button>
+    <button class="tab" data-tab="types">🌗 Types</button>
+    <button class="tab" data-tab="safety">🛡️ Safety</button>
+    <button class="tab" data-tab="myths">🔮 Myths</button>
+    <button class="tab" data-tab="facts">⭐ Facts</button>
+    <button class="tab" data-tab="quiz">❓ Quiz</button>
+  </div>
+  <div class="body" id="infoBody"></div>
+</aside>
+
+<div id="caption">
+  <div class="avatar">👩‍🚀</div>
+  <div style="flex:1;min-width:0"><div id="capTitle">Chapter 1</div><div id="capText"></div></div>
+</div>
+
+<div id="explore" class="hidden">
+  <h4>🧪 Explore the Sun–Earth–Moon</h4>
+  <label>Moon's position in orbit <span id="vTheta">0°</span></label>
+  <input type="range" id="sTheta" min="0" max="360" step="0.5" value="0">
+  <label>Moon's distance (near ↔ far) <span id="vR">12.0</span></label>
+  <input type="range" id="sR" min="11" max="14.5" step="0.1" value="12">
+  <label>Tilt of Moon's orbit <span id="vInc">5°</span></label>
+  <input type="range" id="sInc" min="0" max="30" step="0.5" value="5">
+  <label>Season (line-up angle) <span id="vNode">0°</span></label>
+  <input type="range" id="sNode" min="0" max="180" step="1" value="0">
+  <div class="row">
+    <button id="exSolar">🌑 Solar eclipse</button><button id="exLunar">🔴 Lunar eclipse</button><button id="exAnn">💍 Annular</button><button id="exPlay">▶ Orbit</button>
+  </div>
+  <div class="row">
+    <select id="exCam">
+      <option value="earthMoon">🎥 Camera: Space view</option>
+      <option value="wide">🎥 Camera: Whole system</option>
+      <option value="groundSun">🎥 Stand on Earth, look at Sun</option>
+      <option value="groundMoon">🎥 Stand on Earth, look at Moon</option>
+      <option value="moonSurface">🎥 Stand on Moon, look at Earth</option>
+    </select>
+  </div>
+  <div class="hint">Tip: drag to rotate, scroll/pinch to zoom the 3D view. Set the tilt to 0° and you'd get an eclipse every month!</div>
+</div>
+
+<div id="controls">
+  <button class="cbtn" id="bPrev" title="Previous chapter">⏮</button>
+  <button class="cbtn play" id="bPlay" title="Play / Pause">⏸</button>
+  <button class="cbtn" id="bNext" title="Next chapter">⏭</button>
+  <button class="cbtn" id="bRestart" title="Restart story">↺</button>
+  <select class="cbtn" id="bSpeed" title="Speed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+  <div class="timeline" id="timeline"></div>
+  <div id="chapName"></div>
+</div>
+
+<div id="endcard" class="hidden"><div class="box">
+  <div style="font-size:54px">🏆</div>
+  <h2>You're an Eclipse Expert!</h2>
+  <p>You now know why eclipses happen, how to watch them safely, and which stories are myths. Keep looking up! 🚀</p>
+  <button class="pri" id="eReplay">↺ Watch again</button><button id="eQuiz">❓ Take the quiz</button><button id="eExplore">🧪 Explore freely</button>
+</div></div>
+
+<div id="loader"><div><div class="ecl"></div><p>Building the Solar System…</p><small>Painting continents, craters & clouds</small></div></div>
+
+<script type="module">
+/* =====================================================================
+   ECLIPSE EXPLORER — single-file HTML/CSS/JS
+   3D: Three.js with custom shaders that compute real umbra/penumbra
+   shading (Sun disc overlap), Blood-Moon colouring and sky darkening.
+   2D: Canvas diagrams and sky views driven by the same geometry.
+   ===================================================================== */
+const $=s=>document.querySelector(s);
+const DEG=Math.PI/180, TAU=Math.PI*2;
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const smooth=(e0,e1,x)=>{const t=clamp((x-e0)/(e1-e0),0,1);return t*t*(3-2*t);};
+const V={
+  add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]], sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],
+  mul:(a,s)=>[a[0]*s,a[1]*s,a[2]*s], dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],
+  cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],
+  len:a=>Math.hypot(a[0],a[1],a[2]), norm:a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l];}
+};
+/* Scaled model. Distances are squeezed, but the Sun and Moon have almost the
+   same apparent size from Earth — just like in reality (Sun ≈400× bigger, ≈400× farther). */
+const K={Rs:7,S:[-80,0,0],Re:2.5,Rm:0.9,E:[0,0,0],D:80};
+const GROUND_SUN=[-(K.Re+0.08),0,0], GROUND_MOON=[K.Re+0.08,0,0];
+
+/* ---------------- geometry ---------------- */
+function moonPos(th,R,inc,node){
+  const b=[-R*Math.cos(th),0,R*Math.sin(th)];
+  const n=[-Math.cos(node),0,Math.sin(node)];
+  const c=Math.cos(inc),s=Math.sin(inc),nxb=V.cross(n,b),nd=V.dot(n,b);
+  return [0,1,2].map(i=>b[i]*c+nxb[i]*s+n[i]*nd*(1-c));
+}
+function overlapArea(r1,r2,d){
+  if(d>=r1+r2)return 0;
+  if(d<=Math.abs(r1-r2))return Math.PI*Math.min(r1,r2)**2;
+  const a=r1*r1*Math.acos(clamp((d*d+r1*r1-r2*r2)/(2*d*r1),-1,1));
+  const b=r2*r2*Math.acos(clamp((d*d+r2*r2-r1*r1)/(2*d*r2),-1,1));
+  const c=0.5*Math.sqrt(Math.max(0,(-d+r1+r2)*(d+r1-r2)*(d-r1+r2)*(d+r1+r2)));
+  return a+b-c;
+}
+const angBetween=(a,b)=>Math.atan2(V.len(V.cross(a,b)),V.dot(a,b));
+/* What an observer at P sees: the Sun and an occulting body O */
+function skyView(P,O,Ro){
+  const toS=V.sub(K.S,P),dS=V.len(toS),toO=V.sub(O,P),dO=V.len(toO);
+  const as=Math.asin(K.Rs/dS),am=Math.asin(Math.min(1,Ro/dO));
+  const f=V.norm(toS),o=V.norm(toO),sep=angBetween(f,o);
+  let up=[0,1,0]; if(Math.abs(V.dot(up,f))>0.95)up=[0,0,1];
+  const r=V.norm(V.cross(f,up)),u=V.cross(r,f);
+  const front=V.dot(f,o)>0&&dO<dS;
+  let cover=0,type='none';
+  if(front){
+    cover=overlapArea(as,am,sep)/(Math.PI*as*as);
+    if(sep+as<=am)type='total';else if(sep+am<=as)type='annular';else if(sep<as+am)type='partial';
+  }
+  if(type==='none')cover=0;
+  return {as,am,sep,offX:V.dot(o,r)/as,offY:V.dot(o,u)/as,ratio:am/as,cover:clamp(cover,0,1),type,gap:(sep+as-am)/as,front};
+}
+/* best place on Earth to watch the solar eclipse (where the shadow axis hits) */
+function solarInfo(M){
+  const u=V.norm(V.sub(M,K.S)),v=V.sub(K.E,M),t=V.dot(v,u);
+  if(t<=0)return{type:'none',cover:0};
+  const C=V.add(M,V.mul(u,t)),w=V.sub(K.E,C),d=V.len(w);
+  const P=d<K.Re?V.add(M,V.mul(u,t-Math.sqrt(K.Re*K.Re-d*d))):V.sub(K.E,V.mul(V.norm(w),K.Re));
+  const sv=skyView(P,M,K.Rm);
+  if(d>K.Re&&sv.type!=='none')sv.type='partial'; // shadow axis misses Earth → only partial anywhere
+  return sv;
+}
+/* where the Moon is relative to Earth's shadow */
+function lunarInfo(M){
+  const x=M[0],d=Math.hypot(M[1],M[2]);
+  const ru=K.Re-x*(K.Rs-K.Re)/K.D, rp=K.Re+x*(K.Rs+K.Re)/K.D;
+  let type='none';
+  if(x>0){ if(d+K.Rm<=ru)type='total'; else if(d-K.Rm<ru)type='partial'; else if(d-K.Rm<rp)type='penumbral'; }
+  return {type,ru,rp,d,sx:-M[2],sy:-M[1],mag:clamp((ru-(d-K.Rm))/(2*K.Rm),0,1.6),x};
+}
+function phaseName(th){
+  th=((th%TAU)+TAU)%TAU; const e=0.22;
+  if(th<e||th>TAU-e)return['🌑','New Moon (Amavasya)'];
+  if(Math.abs(th-Math.PI)<e)return['🌕','Full Moon (Purnima)'];
+  if(Math.abs(th-Math.PI/2)<e)return['🌓','First Quarter'];
+  if(Math.abs(th-1.5*Math.PI)<e)return['🌗','Last Quarter'];
+  if(th<Math.PI/2)return['🌒','Waxing Crescent'];
+  if(th<Math.PI)return['🌔','Waxing Gibbous'];
+  if(th<1.5*Math.PI)return['🌖','Waning Gibbous'];
+  return['🌘','Waning Crescent'];
+}
+
+/* ---------------- procedural textures (no image files needed) ---------------- */
+const Perlin=(()=>{
+  const p=new Uint8Array(512),perm=[...Array(256).keys()];let s=1337;
+  const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+  for(let i=255;i>0;i--){const j=Math.floor(rnd()*(i+1));[perm[i],perm[j]]=[perm[j],perm[i]];}
+  for(let i=0;i<512;i++)p[i]=perm[i&255];
+  const fade=t=>t*t*t*(t*(t*6-15)+10);
+  const grad=(h,x,y,z)=>{h&=15;const u=h<8?x:y,v=h<4?y:(h===12||h===14?x:z);return((h&1)?-u:u)+((h&2)?-v:v);};
+  function noise(x,y,z){
+    const fx=Math.floor(x),fy=Math.floor(y),fz=Math.floor(z);
+    const X=fx&255,Y=fy&255,Z=fz&255;x-=fx;y-=fy;z-=fz;
+    const u=fade(x),v=fade(y),w=fade(z);
+    const A=p[X]+Y,AA=p[A]+Z,AB=p[A+1]+Z,B=p[X+1]+Y,BA=p[B]+Z,BB=p[B+1]+Z;
+    return lerp(lerp(lerp(grad(p[AA],x,y,z),grad(p[BA],x-1,y,z),u),lerp(grad(p[AB],x,y-1,z),grad(p[BB],x-1,y-1,z),u),v),
+                lerp(lerp(grad(p[AA+1],x,y,z-1),grad(p[BA+1],x-1,y,z-1),u),lerp(grad(p[AB+1],x,y-1,z-1),grad(p[BB+1],x-1,y-1,z-1),u),v),w);
+  }
+  function fbm(x,y,z,o){let v=0,a=0.5,f=1;for(let i=0;i<o;i++){v+=a*noise(x*f,y*f,z*f);f*=2.02;a*=0.5;}return v;}
+  return{noise,fbm,rnd};
+})();
+const rand=Perlin.rnd;
+const TEX={};
+function genEarth(W=1024,H=512){
+  const N=W*H,hArr=new Float32Array(N);
+  for(let y=0;y<H;y++){const lat=(0.5-(y+0.5)/H)*Math.PI,cl=Math.cos(lat),sl=Math.sin(lat);
+    for(let x=0;x<W;x++){const lon=((x+0.5)/W)*TAU,px=cl*Math.cos(lon),pz=cl*Math.sin(lon);
+      hArr[y*W+x]=Perlin.fbm(px*1.3+3.1,sl*1.3+0.7,pz*1.3-1.7,6)+0.25*Perlin.fbm(px*3.1+9,sl*3.1,pz*3.1,3);}}
+  const samp=[];for(let i=0;i<N;i+=97)samp.push(hArr[i]);samp.sort((a,b)=>a-b);
+  const thr=samp[Math.floor(samp.length*0.69)];
+  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');const img=g.createImageData(W,H),d=img.data;
+  const a=document.createElement('canvas');a.width=W;a.height=H;const ga=a.getContext('2d');const ia=ga.createImageData(W,H),da=ia.data;
+  for(let y=0;y<H;y++){const lat=(0.5-(y+0.5)/H)*Math.PI,cl=Math.cos(lat),sl=Math.sin(lat),A=Math.abs(lat)/DEG;
+    for(let x=0;x<W;x++){const i=y*W+x,lon=((x+0.5)/W)*TAU,px=cl*Math.cos(lon),pz=cl*Math.sin(lon);
+      const h=hArr[i],land=h>thr,e=h-thr;
+      const moist=Perlin.fbm(px*2.2+11,sl*2.2,pz*2.2+5,4);
+      const iceLim=71+5*Perlin.noise(px*4,sl*4,pz*4);
+      let r,gg,b,desert=false,ice=A>iceLim;
+      if(ice){r=236;gg=240;b=246;}
+      else if(land){
+        desert=(A>12&&A<34&&moist<0.04)||moist<-0.18;
+        if(desert){const k=Perlin.noise(px*14,sl*14,pz*14)*0.5+0.5;r=196+30*k;gg=168+24*k;b=112+18*k;}
+        else{const k=clamp(moist*2+0.5,0,1);r=lerp(110,38,k);gg=lerp(128,98,k);b=lerp(66,42,k);
+          if(A>55){r=lerp(r,112,0.6);gg=lerp(gg,116,0.6);b=lerp(b,92,0.6);}}
+        if(e>0.17){const k=smooth(0.17,0.3,e);r=lerp(r,128,k);gg=lerp(gg,112,k);b=lerp(b,92,k);}
+        if(e>0.3){const k=smooth(0.3,0.4,e);r=lerp(r,238,k);gg=lerp(gg,238,k);b=lerp(b,242,k);}
+      }else{const k=smooth(0,0.16,thr-h);r=lerp(32,6,k);gg=lerp(104,30,k);b=lerp(158,82,k);}
+      const cv=Perlin.fbm(px*2.4+40,sl*3.2,pz*2.4+7,5)+0.3*Perlin.fbm(px*9+5,sl*9,pz*9,2);
+      const ca=smooth(0.04,0.36,cv)*0.92;
+      d[i*4]=lerp(r,252,ca);d[i*4+1]=lerp(gg,252,ca);d[i*4+2]=lerp(b,255,ca);d[i*4+3]=255;
+      let lights=0;
+      if(land&&!ice&&!desert&&A<62&&e>0.01){const cl2=smooth(-0.05,0.2,Perlin.fbm(px*6+3,sl*6,pz*6,3)),n=Perlin.noise(px*140,sl*140,pz*140);lights=clamp((n-0.12)*5,0,1)*cl2*(1-ca*0.7);}
+      da[i*4]=land||ice?0:255*(1-ca);da[i*4+1]=255*lights;da[i*4+2]=0;da[i*4+3]=255;
+    }}
+  g.putImageData(img,0,0);ga.putImageData(ia,0,0);TEX.earth=c;TEX.earthAux=a;
+}
+function genMoon(W=512,H=256){
+  const craters=[];for(let i=0;i<300;i++){const u=rand()*2-1,t=rand()*TAU,s=Math.sqrt(1-u*u);const r=0.012+0.11*rand()**3;craters.push([s*Math.cos(t),u,s*Math.sin(t),r,Math.cos(r*1.4),0.6+rand()*0.4]);}
+  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');const img=g.createImageData(W,H),d=img.data;
+  for(let y=0;y<H;y++){const lat=(0.5-(y+0.5)/H)*Math.PI,cl=Math.cos(lat),sl=Math.sin(lat);
+    for(let x=0;x<W;x++){const lon=((x+0.5)/W)*TAU,px=cl*Math.cos(lon),pz=cl*Math.sin(lon);
+      let v=0.64+0.16*Perlin.fbm(px*3+1,sl*3,pz*3,5)+0.07*Perlin.fbm(px*22,sl*22,pz*22,3);
+      const m=Perlin.fbm(px*1.2+5,sl*1.2+2,pz*1.2,4);v*=1-0.36*smooth(0.0,0.12,m+0.04);
+      for(const cr of craters){const dt=px*cr[0]+sl*cr[1]+pz*cr[2];if(dt>cr[4]){const t=Math.acos(Math.min(1,dt))/cr[3];
+        if(t<1)v*=1-0.2*cr[5]*(1-t*t)+0.04*t; else{const rim=Math.max(0,1-Math.abs(t-1.08)/0.28);v*=1+0.2*cr[5]*rim;}}}
+      v=clamp(v,0,1);const i=(y*W+x)*4;d[i]=v*246;d[i+1]=v*240;d[i+2]=v*228;d[i+3]=255;}}
+  g.putImageData(img,0,0);TEX.moon=c;
+}
+/* orthographic disc of a sphere texture, for the 2D views */
+function makeDisc(src,size,rot=0){
+  const sd=src.getContext('2d').getImageData(0,0,src.width,src.height).data,SW=src.width,SH=src.height;
+  const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d');const img=g.createImageData(size,size),d=img.data,h=size/2;
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){const nx=(x+0.5-h)/h,ny=(h-y-0.5)/h,q=nx*nx+ny*ny;if(q>1)continue;
+    const nz=Math.sqrt(1-q),lat=Math.asin(ny),lon=Math.atan2(nx,nz)+rot;
+    const u=Math.floor((((lon/TAU)%1+1)%1)*SW)%SW,v=Math.floor((0.5-lat/Math.PI)*SH);const si=(clamp(v,0,SH-1)*SW+u)*4,di=(y*size+x)*4;
+    const limb=0.82+0.18*nz;d[di]=sd[si]*limb;d[di+1]=sd[si+1]*limb;d[di+2]=sd[si+2]*limb;d[di+3]=255;}
+  g.putImageData(img,0,0);return c;
+}
+function genSprites(){
+  // glare
+  let c=document.createElement('canvas');c.width=c.height=256;let g=c.getContext('2d');
+  let gr=g.createRadialGradient(128,128,0,128,128,128);
+  gr.addColorStop(0,'rgba(255,255,245,1)');gr.addColorStop(0.13,'rgba(255,240,190,.95)');gr.addColorStop(0.2,'rgba(255,190,90,.45)');gr.addColorStop(0.45,'rgba(255,140,50,.10)');gr.addColorStop(1,'rgba(255,120,40,0)');
+  g.fillStyle=gr;g.fillRect(0,0,256,256);TEX.glow=c;
+  // corona with streamers
+  c=document.createElement('canvas');c.width=c.height=512;g=c.getContext('2d');const ri=80;
+  g.globalCompositeOperation='lighter';
+  gr=g.createRadialGradient(256,256,ri*0.95,256,256,256);
+  gr.addColorStop(0,'rgba(255,252,240,.95)');gr.addColorStop(0.08,'rgba(235,240,255,.55)');gr.addColorStop(0.3,'rgba(190,210,255,.16)');gr.addColorStop(1,'rgba(150,180,255,0)');
+  g.fillStyle=gr;g.fillRect(0,0,512,512);
+  for(let i=0;i<90;i++){let a=rand()*TAU;if(rand()<0.6)a=(rand()<0.5?0:Math.PI)+(rand()-0.5)*1.1;
+    const L=ri*(1.25+rand()**2*1.9),w=2+rand()*7;
+    const x0=256+Math.cos(a)*ri,y0=256+Math.sin(a)*ri,x1=256+Math.cos(a)*L,y1=256+Math.sin(a)*L;
+    const lg=g.createLinearGradient(x0,y0,x1,y1);lg.addColorStop(0,'rgba(245,248,255,.35)');lg.addColorStop(1,'rgba(200,215,255,0)');
+    g.strokeStyle=lg;g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(x0,y0);
+    g.quadraticCurveTo(256+Math.cos(a+0.08)*(ri+L)/2,256+Math.sin(a+0.08)*(ri+L)/2,x1,y1);g.stroke();}
+  TEX.corona=c;
+}
+/* corona streamers for 2D */
+const STREAM=[...Array(70)].map(()=>{let a=rand()*TAU;if(rand()<0.6)a=(rand()<0.5?0:Math.PI)+(rand()-0.5)*1.1;return{a:a+0.3,L:1.25+rand()**2*1.9,w:0.02+rand()*0.07,c:(rand()-0.5)*0.25};});
+const PROM=[...Array(6)].map(()=>({a:rand()*TAU,h:0.04+rand()*0.06,w:0.05+rand()*0.08}));
+
+/* ---------------- story ---------------- */
+const S={theta:0.9,R:12,incl:5*DEG,node:Math.PI/2,cones:false,plane:false,ground:null,cam:'wide',v2:'system',v2k:0,v2p:0,safeIdx:-1};
+const state={view:'3d',mode:'story',playing:true,speed:1,voice:false,showCones:true,showLabels:true,
+  ch:0,t:0,lineIdx:-1,capText:'',capStart:0,capShown:'',userCam:false,ended:false,time:0,
+  M:[-12,0,0],solar:null,lunar:null,sky:null,
+  ex:{theta:0,R:12,incl:5,node:0,cam:'earthMoon',orbit:false}};
+const cube=x=>x*x*x;
+const chapters=[
+{title:'Meet the Cosmic Family',dur:20,tab:'why',lines:[
+ "Namaste! I'm Anu, your space guide 👩‍🚀. Today we'll solve the mystery of ECLIPSES!",
+ "That giant glowing ball is the SUN ☀️ — a star so huge that about 13 lakh Earths could fit inside it!",
+ "This is our home, EARTH 🌍. It spins once a day and travels around the Sun once a year.",
+ "And this is the MOON 🌕 — our Chanda Mama! It goes around Earth about once every 29.5 days."],
+ set(p,t){S.theta=0.9+t*0.28;S.R=12;S.incl=5*DEG;S.node=Math.PI/2;S.cones=false;S.plane=false;S.ground=null;S.cam=p<0.48?'wide':'earthMoon';S.v2='system';}},
+{title:'Light Makes Shadows',dur:18,tab:'types',lines:[
+ "The Sun lights up one half of the Earth and one half of the Moon. The other half is dark — that's night!",
+ "Anything lit by the Sun casts a long shadow into space, like a cone pointing away from the Sun.",
+ "The dark inner part is the UMBRA 🌑 — inside it, the Sun is completely hidden.",
+ "The lighter outer part is the PENUMBRA 🌗 — inside it, the Sun is only partly hidden."],
+ set(p,t){S.theta=2.3+t*0.22;S.R=12;S.incl=5*DEG;S.node=Math.PI/2;S.cones=true;S.plane=false;S.ground=null;S.cam='shadowView';S.v2='system';}},
+{title:'Why Not Every Month?',dur:20,tab:'why',lines:[
+ "Wait… if the Moon goes around us every month, why don't we get an eclipse every month? 🤔",
+ "Because the Moon's path is TILTED — by about 5° — compared to Earth's path around the Sun. (We drew it bigger here so you can see it!)",
+ "So most months, the Moon slips a little ABOVE or BELOW the shadows… and nothing happens!",
+ "But about twice a year, the tilted path lines up with the Sun. These are ECLIPSE SEASONS 🎯 — and eclipses happen!"],
+ set(p,t){S.theta=-1.2+t*0.5;S.R=12;S.incl=28*DEG;S.node=lerp(Math.PI/2,0,smooth(0.5,0.72,p));S.cones=true;S.plane=true;S.ground=null;S.cam='edge';S.v2='tilt';}},
+{title:'Solar Eclipse: The Line-up',dur:18,tab:'why',lines:[
+ "A SOLAR eclipse happens on a New Moon day (Amavasya), when the Moon comes exactly between the Sun and Earth.",
+ "Sun ➜ Moon ➜ Earth — all in one straight line!",
+ "Look! The Moon's small dark shadow races across Earth faster than a jet plane ✈️.",
+ "Only people inside the tiny UMBRA see a TOTAL eclipse. People in the bigger PENUMBRA see a PARTIAL one."],
+ set(p,t){S.theta=-0.24+0.48*p;S.R=12;S.incl=5*DEG;S.node=0;S.cones=true;S.plane=false;S.ground=null;S.cam='solarSetup';S.v2='system';}},
+{title:'Totality! The View from Earth',dur:30,tab:'safety',at:[0,0.07,0.16,0.27,0.36,0.64],lines:[
+ "Now let's stand on Earth and look up — with special eclipse glasses only! 🕶️",
+ "First contact! The Moon takes its first 'bite' out of the Sun. This is the PARTIAL phase 🌘",
+ "The sky slowly dims, the air gets cooler, and birds think it's evening and fly home 🐦",
+ "BAILY'S BEADS ✨ — sunlight peeks through valleys on the Moon's edge… then the DIAMOND RING 💍 flashes!",
+ "TOTALITY! 🌑 The Sun's pearly outer atmosphere — the CORONA — appears. Stars and planets come out in the daytime!",
+ "Then the diamond ring flashes again on the other side and daylight returns. Glasses back ON! 🕶️"],
+ set(p,t){S.theta=0.2*cube(2*p-1);S.R=12;S.incl=5*DEG;S.node=0;S.cones=false;S.plane=false;S.ground='sun';S.cam='groundSun';S.v2='sky';}},
+{title:'Three Kinds of Solar Eclipse',dur:21,tab:'types',lines:[
+ "TOTAL eclipse 🌑 — the Moon covers the whole Sun. Day turns into night for a few minutes!",
+ "ANNULAR eclipse 💍 — the Moon is farther away, looks a bit smaller, and leaves a blazing 'Ring of Fire'.",
+ "PARTIAL eclipse 🌘 — the Moon covers only part of the Sun, like a biscuit with a bite taken out!"],
+ set(p,t){const k=Math.min(2,Math.floor(p*3)),q=p*3-k;S.v2k=k;S.R=k===1?13.6:12;S.incl=5*DEG;S.node=k===2?Math.PI/2:0;S.theta=0.2*cube(2*q-1);S.cones=false;S.plane=false;S.ground='sun';S.cam='groundSun';S.v2='types';}},
+{title:'Lunar Eclipse: The Line-up',dur:18,tab:'why',lines:[
+ "A LUNAR eclipse happens on a Full Moon night (Purnima), when Earth comes exactly between the Sun and the Moon.",
+ "Sun ➜ Earth ➜ Moon. Now the Moon glides into EARTH's shadow!",
+ "Earth's shadow is much bigger than the Moon, so a lunar eclipse can last for hours ⏳.",
+ "And everyone on the night side of Earth can watch it — that's half the planet! 🌍"],
+ set(p,t){S.theta=Math.PI-0.5+1.0*p;S.R=12;S.incl=5*DEG;S.node=0;S.cones=true;S.plane=false;S.ground=null;S.cam='lunarSetup';S.v2='system';}},
+{title:'The Blood Moon',dur:28,tab:'types',at:[0,0.1,0.22,0.5,0.8],lines:[
+ "Let's watch from Earth 🔭. First the Moon enters the faint PENUMBRA — it dims only a little.",
+ "Then the dark UMBRA takes a bite… the PARTIAL lunar eclipse begins 🌘",
+ "TOTALITY! The Moon doesn't disappear — it glows a deep coppery RED. People call it a 'Blood Moon' 🔴",
+ "Good news: a lunar eclipse is completely SAFE to watch with your bare eyes, binoculars or a telescope!",
+ "Slowly the Moon slides out of Earth's shadow and shines bright again 🌕"],
+ set(p,t){S.theta=Math.PI+0.45*cube(2*p-1);S.R=12;S.incl=5*DEG;S.node=0;S.cones=false;S.plane=false;S.ground=null;S.cam='groundMoon';S.v2='lunar';}},
+{title:'Why Does the Moon Turn Red?',dur:20,tab:'facts',lines:[
+ "Earth's air acts like a giant LENS 🔍 — it bends a little sunlight into the shadow.",
+ "As sunlight passes through the air, BLUE light gets scattered away (that's why our sky is blue!) 💙",
+ "Mostly RED and ORANGE light makes it through — the same light we see at sunrise and sunset 🌅",
+ "Standing on the Moon, you'd see Earth with a glowing red ring — every sunrise and sunset on Earth, all at once! 🤩"],
+ set(p,t){S.theta=Math.PI+0.025;S.R=12;S.incl=5*DEG;S.node=0;S.cones=false;S.plane=false;S.ground=null;S.cam=p<0.6?'lunarSide':'moonSurface';S.v2='refraction';}},
+{title:'Stay Safe!',dur:24,tab:'safety',lines:[
+ "⚠️ NEVER look straight at the Sun — not even during a partial eclipse. It can burn your eyes forever, and you won't even feel it happening.",
+ "Use only CERTIFIED eclipse glasses (ISO 12312-2). Normal sunglasses are NOT safe!",
+ "Never look through binoculars, a telescope or a phone camera without a proper solar filter on the front.",
+ "An easy, safe trick: make a PINHOLE PROJECTOR and watch the Sun's image on paper 📦",
+ "A lunar eclipse? Totally safe! Go outside with your family and enjoy it 🌕"],
+ set(p,t){const segs=[2,0,2,1,3];S.safeIdx=segs[Math.min(4,Math.floor(p*5))];S.theta=0.075+0.012*Math.sin(t*0.4);S.R=12;S.incl=5*DEG;S.node=0;S.cones=false;S.plane=false;S.ground='sun';S.cam='groundSun';S.v2='safety';}},
+{title:'Myths vs Facts',dur:26,tab:'myths',lines:[
+ "Long ago, people didn't know why eclipses happened, so they told stories to explain them 📜",
+ "In Indian tales, Rahu swallows the Sun or Moon. In Chinese tales it was a hungry sky dragon 🐉!",
+ "MYTH: Food becomes poisonous during an eclipse. FACT: Food is perfectly safe — it's the same sunlight.",
+ "MYTH: Eclipses harm pregnant women or babies. FACT: There is no scientific evidence for this.",
+ "Science shows eclipses are just shadows — and we can predict them to the second, hundreds of years ahead! ✨"],
+ set(p,t){S.v2p=p;S.theta=1.0+t*0.33;S.R=12;S.incl=5*DEG;S.node=Math.PI/2;S.cones=true;S.plane=false;S.ground=null;S.cam='wide';S.v2='myths';}},
+{title:'Grand Finale',dur:20,tab:'quiz',lines:[
+ "Remember: SOLAR eclipse = Sun ➜ Moon ➜ Earth on a New Moon day. LUNAR eclipse = Sun ➜ Earth ➜ Moon on a Full Moon night.",
+ "Every year there are 4 to 7 eclipses somewhere on Earth. Watch the line-ups happen again and again!",
+ "Mark your calendar 📅: on 2 August 2027, a total solar eclipse will last over 6 minutes — one of the longest this century!",
+ "Keep looking up, stay curious, and stay safe! Try the Quiz in the guide panel 🚀 — Anu"],
+ set(p,t){S.theta=-0.6+t*0.45;S.R=12;S.incl=5*DEG;S.node=0;S.cones=true;S.plane=false;S.ground=null;S.cam=p<0.55?'earthMoon':'wide';S.v2='system';}}
+];
+const lineStart=(ch,i)=>i>=ch.lines.length?1:(ch.at?ch.at[i]:i/ch.lines.length);
+function lineAt(ch,p){let k=0;for(let i=0;i<ch.lines.length;i++)if(lineStart(ch,i)<=p+1e-6)k=i;return k;}
+
+/* ---------------- voice ---------------- */
+let speaking=false,voicePick=null;
+const synth=window.speechSynthesis;
+function pickVoice(){if(!synth)return;const vs=synth.getVoices();voicePick=vs.find(v=>/en[-_]IN/i.test(v.lang))||vs.find(v=>/en[-_](GB|US)/i.test(v.lang)&&/female|zira|samantha|google/i.test(v.name))||vs.find(v=>/^en/i.test(v.lang))||null;}
+if(synth){pickVoice();synth.onvoiceschanged=pickVoice;}
+const clean=s=>s.replace(/➜/g,', then ').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu,'').replace(/\s+/g,' ');
+function speak(text){if(!synth||!state.voice)return;synth.cancel();const u=new SpeechSynthesisUtterance(clean(text));if(voicePick)u.voice=voicePick;u.rate=0.95*Math.min(1.3,Math.max(0.8,state.speed));u.pitch=1.08;
+  speaking=true;u.onend=u.onerror=()=>{speaking=false;};synth.speak(u);}
+function stopSpeak(){if(synth)synth.cancel();speaking=false;}
+
+/* ---------------- info panel ---------------- */
+const INFO={
+why:`<h3>What is an eclipse?</h3>
+<p>An eclipse happens when one object in space moves into the <b>shadow</b> of another, or blocks its light. It needs the Sun, Earth and Moon to line up almost perfectly.</p>
+<div class="card sol"><div class="t">☀️ Solar Eclipse</div><div class="order">Sun ➜ Moon ➜ Earth</div>The Moon blocks the Sun. Happens only on a <b>New Moon</b> day (Amavasya), in the daytime, and is seen only from a narrow strip of Earth.</div>
+<div class="card lun"><div class="t">🌕 Lunar Eclipse</div><div class="order">Sun ➜ Earth ➜ Moon</div>The Moon passes through Earth's shadow. Happens only on a <b>Full Moon</b> night (Purnima), and anyone on Earth's night side can see it.</div>
+<h3>Why not every month?</h3>
+<p>The Moon's orbit is tilted about <b>5.1°</b> to Earth's orbit. Usually the Moon passes just above or below the shadows. Only when the line-up points (called <b>nodes</b>) face the Sun do eclipses happen — in <b>eclipse seasons</b> roughly every 173 days (about twice a year).</p>
+<h3>A perfect cosmic coincidence</h3>
+<p>The Sun is about <b>400 times wider</b> than the Moon, but also about <b>400 times farther away</b>. So both look almost the same size in our sky — which is why the Moon can cover the Sun exactly!</p>
+<h3>Quick comparison</h3>
+<table class="cmp"><tr><th></th><th>Solar</th><th>Lunar</th></tr>
+<tr><td>Line-up</td><td>Sun–Moon–Earth</td><td>Sun–Earth–Moon</td></tr>
+<tr><td>Moon phase</td><td>New Moon</td><td>Full Moon</td></tr>
+<tr><td>Who sees it</td><td>A small path on Earth</td><td>Whole night side</td></tr>
+<tr><td>Totality lasts</td><td>Up to ~7½ minutes</td><td>Up to ~1 hr 40 min</td></tr>
+<tr><td>Safe to look?</td><td>❌ Only with eclipse glasses</td><td>✅ Yes, totally safe</td></tr></table>`,
+types:`<h3>Shadow words</h3>
+<ul><li><b>Umbra</b> — the dark, inner shadow. The light source is fully blocked.</li>
+<li><b>Penumbra</b> — the lighter, outer shadow. The light is only partly blocked.</li>
+<li><b>Antumbra</b> — the region beyond the umbra's tip. From here the Moon looks smaller than the Sun (annular eclipse).</li></ul>
+<h3>☀️ Solar eclipse types</h3>
+<div class="card sol"><b>🌑 Total</b> — Moon covers the whole Sun; corona becomes visible. Path of totality is usually less than ~250 km wide.</div>
+<div class="card sol"><b>💍 Annular</b> — Moon is near its farthest point, appears smaller, leaving a "ring of fire".</div>
+<div class="card sol"><b>🌘 Partial</b> — Only part of the Sun is covered. Seen over a very wide area.</div>
+<div class="card sol"><b>🔀 Hybrid</b> — Rare! Looks annular from some places and total from others.</div>
+<h3>🌕 Lunar eclipse types</h3>
+<div class="card lun"><b>🔴 Total</b> — whole Moon inside the umbra; it turns red-orange ("Blood Moon").</div>
+<div class="card lun"><b>🌘 Partial</b> — only part of the Moon enters the umbra; a dark "bite" appears.</div>
+<div class="card lun"><b>🌫️ Penumbral</b> — Moon only enters the penumbra; it dims so slightly that many people don't notice.</div>
+<p>The <b>Danjon scale</b> (L0 to L4) rates how dark a total lunar eclipse is — from very dark to bright copper-orange. Volcanic dust in Earth's air makes it darker!</p>`,
+safety:`<h3>🛡️ Watching a SOLAR eclipse</h3>
+<div class="card no"><b>⚠️ Never stare at the Sun</b> — even 99% covered, the thin crescent can burn your retina (<i>solar retinopathy</i>). The retina has no pain nerves, so you won't feel the damage.</div>
+<div class="card ok"><b>✅ Certified eclipse glasses</b> marked <b>ISO 12312-2</b>. Check they're not scratched. Children should be watched by an adult.</div>
+<div class="card ok"><b>✅ Pinhole projector</b>: make a tiny hole in a card with a pin. Stand with your <b>back</b> to the Sun and let sunlight pass through the hole onto paper — you'll see a tiny upside-down crescent Sun!</div>
+<div class="card ok"><b>✅ Nature's projectors</b>: the gaps between tree leaves or the holes in a kitchen sieve make many little crescent Suns on the ground.</div>
+<div class="card no"><b>❌ NOT safe</b>: sunglasses (even many pairs together), X-ray films, smoked glass, CDs, coloured plastic, or looking through phones, cameras, binoculars and telescopes without a proper solar filter fitted on the <b>front</b>.</div>
+<div class="card ok"><b>👀 Totality only</b>: inside the path of totality, during the brief total phase only, you may look without glasses. Put them back on the moment the diamond ring appears.</div>
+<h3>🌕 Watching a LUNAR eclipse</h3>
+<p>Completely safe with bare eyes, binoculars or telescopes. It's just a darker Moon — no special protection needed!</p>`,
+myths:`<p>Many cultures have beautiful old stories about eclipses. They are part of our heritage and fun to learn — but science tells us what really happens.</p>
+<div class="card"><span class="myth">MYTH:</span> A demon (Rahu) or a sky dragon swallows the Sun or Moon.<br><span class="fact">FACT:</span> It's simply the Moon's or Earth's shadow. Eclipses are predicted centuries in advance.</div>
+<div class="card"><span class="myth">MYTH:</span> Food cooked or kept during an eclipse becomes poisonous.<br><span class="fact">FACT:</span> No scientific evidence. Sunlight during an eclipse is ordinary sunlight — just less of it.</div>
+<div class="card"><span class="myth">MYTH:</span> Pregnant women must stay indoors or the baby will be harmed.<br><span class="fact">FACT:</span> No scientific evidence. The only real rule, for everyone: don't look directly at the Sun.</div>
+<div class="card"><span class="myth">MYTH:</span> An eclipse gives off special harmful rays.<br><span class="fact">FACT:</span> There are no special rays. The danger is only from staring at the bright Sun, which is harmful on any day.</div>
+<div class="card"><span class="myth">MYTH:</span> Watching a lunar eclipse is dangerous or unlucky.<br><span class="fact">FACT:</span> It's 100% safe and one of the most beautiful sights in the sky.</div>
+<div class="card"><span class="myth">MYTH:</span> Eclipses cause earthquakes or disasters.<br><span class="fact">FACT:</span> Eclipses are just shadows; no link to earthquakes or disasters has ever been found.</div>
+<div class="card"><span class="fact">TRUE!</span> Animals do act strangely: birds go to roost, crickets may chirp, and some flowers close during totality — because they think evening has come.</div>`,
+facts:`<h3>⭐ Did you know?</h3>
+<ul>
+<li>🧪 <b>Helium was discovered</b> using light from the 1868 solar eclipse, observed by French astronomer Jules Janssen from <b>Guntur, India</b>!</li>
+<li>🔭 The <b>1919 eclipse</b> helped prove Einstein's theory of relativity — starlight bent around the Sun.</li>
+<li>🔁 Eclipses repeat in a <b>Saros cycle</b> of about 18 years, 11 days and 8 hours. Ancient astronomers used it to predict them.</li>
+<li>📅 Every year has <b>4 to 7 eclipses</b> in total.</li>
+<li>⏱️ The longest possible total solar eclipse lasts about <b>7 minutes 32 seconds</b>.</li>
+<li>📍 Any single place on Earth sees a total solar eclipse only about once every <b>375 years</b> on average.</li>
+<li>🌡️ During totality the temperature can drop by several degrees.</li>
+<li>🌍 Earth's <b>curved shadow</b> on the Moon helped ancient Greeks (like Aristotle) realise Earth is round.</li>
+<li>📏 The Moon moves away from Earth by about <b>3.8 cm every year</b>. In hundreds of millions of years, total solar eclipses will no longer happen!</li>
+<li>✈️ In 1973, a Concorde jet chased an eclipse and enjoyed <b>74 minutes</b> of totality.</li>
+<li>💙 During a lunar eclipse, a thin <b>turquoise band</b> sometimes appears at the shadow's edge — caused by ozone high in Earth's atmosphere.</li>
+<li>📅 <b>2 August 2027</b>: a total solar eclipse with up to about 6 min 23 s of totality, crossing Spain, North Africa, Egypt and Arabia.</li>
+</ul>`
+};
+const QUIZ=[
+ {q:'In a SOLAR eclipse, which object is in the middle?',o:['The Sun','The Moon','The Earth'],a:1,e:'Sun ➜ Moon ➜ Earth. The Moon blocks the Sun.'},
+ {q:'A LUNAR eclipse can only happen on…',o:['New Moon day','Full Moon night','Any night'],a:1,e:'On Full Moon (Purnima), Earth can sit between the Sun and Moon.'},
+ {q:'Why is there no eclipse every month?',o:['The Moon stops moving','The Moon\'s orbit is tilted about 5°','The Sun is too far'],a:1,e:'The tilt makes the Moon usually pass above or below the shadow.'},
+ {q:'Which eclipse is safe to watch with bare eyes?',o:['Partial solar eclipse','Annular solar eclipse','Total lunar eclipse'],a:2,e:'Lunar eclipses are completely safe to watch.'},
+ {q:'Why does the Moon look red in a total lunar eclipse?',o:['It catches fire','Earth\'s air bends and filters sunlight onto it','It is covered with red dust'],a:1,e:'Blue light scatters away; red light bends into Earth\'s shadow.'},
+ {q:'The "Ring of Fire" is seen in which eclipse?',o:['Annular solar eclipse','Total solar eclipse','Penumbral lunar eclipse'],a:0,e:'The Moon is farther away and too small to cover the whole Sun.'},
+ {q:'What is a safe way to watch a partial solar eclipse?',o:['Dark sunglasses','A pinhole projector','A phone camera'],a:1,e:'Pinhole projectors and ISO 12312-2 eclipse glasses are safe.'}
+];
+let quizScore=0,quizDone=new Set();
+function renderTab(name){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===name));
+  const body=$('#infoBody');
+  if(name!=='quiz'){body.innerHTML=INFO[name];body.scrollTop=0;return;}
+  quizScore=0;quizDone=new Set();
+  body.innerHTML='<h3>❓ Test yourself!</h3>'+QUIZ.map((x,i)=>`<div class="q">${i+1}. ${x.q}</div>${x.o.map((o,j)=>`<button class="opt" data-q="${i}" data-o="${j}">${o}</button>`).join('')}<div class="expl" id="ex${i}"></div>`).join('')+'<div id="score">Score: 0 / '+QUIZ.length+'</div>';
+  body.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const qi=+b.dataset.q,oi=+b.dataset.o;if(quizDone.has(qi))return;quizDone.add(qi);
+    const q=QUIZ[qi];body.querySelectorAll(`.opt[data-q="${qi}"]`).forEach(x=>{if(+x.dataset.o===q.a)x.classList.add('right');});
+    if(oi===q.a)quizScore++;else b.classList.add('wrong');
+    $('#ex'+qi).textContent=(oi===q.a?'✅ Correct! ':'❌ Not quite. ')+q.e;
+    $('#score').textContent=`Score: ${quizScore} / ${QUIZ.length}`+(quizDone.size===QUIZ.length?(quizScore===QUIZ.length?' 🏆 Perfect!':' 🎉 Well done!'):'');});
+  body.scrollTop=0;
+}
+let currentTab='why';
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{currentTab=b.dataset.tab;renderTab(currentTab);});
+$('#infoMin').onclick=()=>{$('#info').classList.toggle('min');$('#infoMin').textContent=$('#info').classList.contains('min')?'+':'—';};
+renderTab('why');
+if(innerWidth<760){$('#info').classList.add('min');$('#infoMin').textContent='+';}
+
+/* ---------------- timeline & controls ---------------- */
+const tl=$('#timeline');
+chapters.forEach((c,i)=>{const d=document.createElement('div');d.className='tseg';d.style.setProperty('--w',c.dur);d.title=`${i+1}. ${c.title}`;d.innerHTML='<i></i>';d.onclick=()=>{if(state.mode!=='story')setMode('story');goChapter(i);};tl.appendChild(d);});
+function goChapter(i){
+  state.ch=clamp(i,0,chapters.length-1);state.t=0;state.lineIdx=-1;state.userCam=false;state.ended=false;$('#endcard').classList.add('hidden');
+  stopSpeak();const ch=chapters[state.ch];
+  if(ch.tab&&ch.tab!=='quiz'||state.ch===chapters.length-1){currentTab=ch.tab;renderTab(currentTab);}
+  $('#chapName').textContent=`${state.ch+1}/${chapters.length} · ${ch.title}`;
+  document.querySelectorAll('.tseg').forEach((s,k)=>{s.classList.toggle('done',k<state.ch);s.querySelector('i').style.width=k<state.ch?'100%':'0';});
+}
+function setPlaying(v){state.playing=v;$('#bPlay').textContent=v?'⏸':'▶';if(!v)stopSpeak();}
+$('#bPlay').onclick=()=>{if(state.mode!=='story')setMode('story');if(state.ended){goChapter(0);setPlaying(true);return;}setPlaying(!state.playing);};
+$('#bPrev').onclick=()=>{if(state.mode!=='story')setMode('story');goChapter(state.t>3?state.ch:state.ch-1);};
+$('#bNext').onclick=()=>{if(state.mode!=='story')setMode('story');if(state.ch<chapters.length-1)goChapter(state.ch+1);};
+$('#bRestart').onclick=()=>{if(state.mode!=='story')setMode('story');goChapter(0);setPlaying(true);};
+$('#bSpeed').onchange=e=>state.speed=+e.target.value;
+const chipToggle=(id,key,cb)=>{$(id).onclick=()=>{state[key]=!state[key];$(id).classList.toggle('on',state[key]);cb&&cb();};};
+chipToggle('#tCones','showCones');chipToggle('#tLabels','showLabels');
+chipToggle('#tVoice','voice',()=>{if(state.voice){if(!synth){alert('Sorry, your browser does not support speech.');return;}const ch=chapters[state.ch];if(state.mode==='story'&&state.lineIdx>=0)speak(ch.lines[state.lineIdx]);}else stopSpeak();});
+$('#tInfo').onclick=()=>{const h=$('#info').classList.toggle('hidden');$('#tInfo').classList.toggle('on',!h);};
+document.querySelectorAll('#viewSeg button').forEach(b=>b.onclick=()=>setView(b.dataset.v));
+document.querySelectorAll('#modeSeg button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+function setView(v){
+  if(!three&&v!=='2d')v='2d';
+  state.view=v;document.querySelectorAll('#viewSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  $('#view3d').classList.toggle('hidden',v==='2d');$('#view2d').classList.toggle('hidden',v==='3d');
+  $('#stage').classList.toggle('split',v==='both');
+  const info=$('#info');info.classList.toggle('min',v!=='3d'||innerWidth<760);$('#infoMin').textContent=info.classList.contains('min')?'+':'—';
+  resize();
+}
+function setMode(m){
+  state.mode=m;document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+  $('#explore').classList.toggle('hidden',m!=='explore');$('#caption').classList.toggle('hidden',m!=='story');$('#endcard').classList.add('hidden');
+  state.userCam=false;
+  if(m==='explore'){stopSpeak();const e=state.ex;e.theta=((S.theta/DEG)%360+360)%360;syncSliders();}
+}
+$('#eReplay').onclick=()=>{goChapter(0);setPlaying(true);};
+$('#eQuiz').onclick=()=>{$('#endcard').classList.add('hidden');$('#info').classList.remove('hidden','min');$('#tInfo').classList.add('on');currentTab='quiz';renderTab('quiz');};
+$('#eExplore').onclick=()=>setMode('explore');
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+  if(e.code==='Space'){e.preventDefault();$('#bPlay').click();}else if(e.key==='ArrowRight')$('#bNext').click();else if(e.key==='ArrowLeft')$('#bPrev').click();
+  else if(e.key==='1')setView('3d');else if(e.key==='2')setView('2d');else if(e.key==='3')setView('both');});
+
+/* explore controls */
+const sl={theta:$('#sTheta'),R:$('#sR'),incl:$('#sInc'),node:$('#sNode')};
+function syncSliders(){const e=state.ex;sl.theta.value=e.theta;sl.R.value=e.R;sl.incl.value=e.incl;sl.node.value=e.node;$('#exCam').value=e.cam;labelsEx();}
+function labelsEx(){const e=state.ex;$('#vTheta').textContent=Math.round(e.theta)+'° '+phaseName(e.theta*DEG)[0];$('#vR').textContent=(+e.R).toFixed(1)+(e.R>13.2?' (far)':e.R<11.6?' (near)':'');$('#vInc').textContent=e.incl+'°'+(e.incl==5?' (real ≈5°)':'');$('#vNode').textContent=e.node+'°'+(e.node<8||e.node>172?' ✓ eclipse season':'');}
+Object.entries(sl).forEach(([k,el])=>el.oninput=()=>{state.ex[k]=+el.value;if(k==='theta')state.ex.orbit=false,$('#exPlay').textContent='▶ Orbit';labelsEx();});
+$('#exCam').onchange=e=>{state.ex.cam=e.target.value;state.userCam=false;};
+const preset=(o)=>{Object.assign(state.ex,o);state.ex.orbit=false;$('#exPlay').textContent='▶ Orbit';state.userCam=false;syncSliders();};
+$('#exSolar').onclick=()=>preset({theta:0.6,R:12,incl:5,node:0,cam:'groundSun'});
+$('#exLunar').onclick=()=>preset({theta:180.8,R:12,incl:5,node:0,cam:'groundMoon'});
+$('#exAnn').onclick=()=>preset({theta:0.3,R:13.8,incl:5,node:0,cam:'groundSun'});
+$('#exPlay').onclick=()=>{state.ex.orbit=!state.ex.orbit;$('#exPlay').textContent=state.ex.orbit?'⏸ Orbit':'▶ Orbit';};
+
+/* ---------------- 2D renderer ---------------- */
+const c2=$('#c2d'),ctx=c2.getContext('2d');let W2=1,H2=1,DPR=1,TOP=104;
+const STARS2=[...Array(320)].map(()=>({x:rand(),y:rand(),r:0.3+rand()**3*1.6,ph:rand()*TAU,c:rand()}));
+let DISC={};
+const rgb=(c,a=1)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`;
+const mixc=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function wrap(text,x,y,maxW,lh,align='center'){ctx.textAlign=align;const words=text.split(' ');let line='',yy=y;for(const w of words){const t=line?line+' '+w:w;if(ctx.measureText(t).width>maxW&&line){ctx.fillText(line,x,yy);line=w;yy+=lh;}else line=t;}if(line)ctx.fillText(line,x,yy);return yy;}
+function pill(text,x,y,col='#fff',bg='rgba(4,8,20,.7)',size=12){ctx.font=`700 ${size}px Nunito,sans-serif`;const w=ctx.measureText(text).width+16;rr(x-w/2,y-size-6,w,size+10,9);ctx.fillStyle=bg;ctx.fill();ctx.strokeStyle='rgba(255,255,255,.18)';ctx.lineWidth=1;ctx.stroke();ctx.fillStyle=col;ctx.textAlign='center';ctx.fillText(text,x,y-2);}
+function space(starA=1){
+  const g=ctx.createRadialGradient(W2*0.6,H2*0.4,0,W2*0.6,H2*0.4,Math.max(W2,H2));g.addColorStop(0,'#0b1430');g.addColorStop(1,'#02040b');ctx.fillStyle=g;ctx.fillRect(0,0,W2,H2);
+  stars(starA);
+}
+function stars(a,maxY=1){if(a<=0.01)return;for(const s of STARS2){if(s.y>maxY)continue;const tw=0.6+0.4*Math.sin(state.time*2+s.ph);ctx.fillStyle=`rgba(${s.c>0.8?'255,220,190':s.c<0.2?'190,210,255':'255,255,255'},${a*tw*0.9})`;ctx.beginPath();ctx.arc(s.x*W2,s.y*H2,s.r,0,TAU);ctx.fill();}}
+function sun2d(x,y,r,glow=1){
+  if(glow>0){const g=ctx.createRadialGradient(x,y,r*0.85,x,y,r*2.6);g.addColorStop(0,`rgba(255,215,130,${0.5*glow})`);g.addColorStop(0.35,`rgba(255,150,50,${0.16*glow})`);g.addColorStop(1,'rgba(255,120,40,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r*2.6,0,TAU);ctx.fill();}
+  const g2=ctx.createRadialGradient(x,y,0,x,y,r);g2.addColorStop(0,'#fffef4');g2.addColorStop(0.55,'#fff0b0');g2.addColorStop(0.9,'#ffc350');g2.addColorStop(1,'#ff9c2c');ctx.fillStyle=g2;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();
+}
+function body2d(img,x,y,r,opt={}){
+  ctx.save();ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.clip();
+  if(img)ctx.drawImage(img,x-r,y-r,2*r,2*r);else{ctx.fillStyle='#888';ctx.fillRect(x-r,y-r,2*r,2*r);}
+  if(opt.tint){ctx.globalCompositeOperation='multiply';ctx.fillStyle=opt.tint;ctx.fillRect(x-r,y-r,2*r,2*r);ctx.globalCompositeOperation='source-over';}
+  const n=opt.night??0.9,g=ctx.createLinearGradient(x-r,y,x+r,y);g.addColorStop(0,'rgba(0,0,10,0)');g.addColorStop(0.45,'rgba(0,0,10,0)');g.addColorStop(0.56,`rgba(0,0,10,${n})`);g.addColorStop(1,`rgba(0,0,10,${n})`);
+  ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r);ctx.restore();
+  if(opt.atmo){ctx.strokeStyle='rgba(120,180,255,.55)';ctx.lineWidth=Math.max(1.5,r*0.06);ctx.beginPath();ctx.arc(x,y,r*1.03,Math.PI*0.55,Math.PI*1.45);ctx.stroke();}
+}
+function phase2d(x,y,r,th){
+  th=((th%TAU)+TAU)%TAU;const waxing=th<Math.PI,k=Math.cos(th);
+  ctx.save();ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.clip();ctx.fillStyle='#15171f';ctx.fillRect(x-r,y-r,2*r,2*r);
+  ctx.fillStyle='#f2eee2';ctx.beginPath();ctx.arc(x,y,r,-Math.PI/2,Math.PI/2,!waxing);ctx.closePath();ctx.fill();
+  ctx.fillStyle=k>0?'#15171f':'#f2eee2';ctx.beginPath();ctx.ellipse(x,y,r*Math.abs(k)+0.01,r,0,0,TAU);ctx.fill();
+  if(DISC.moon){ctx.globalCompositeOperation='multiply';ctx.drawImage(DISC.moon,x-r,y-r,2*r,2*r);ctx.globalCompositeOperation='source-over';}
+  ctx.restore();
+}
+/* Sun + Moon as seen from Earth (solar eclipse) */
+function eclipseSun2d(cx,cy,R,sv,skyCol,detail=true){
+  const rot=-0.38,ox=sv.offX*R,oy=-sv.offY*R;
+  const mx=cx+ox*Math.cos(rot)-oy*Math.sin(rot),my=cy+ox*Math.sin(rot)+oy*Math.cos(rot),mr=sv.ratio*R;
+  const vis=1-sv.cover,ca=sv.type==='total'?1:(sv.ratio>1?smooth(0.06,0,sv.gap)*0.7:0);
+  if(ca>0){ctx.save();ctx.globalCompositeOperation='lighter';
+    const g=ctx.createRadialGradient(cx,cy,R*0.95,cx,cy,R*3.2);g.addColorStop(0,`rgba(250,250,255,${0.85*ca})`);g.addColorStop(0.12,`rgba(225,232,255,${0.4*ca})`);g.addColorStop(0.4,`rgba(180,200,255,${0.1*ca})`);g.addColorStop(1,'rgba(150,180,255,0)');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R*3.2,0,TAU);ctx.fill();
+    if(detail)for(const s of STREAM){const x0=cx+Math.cos(s.a)*R,y0=cy+Math.sin(s.a)*R,L=s.L*R,x1=cx+Math.cos(s.a+s.c*0.2)*L,y1=cy+Math.sin(s.a+s.c*0.2)*L;
+      const lg=ctx.createLinearGradient(x0,y0,x1,y1);lg.addColorStop(0,`rgba(245,248,255,${0.32*ca})`);lg.addColorStop(1,'rgba(200,215,255,0)');ctx.strokeStyle=lg;ctx.lineWidth=s.w*R;ctx.lineCap='round';
+      ctx.beginPath();ctx.moveTo(x0,y0);ctx.quadraticCurveTo(cx+Math.cos(s.a+s.c)*(R+L)/2,cy+Math.sin(s.a+s.c)*(R+L)/2,x1,y1);ctx.stroke();}
+    ctx.restore();}
+  if(vis>0.001){const gr=R*(1.3+2.6*vis),g=ctx.createRadialGradient(cx,cy,R*0.9,cx,cy,gr);g.addColorStop(0,`rgba(255,245,210,${0.75*Math.sqrt(vis)})`);g.addColorStop(1,'rgba(255,230,180,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,gr,0,TAU);ctx.fill();}
+  sun2d(cx,cy,R,0);
+  if(sv.front&&sv.sep<sv.as+sv.am+0.5*sv.as){ctx.fillStyle=rgb(skyCol);ctx.beginPath();ctx.arc(mx,my,mr,0,TAU);ctx.fill();}
+  if(ca>0.3&&detail){ctx.save();ctx.globalAlpha=ca;for(const p of PROM){const px=cx+Math.cos(p.a)*R,py=cy+Math.sin(p.a)*R;ctx.fillStyle='rgba(255,70,110,.85)';ctx.beginPath();ctx.ellipse(px+Math.cos(p.a)*p.h*R*0.4,py+Math.sin(p.a)*p.h*R*0.4,p.h*R*0.7,p.w*R*0.5,p.a,0,TAU);ctx.fill();}ctx.restore();}
+  if(sv.ratio>1&&sv.type==='partial'&&sv.gap<0.08){
+    const di=1-sv.gap/0.08,dx=cx-mx,dy=cy-my,dl=Math.hypot(dx,dy)||1,ax=cx+dx/dl*R,ay=cy+dy/dl*R,ang=Math.atan2(dy,dx);
+    ctx.save();ctx.globalCompositeOperation='lighter';
+    if(sv.gap<0.035&&detail){for(let i=-3;i<=3;i++){const a=ang+i*0.14,f=0.5+0.5*Math.sin(state.time*25+i*1.7);ctx.fillStyle=`rgba(255,255,240,${0.9*f})`;ctx.beginPath();ctx.arc(cx+Math.cos(a)*R,cy+Math.sin(a)*R,R*0.025*(1-Math.abs(i)/4),0,TAU);ctx.fill();}}
+    const fr=R*(0.25+0.6*di),g=ctx.createRadialGradient(ax,ay,0,ax,ay,fr);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(0.15,'rgba(255,250,230,.8)');g.addColorStop(1,'rgba(255,240,200,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(ax,ay,fr,0,TAU);ctx.fill();
+    ctx.strokeStyle=`rgba(255,255,255,${0.7*di})`;ctx.lineWidth=1.5;for(let i=0;i<4;i++){const a=i*Math.PI/4+0.3;ctx.beginPath();ctx.moveTo(ax-Math.cos(a)*fr*1.6,ay-Math.sin(a)*fr*1.6);ctx.lineTo(ax+Math.cos(a)*fr*1.6,ay+Math.sin(a)*fr*1.6);ctx.stroke();}
+    ctx.restore();}
+}
+/* Moon in Earth's shadow (lunar eclipse) */
+function eclipseMoon2d(cx,cy,r,li,glow=true){
+  const s=r/K.Rm,scx=cx+li.sx*s,scy=cy-li.sy*s,ru=li.ru*s,rp=li.rp*s;
+  const inside=li.type!=='none'?clamp(1-(li.d-K.Rm)/(li.rp),0,1):0;
+  if(glow){const ga=0.35*(1-0.9*smooth(0.2,1,li.type==='total'?1:inside*0.7)),g=ctx.createRadialGradient(cx,cy,r,cx,cy,r*2.4);g.addColorStop(0,`rgba(230,235,255,${ga})`);g.addColorStop(1,'rgba(200,210,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,r*2.4,0,TAU);ctx.fill();}
+  ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,TAU);ctx.clip();
+  if(DISC.moon)ctx.drawImage(DISC.moon,cx-r,cy-r,2*r,2*r);else{ctx.fillStyle='#ccc';ctx.fill();}
+  let g=ctx.createRadialGradient(scx,scy,ru,scx,scy,rp);g.addColorStop(0,'rgba(0,0,0,.55)');g.addColorStop(0.5,'rgba(0,0,0,.2)');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(scx,scy,rp,0,TAU);ctx.fill();
+  ctx.globalCompositeOperation='multiply';
+  g=ctx.createRadialGradient(scx,scy,0,scx,scy,ru*1.02);g.addColorStop(0,'rgb(70,18,8)');g.addColorStop(0.6,'rgb(120,36,14)');g.addColorStop(0.93,'rgb(175,70,32)');g.addColorStop(0.985,'rgb(150,120,110)');g.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(scx,scy,ru*1.02,0,TAU);ctx.fill();
+  ctx.globalCompositeOperation='screen';ctx.strokeStyle='rgba(70,170,220,.18)';ctx.lineWidth=Math.max(2,ru*0.02);ctx.beginPath();ctx.arc(scx,scy,ru*0.995,0,TAU);ctx.stroke();
+  ctx.restore();
+}
+function land(light,people=true,glasses=false){
+  const base=H2*0.82,dark=[8,12,20],c1=mixc(dark,[92,138,104],light),c2=mixc([5,8,14],[58,104,64],light),c3=mixc([3,5,9],[30,62,36],light);
+  ctx.fillStyle=rgb(c1);ctx.beginPath();ctx.moveTo(0,H2);for(let x=0;x<=W2+20;x+=16)ctx.lineTo(x,base-H2*0.05-H2*0.04*Math.sin(x*0.005+1)-H2*0.02*Math.sin(x*0.017));ctx.lineTo(W2,H2);ctx.fill();
+  ctx.fillStyle=rgb(c2);ctx.beginPath();ctx.moveTo(0,H2);for(let x=0;x<=W2+20;x+=16)ctx.lineTo(x,base+H2*0.015*Math.sin(x*0.009));ctx.lineTo(W2,H2);ctx.fill();
+  const u=H2*0.05;ctx.fillStyle=rgb(c3);
+  for(const fx of [0.05,0.11,0.86,0.92,0.97]){const x=fx*W2,y=base+H2*0.015*Math.sin(x*0.009);ctx.fillRect(x-u*0.08,y-u*0.9,u*0.16,u*0.9);ctx.beginPath();ctx.arc(x,y-u*1.2,u*0.55,0,TAU);ctx.arc(x-u*0.35,y-u*0.9,u*0.4,0,TAU);ctx.arc(x+u*0.35,y-u*0.9,u*0.4,0,TAU);ctx.fill();}
+  const hx=W2*0.2,hy=base+H2*0.015*Math.sin(hx*0.009);ctx.fillRect(hx-u,hy-u*1.1,u*2,u*1.1);ctx.beginPath();ctx.moveTo(hx-u*1.25,hy-u*1.05);ctx.lineTo(hx,hy-u*1.9);ctx.lineTo(hx+u*1.25,hy-u*1.05);ctx.fill();
+  ctx.fillStyle=`rgba(255,200,110,${clamp(1-light*1.6,0,1)})`;ctx.fillRect(hx-u*0.6,hy-u*0.8,u*0.45,u*0.4);ctx.fillRect(hx+u*0.15,hy-u*0.8,u*0.45,u*0.4);
+  if(!people)return;
+  [[0.62,1],[0.66,0.92],[0.695,0.66]].forEach(([fx,sc])=>{const x=fx*W2,y=base+H2*0.015*Math.sin(x*0.009),h=u*1.7*sc;ctx.fillStyle=rgb(c3);
+    rr(x-h*0.13,y-h*0.72,h*0.26,h*0.72,h*0.1);ctx.fill();ctx.beginPath();ctx.arc(x,y-h*0.85,h*0.13,0,TAU);ctx.fill();
+    ctx.strokeStyle=rgb(c3);ctx.lineWidth=h*0.07;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x+h*0.08,y-h*0.6);ctx.lineTo(x+h*0.15,y-h*0.86);ctx.stroke();
+    if(glasses){ctx.fillStyle='#111';ctx.fillRect(x-h*0.06,y-h*0.92,h*0.24,h*0.07);}});
+}
+/* ----- view: Top-down system ----- */
+function drawSystem(explore){
+  space(1);
+  const Ex=W2*(W2>H2?0.6:0.62),Ey=H2*(explore?0.42:0.45),R2=Math.min(W2*0.25,H2*0.32),k=R2/12,eR=K.Re*k,mR=K.Rm*k;
+  const sR=H2*0.5,sX=-sR*0.62,sY=Ey,M=state.M,mx=Ex+M[0]*k,my=Ey+M[2]*k;
+  sun2d(sX,sY,sR,1);
+  ctx.save();ctx.setLineDash([10,14]);ctx.lineDashOffset=-state.time*50;ctx.strokeStyle='rgba(255,220,140,.13)';ctx.lineWidth=2;
+  for(let i=-6;i<=6;i++){const y=sY+i*H2*0.075,dx=Math.sqrt(Math.max(0,sR*sR-(y-sY)**2));ctx.beginPath();ctx.moveTo(sX+dx+4,y);ctx.lineTo(W2,y);ctx.stroke();}ctx.restore();
+  ctx.save();ctx.setLineDash([4,6]);ctx.strokeStyle='rgba(140,180,255,.35)';ctx.lineWidth=1.3;ctx.beginPath();
+  for(let i=0;i<=120;i++){const q=moonPos(i/120*TAU,S.R,S.incl,S.node);const x=Ex+q[0]*k,y=Ey+q[2]*k;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();ctx.restore();
+  body2d(DISC.earth,Ex,Ey,eR,{atmo:true});
+  const lu=state.lunar,red=lu&&lu.type==='total'?'rgb(220,95,60)':null;
+  body2d(DISC.moon,mx,my,mR,{tint:red,night:0.92});
+  if(state.showCones&&(S.cones||explore)){
+    const pen=(x,y,r,len,spread,ux)=>{ctx.beginPath();ctx.moveTo(x,y-r);ctx.lineTo(x+len,y-r-len*spread);ctx.lineTo(x+len,y+r+len*spread);ctx.lineTo(x,y+r);ctx.closePath();};
+    const umb=(x,y,r,L)=>{ctx.beginPath();ctx.moveTo(x,y-r);ctx.lineTo(x+L,y);ctx.lineTo(x,y+r);ctx.closePath();};
+    pen(Ex,Ey,eR,W2,(K.Rs+K.Re)/K.D);ctx.fillStyle='rgba(0,0,12,.30)';ctx.fill();ctx.strokeStyle='rgba(255,190,90,.35)';ctx.setLineDash([6,6]);ctx.stroke();
+    umb(Ex,Ey,eR,eR*K.D/(K.Rs-K.Re));ctx.fillStyle='rgba(0,0,10,.55)';ctx.fill();ctx.strokeStyle='rgba(120,160,255,.55)';ctx.stroke();
+    const Dm=V.len(V.sub(M,K.S));
+    pen(mx,my,mR,W2,(K.Rs+K.Rm)/Dm);ctx.fillStyle='rgba(0,0,12,.30)';ctx.fill();ctx.strokeStyle='rgba(255,190,90,.35)';ctx.stroke();
+    umb(mx,my,mR,K.Rm*Dm/(K.Rs-K.Rm)*k);ctx.fillStyle='rgba(0,0,10,.6)';ctx.fill();ctx.strokeStyle='rgba(120,160,255,.6)';ctx.stroke();ctx.setLineDash([]);
+    if(state.showLabels){pill("Earth's umbra",Ex+eR*4.2,Ey+5,'#bcd3ff');pill('Penumbra',Ex+eR*4.2,Ey+eR*1.5+22,'#ffd9a0');}
+  }
+  if(state.showLabels){pill('☀️ Sun',sX+sR+50,sY-sR*0.55,'#ffe08a');pill('🌍 Earth',Ex,Ey-eR-8);pill('🌙 Moon',mx,my-mR-8);
+    if(state.mode==='story'&&state.ch===0)pill('Not to scale — the real Sun is 109× wider than Earth!',W2*0.5,H2-14,'#a3b3d9','rgba(4,8,20,.6)',11);}
+  const iw=Math.min(210,W2*0.36),ih=iw*1.05;drawInset(W2>H2?14:10,H2-ih-(W2>H2?14:10)-(explore?0:0),iw,ih);
+}
+function drawInset(x,y,w,h){
+  rr(x,y,w,h,14);ctx.fillStyle='rgba(5,10,26,.82)';ctx.fill();ctx.strokeStyle='rgba(255,255,255,.15)';ctx.stroke();
+  ctx.fillStyle='#a3b3d9';ctx.font='800 11px Nunito,sans-serif';ctx.textAlign='center';ctx.fillText('AS SEEN FROM EARTH',x+w/2,y+18);
+  const cx=x+w/2,cy=y+h*0.53,r=Math.min(w,h)*0.22,so=state.solar,lu=state.lunar;let txt;
+  ctx.save();rr(x+8,y+26,w-16,h-56,10);ctx.clip();
+  if(so&&so.type!=='none'){const b=so.type==='total'?0.05:Math.pow(1-so.cover,0.45);const sky=mixc([4,6,18],[60,120,200],b);ctx.fillStyle=rgb(sky);ctx.fillRect(x,y,w,h);eclipseSun2d(cx,cy,r,so,mixc([2,3,8],[50,100,175],b),false);
+    txt={total:'🌑 Total solar eclipse',annular:'💍 Annular eclipse',partial:'🌘 Partial solar eclipse'}[so.type];}
+  else if(lu&&lu.type!=='none'){ctx.fillStyle='#03050d';ctx.fillRect(x,y,w,h);eclipseMoon2d(cx,cy,r,lu,false);txt={total:'🔴 Total lunar eclipse',partial:'🌘 Partial lunar eclipse',penumbral:'🌫️ Penumbral eclipse'}[lu.type];}
+  else{ctx.fillStyle='#03050d';ctx.fillRect(x,y,w,h);phase2d(cx,cy,r,S.theta);txt=phaseName(S.theta).join(' ');}
+  ctx.restore();ctx.fillStyle='#fff';ctx.font='800 12px Nunito,sans-serif';ctx.fillText(txt,cx,y+h-14);
+}
+/* ----- view: tilt (edge-on) ----- */
+function drawTilt(){
+  space(1);const Ex=W2*0.56,Ey=H2*0.47,k=Math.min(W2*0.3/12,H2*0.3/6.5),eR=K.Re*k,mR=K.Rm*k,M=state.M;
+  const sR=H2*0.42;sun2d(-sR*0.55,Ey,sR,1);
+  ctx.setLineDash([8,8]);ctx.strokeStyle='rgba(110,195,255,.5)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,Ey);ctx.lineTo(W2,Ey);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='rgba(110,195,255,.85)';ctx.font='700 12px Nunito,sans-serif';ctx.textAlign='left';ctx.fillText("Earth's orbit plane (ecliptic)",W2*0.68,Ey-8);
+  if(state.showCones){ctx.fillStyle='rgba(0,0,12,.45)';ctx.beginPath();ctx.moveTo(Ex,Ey-eR);ctx.lineTo(W2,Ey-eR*0.6);ctx.lineTo(W2,Ey+eR*0.6);ctx.lineTo(Ex,Ey+eR);ctx.fill();
+    const my=Ey-M[1]*k,mx=Ex+M[0]*k;if(M[0]<0){ctx.fillStyle='rgba(0,0,12,.5)';ctx.beginPath();ctx.moveTo(mx,my-mR);ctx.lineTo(mx+K.Rm*12*k*1.1,my);ctx.lineTo(mx,my+mR);ctx.fill();}}
+  const pts=[];for(let i=0;i<=160;i++){const q=moonPos(i/160*TAU,S.R,S.incl,S.node);pts.push([Ex+q[0]*k,Ey-q[1]*k,q[2]]);}
+  const drawOrbit=(front)=>{ctx.strokeStyle='rgba(255,201,77,.6)';ctx.lineWidth=2;ctx.beginPath();let on=false;for(const p of pts){if((p[2]>=0)===front){on?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);on=true;}else on=false;}ctx.stroke();};
+  const mx=Ex+M[0]*k,my=Ey-M[1]*k,behind=M[2]<0;
+  drawOrbit(false);if(behind)body2d(DISC.moon,mx,my,mR);body2d(DISC.earth,Ex,Ey,eR,{atmo:true});drawOrbit(true);if(!behind)body2d(DISC.moon,mx,my,mR,{tint:state.lunar.type==='total'?'rgb(220,95,60)':null});
+  pill('🌍 Earth',Ex,Ey+eR+26);pill('🌙 Moon',mx,my-mR-8);
+  const so=state.solar,lu=state.lunar,th=((S.theta%TAU)+TAU)%TAU,nearNew=Math.min(th,TAU-th)<0.35,nearFull=Math.abs(th-Math.PI)<0.35;
+  let msg='',col='#fff';
+  if(so.type!=='none'){msg='🎯 Lined up! SOLAR ECLIPSE!';col='#ffc94d';}
+  else if(lu.type!=='none'){msg='🎯 Lined up! LUNAR ECLIPSE!';col='#ff8a7a';}
+  else if(nearNew||nearFull){msg=`${nearNew?'New':'Full'} Moon passes ${M[1]>0?'ABOVE':'BELOW'} the shadow — no eclipse 🙅`;col='#a3b3d9';}
+  if(msg){ctx.font='800 '+Math.max(16,Math.min(26,W2*0.028))+'px "Baloo 2",Nunito,sans-serif';ctx.fillStyle=col;ctx.textAlign='center';ctx.fillText(msg,W2*0.5,Math.max(H2*0.13,TOP+14)+30);}
+  ctx.font='700 12px Nunito,sans-serif';ctx.fillStyle='#a3b3d9';ctx.textAlign='center';ctx.fillText('Side view · tilt drawn bigger so you can see it (real tilt ≈ 5°)',W2*0.5,Math.max(H2*0.13,TOP+14));
+}
+/* ----- view: sky from Earth (solar) ----- */
+function skyColors(b){return{top:mixc([3,5,16],[34,98,190],b),hor:mixc([210,110,50],[150,200,240],b),glow:1-b};}
+function drawSky(sv){
+  const b=sv.type==='total'?0.03:clamp(Math.pow(1-sv.cover,0.42),0.05,1);const sc=skyColors(b);
+  const g=ctx.createLinearGradient(0,0,0,H2*0.82);g.addColorStop(0,rgb(sc.top));g.addColorStop(0.7,rgb(mixc(sc.top,sc.hor,0.45)));g.addColorStop(1,rgb(sc.hor));ctx.fillStyle=g;ctx.fillRect(0,0,W2,H2);
+  stars(Math.pow(1-b,3),0.75);
+  const R=Math.min(W2,H2)*0.12,cx=W2*0.5,cy=Math.max(H2*0.36,TOP+100+R*0.5);
+  if(b<0.5){ctx.fillStyle=`rgba(255,255,240,${(0.5-b)*2})`;ctx.beginPath();ctx.arc(cx-R*3.6,cy+R*1.1,2.6,0,TAU);ctx.fill();ctx.font='700 11px Nunito,sans-serif';ctx.fillStyle=`rgba(255,255,255,${(0.5-b)*1.6})`;ctx.textAlign='center';ctx.fillText('Venus',cx-R*3.6,cy+R*1.1+16);}
+  eclipseSun2d(cx,cy,R,sv,mixc(sc.top,[0,0,0],0.15));
+  land(b,true,sv.type!=='total');
+  let phase='☀️ Before the eclipse',tip='🕶️ Eclipse glasses ON before looking!';
+  if(sv.type==='partial'){phase='🌘 Partial phase';tip='🕶️ Glasses ON — never look without them!';if(sv.ratio>1&&sv.gap<0.08)phase=sv.gap<0.035?"✨ Baily's Beads":'💍 Diamond Ring!';}
+  else if(sv.type==='total'){phase='🌑 TOTALITY — the corona!';tip='👀 Only now (in totality) is it safe without glasses';}
+  else if(sv.type==='annular'){phase='💍🔥 Ring of Fire';tip='🕶️ Glasses ON — the ring is still dangerous!';}
+  else if(state.t/chapters[state.ch].dur>0.5&&state.mode==='story'&&S.v2==='sky')phase='☀️ Eclipse over';
+  hud(phase,tip,sv.cover);
+}
+function hud(phase,tip,cover){
+  const x=14,y=TOP,w=Math.min(250,W2*0.45);rr(x,y,w,86,14);ctx.fillStyle='rgba(5,10,26,.78)';ctx.fill();ctx.strokeStyle='rgba(255,255,255,.15)';ctx.stroke();
+  ctx.textAlign='left';ctx.fillStyle='#fff';ctx.font='800 15px "Baloo 2",Nunito,sans-serif';ctx.fillText(phase,x+12,y+24);
+  ctx.font='700 11.5px Nunito,sans-serif';ctx.fillStyle='#a3b3d9';ctx.fillText(`Sun covered: ${(cover*100).toFixed(cover>0.99&&cover<1?1:0)}%`,x+12,y+44);
+  rr(x+12,y+50,w-24,8,4);ctx.fillStyle='rgba(255,255,255,.12)';ctx.fill();rr(x+12,y+50,(w-24)*cover,8,4);ctx.fillStyle='#ffc94d';ctx.fill();
+  ctx.fillStyle='#ffe3a3';ctx.font='700 11.5px Nunito,sans-serif';wrap(tip,x+12,y+76,w-24,13,'left');
+}
+/* ----- view: Moon from Earth (lunar) ----- */
+function drawLunar(li){
+  const tot=li.type==='total',dim=li.type==='none'?0:li.type==='penumbral'?0.25:tot?1:0.6;
+  const g=ctx.createLinearGradient(0,0,0,H2);g.addColorStop(0,rgb(mixc([14,24,52],[3,5,14],dim)));g.addColorStop(1,rgb(mixc([30,44,80],[10,12,26],dim)));ctx.fillStyle=g;ctx.fillRect(0,0,W2,H2);
+  stars(0.35+0.65*dim,0.78);
+  const r=Math.min(W2,H2)*0.17;eclipseMoon2d(W2*0.5,Math.max(H2*0.37,TOP+100+r*0.6),r,li);
+  land(0.12*(1-dim),true,false);
+  const ph={none:'🌕 Full Moon',penumbral:'🌫️ Penumbral phase — slight dimming',partial:'🌘 Partial — the umbra takes a bite',total:'🔴 TOTALITY — Blood Moon!'}[li.type];
+  hud(ph,'😊 100% safe to watch with bare eyes!',clamp(li.type==='none'?0:li.type==='penumbral'?0:li.mag,0,1));
+}
+/* ----- view: refraction ----- */
+function drawRefraction(){
+  space(0.8);const Ex=W2*0.46,Ey=H2*0.46,eR=Math.min(W2,H2)*0.15,Mx=W2*0.86,mR=eR*0.33,sR=H2*0.36,sX=-sR*0.5,t=state.time;
+  sun2d(sX,Ey,sR,1);
+  ctx.fillStyle='rgba(0,0,10,.5)';ctx.beginPath();ctx.moveTo(Ex,Ey-eR);ctx.lineTo(W2,Ey-eR*0.55);ctx.lineTo(W2,Ey+eR*0.55);ctx.lineTo(Ex,Ey+eR);ctx.fill();
+  const paths=[-1,1].map(sg=>({sg,a:[sX+sR*0.9,Ey+sg*eR*1.07],b:[Ex,Ey+sg*eR*1.07],c:[Ex+eR*1.6,Ey+sg*eR*0.85],d:[Mx-mR*0.5,Ey+sg*mR*0.35]}));
+  for(const P of paths){ctx.lineWidth=3;let lg=ctx.createLinearGradient(P.a[0],0,P.b[0],0);lg.addColorStop(0,'rgba(255,255,240,.1)');lg.addColorStop(1,'rgba(255,255,240,.8)');ctx.strokeStyle=lg;ctx.beginPath();ctx.moveTo(...P.a);ctx.lineTo(...P.b);ctx.stroke();
+    lg=ctx.createLinearGradient(P.b[0],0,P.d[0],0);lg.addColorStop(0,'rgba(255,170,90,.9)');lg.addColorStop(1,'rgba(255,70,40,.9)');ctx.strokeStyle=lg;ctx.beginPath();ctx.moveTo(...P.b);ctx.quadraticCurveTo(...P.c,...P.d);ctx.stroke();
+    for(let i=0;i<6;i++){const s=((t*0.25+i/6)%1);let x,y,col;
+      if(s<0.5){const q=s/0.5;x=lerp(P.a[0],P.b[0],q);y=lerp(P.a[1],P.b[1],q);col='255,255,240';}
+      else{const q=(s-0.5)/0.5,iq=1-q;x=iq*iq*P.b[0]+2*iq*q*P.c[0]+q*q*P.d[0];y=iq*iq*P.b[1]+2*iq*q*P.c[1]+q*q*P.d[1];col='255,110,60';}
+      ctx.fillStyle=`rgba(${col},.95)`;ctx.beginPath();ctx.arc(x,y,4,0,TAU);ctx.fill();}
+    for(let i=0;i<9;i++){const s=((t*0.5+i/9)%1),a=-P.sg*(0.6+i*0.12)*(i%2?1:-0.4)+(P.sg>0?Math.PI/2:-Math.PI/2),dd=s*eR*1.1,x=P.b[0]+Math.cos(a)*dd,y=P.b[1]+Math.sin(a)*dd;
+      ctx.strokeStyle=`rgba(110,170,255,${0.9*(1-s)})`;ctx.lineWidth=2;ctx.beginPath();for(let j=0;j<=8;j++){const q=j/8,xx=x+Math.cos(a)*q*12+Math.sin(q*12)*2*Math.sin(a),yy=y+Math.sin(a)*q*12-Math.sin(q*12)*2*Math.cos(a);j?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy);}ctx.stroke();}}
+  const ag=ctx.createRadialGradient(Ex,Ey,eR*0.98,Ex,Ey,eR*1.13);ag.addColorStop(0,'rgba(120,180,255,.75)');ag.addColorStop(0.5,'rgba(110,170,255,.3)');ag.addColorStop(1,'rgba(110,170,255,0)');ctx.fillStyle=ag;ctx.beginPath();ctx.arc(Ex,Ey,eR*1.13,0,TAU);ctx.fill();
+  body2d(DISC.earth,Ex,Ey,eR);
+  const mg=ctx.createRadialGradient(Mx,Ey,mR,Mx,Ey,mR*2.2);mg.addColorStop(0,'rgba(255,90,50,.35)');mg.addColorStop(1,'rgba(255,90,50,0)');ctx.fillStyle=mg;ctx.beginPath();ctx.arc(Mx,Ey,mR*2.2,0,TAU);ctx.fill();
+  body2d(DISC.moon,Mx,Ey,mR,{tint:'rgb(215,85,50)',night:0});
+  const fs=W2<700?10.5:12;
+  pill('☀️ White sunlight',W2*0.2,Ey-eR*1.07-14,'#fff','rgba(4,8,20,.7)',fs);
+  pill("💙 Blue light scattered away",Ex,Ey-eR*1.55,'#a8ccff','rgba(4,8,20,.7)',fs);
+  pill('❤️ Red light bends into the shadow',(Ex+Mx)/2+eR*0.2,Ey+eR*0.25,'#ffb09a','rgba(4,8,20,.7)',fs);
+  pill("🔍 Earth's air works like a lens",Ex,Ey+eR*1.55,'#bfe0ff','rgba(4,8,20,.7)',fs);
+  pill('🔴 Red Moon',Mx,Ey-mR-10,'#ffb09a','rgba(4,8,20,.7)',fs);
+  const bx=14,by=TOP,bw=Math.min(200,W2*0.34),bh=bw*0.62;
+  rr(bx,by,bw,bh,12);ctx.save();ctx.clip();const sg=ctx.createLinearGradient(0,by,0,by+bh);sg.addColorStop(0,'#2b3c7a');sg.addColorStop(0.6,'#ff8a4a');sg.addColorStop(1,'#ffcc66');ctx.fillStyle=sg;ctx.fillRect(bx,by,bw,bh);
+  ctx.fillStyle='#ffef9a';ctx.beginPath();ctx.arc(bx+bw/2,by+bh*0.78,bh*0.18,0,TAU);ctx.fill();ctx.fillStyle='#2a1a2a';ctx.fillRect(bx,by+bh*0.78,bw,bh*0.3);ctx.restore();
+  ctx.fillStyle='#fff';ctx.font='800 11.5px Nunito,sans-serif';ctx.textAlign='center';ctx.fillText('Same reason sunsets are red 🌅',bx+bw/2,by+bh+16);
+}
+/* ----- view: types ----- */
+function drawTypes(){
+  space(0.6);const k=S.v2k,portrait=H2>W2*1.1,n=3;
+  const names=[['🌑 TOTAL','Moon covers the whole Sun'],['💍 ANNULAR','Moon too far: Ring of Fire'],['🌘 PARTIAL','Only part of the Sun is covered']];
+  for(let i=0;i<n;i++){
+    const cw=portrait?W2*0.9:W2/3*0.9,chh=portrait?H2/3*0.86:H2*0.7,cx=portrait?W2/2:W2*(i+0.5)/3,cy=portrait?H2*(i+0.5)/3:H2*0.47;
+    const active=i===k;ctx.globalAlpha=active?1:0.42;
+    rr(cx-cw/2,cy-chh/2,cw,chh,18);ctx.fillStyle=active?'rgba(20,30,62,.92)':'rgba(12,18,38,.8)';ctx.fill();ctx.strokeStyle=active?'#ffc94d':'rgba(255,255,255,.15)';ctx.lineWidth=active?2.5:1;ctx.stroke();
+    const R=Math.min(cw,chh)*(portrait?0.2:0.17),sx=portrait?cx-cw*0.22:cx,sy=portrait?cy:cy-chh*0.12;
+    ctx.save();ctx.beginPath();ctx.arc(sx,sy,R*2.7,0,TAU);ctx.clip();const bg=i===0?'#04060f':i===1?'#1b2c55':'#3d74b8';ctx.fillStyle=bg;ctx.fillRect(sx-R*3,sy-R*3,R*6,R*6);
+    const wob=active?Math.sin(state.time*0.8)*0.08:0;
+    const sv=i===0?{offX:0.02,offY:0,ratio:1.05,cover:1,type:'total',gap:-0.03,front:true,sep:0,as:1,am:1.05}:i===1?{offX:wob*0.5,offY:0,ratio:0.88,cover:0.77,type:'annular',gap:0.12,front:true,sep:0,as:1,am:0.88}:{offX:0.75+wob,offY:0.5,ratio:1.02,cover:0.35,type:'partial',gap:1,front:true,sep:0.9,as:1,am:1.02};
+    eclipseSun2d(sx,sy,R,sv,i===0?[2,3,8]:i===1?[20,32,64]:[56,104,170]);ctx.restore();
+    ctx.globalAlpha=active?1:0.42;ctx.textAlign=portrait?'left':'center';const tx=portrait?cx-cw*0.02:cx,ty=portrait?cy-chh*0.12:cy+chh*0.22;
+    ctx.fillStyle='#ffc94d';ctx.font=`800 ${Math.max(16,Math.min(24,cw*0.08))}px "Baloo 2",Nunito,sans-serif`;ctx.fillText(names[i][0],tx,ty);
+    ctx.fillStyle='#dbe3fb';ctx.font=`700 ${Math.max(11,Math.min(14,cw*0.045))}px Nunito,sans-serif`;ctx.fillText(names[i][1],tx,ty+22);
+    const dy=ty+48,dx0=portrait?tx:cx-cw*0.38,dw=portrait?cw*0.48:cw*0.76;
+    ctx.fillStyle='#7aa7ff';ctx.beginPath();ctx.arc(dx0+dw,dy,12,Math.PI/2,Math.PI*1.5,false);ctx.fill();
+    ctx.fillStyle='#ccc';ctx.beginPath();ctx.arc(dx0+dw*0.18,dy+(i===2?-9:0),5,0,TAU);ctx.fill();
+    const tipX=i===1?dx0+dw*0.78:dx0+dw+4;ctx.fillStyle='rgba(120,160,255,.55)';ctx.beginPath();ctx.moveTo(dx0+dw*0.18,dy-5+(i===2?-9:0));ctx.lineTo(tipX,dy+(i===2?-12:0));ctx.lineTo(dx0+dw*0.18,dy+5+(i===2?-9:0));ctx.fill();
+    if(i===1){ctx.setLineDash([3,3]);ctx.strokeStyle='rgba(255,190,90,.7)';ctx.beginPath();ctx.moveTo(tipX,dy);ctx.lineTo(dx0+dw-6,dy-6);ctx.moveTo(tipX,dy);ctx.lineTo(dx0+dw-6,dy+6);ctx.stroke();ctx.setLineDash([]);}
+    ctx.fillStyle='#a3b3d9';ctx.font='700 10.5px Nunito,sans-serif';ctx.fillText(i===0?'Umbra reaches Earth':i===1?"Umbra too short (antumbra)":'Only penumbra touches Earth',portrait?tx:cx,dy+28);
+    ctx.globalAlpha=1;}
+}
+/* ----- view: safety ----- */
+function drawSafety(){
+  space(0.5);const idx=S.safeIdx,portrait=H2>W2*1.05,t=state.time;
+  const cards=[['✅ Certified eclipse glasses','ISO 12312-2'],['✅ Pinhole projector','Back to the Sun, look at the paper'],['❌ NEVER use these','to look at the Sun'],['✅ Lunar eclipse','100% safe to watch!']];
+  const n=4,cols=portrait?2:4,rows=portrait?2:1,cw=W2/cols*0.9,ty0=TOP+32,chh=(portrait?Math.min(H2*0.6,H2-ty0-200):Math.min(H2*0.5,H2-ty0-200))/rows;
+  for(let i=0;i<n;i++){const c=i%cols,r=Math.floor(i/cols),cx=W2*(c+0.5)/cols,cy=ty0+chh*(r+0.5)+r*12,act=idx===i||idx<0;
+    ctx.globalAlpha=act?1:0.38;rr(cx-cw/2,cy-chh/2,cw,chh,18);ctx.fillStyle='rgba(16,24,52,.92)';ctx.fill();ctx.strokeStyle=act?(i===2?'#ff6b5a':'#5ee49a'):'rgba(255,255,255,.15)';ctx.lineWidth=act?2.5:1;ctx.stroke();
+    const s=Math.min(cw,chh)*0.2,ix=cx,iy=cy-chh*0.12;
+    if(i===0){ctx.fillStyle='#ffd34d';rr(ix-s*1.6,iy-s*0.55,s*3.2,s*1.1,s*0.3);ctx.fill();ctx.fillStyle='#0b0b0f';ctx.beginPath();ctx.ellipse(ix-s*0.75,iy,s*0.6,s*0.42,0,0,TAU);ctx.ellipse(ix+s*0.75,iy,s*0.6,s*0.42,0,0,TAU);ctx.fill();
+      ctx.fillStyle='#ff9a2c';ctx.beginPath();ctx.arc(ix-s*0.75,iy,s*0.22,0,TAU);ctx.fill();ctx.fillStyle='#0b0b0f';ctx.beginPath();ctx.arc(ix-s*0.65,iy-s*0.04,s*0.2,0,TAU);ctx.fill();}
+    if(i===1){const x0=ix-s*1.7,x1=ix-s*0.1,x2=ix+s*1.6;ctx.fillStyle='#ffc350';ctx.beginPath();ctx.arc(x0,iy-s*0.4,s*0.38,0,TAU);ctx.fill();ctx.fillStyle='rgba(16,24,52,1)';ctx.beginPath();ctx.arc(x0+s*0.16,iy-s*0.46,s*0.34,0,TAU);ctx.fill();
+      ctx.fillStyle='#c9b48a';ctx.fillRect(x1-3,iy-s*0.9,6,s*0.82);ctx.fillRect(x1-3,iy-s*0.02,6,s*0.9);
+      ctx.fillStyle='#f4f0e6';ctx.fillRect(x2-3,iy-s*0.9,6,s*1.8);
+      ctx.save();ctx.setLineDash([5,5]);ctx.lineDashOffset=-t*30;ctx.strokeStyle='rgba(255,220,140,.8)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x0,iy-s*0.75);ctx.lineTo(x1,iy-s*0.06);ctx.lineTo(x2,iy+s*0.6);ctx.moveTo(x0,iy-s*0.05);ctx.lineTo(x1,iy-s*0.06);ctx.lineTo(x2,iy-s*0.7);ctx.stroke();ctx.restore();
+      ctx.fillStyle='#ffb340';ctx.beginPath();ctx.arc(x2-7,iy,s*0.22,0,TAU);ctx.fill();ctx.fillStyle='#f4f0e6';ctx.beginPath();ctx.arc(x2-7-s*0.06,iy+s*0.06,s*0.19,0,TAU);ctx.fill();}
+    if(i===2){const items=['🕶️','🔭','📱','👁️','🎞️','💿'];ctx.font=`${s*0.7}px serif`;ctx.textAlign='center';items.forEach((e,j)=>{const xx=ix+(j%3-1)*s*1.05,yy=iy-s*0.35+Math.floor(j/3)*s*0.9;ctx.fillText(e,xx,yy+s*0.25);ctx.strokeStyle='#ff4d3d';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(xx-s*0.35,yy-s*0.25);ctx.lineTo(xx+s*0.35,yy+s*0.4);ctx.stroke();});}
+    if(i===3){ctx.font=`${s*1.3}px serif`;ctx.textAlign='center';ctx.fillText('🌕',ix,iy+s*0.4);ctx.font=`${s*0.7}px serif`;ctx.fillText('😊',ix+s*1.1,iy+s*0.5);}
+    ctx.textAlign='center';ctx.fillStyle=i===2?'#ffb4a8':'#9ff0c4';ctx.font=`800 ${Math.max(13,Math.min(19,cw*0.07))}px "Baloo 2",Nunito,sans-serif`;ctx.fillText(cards[i][0],cx,cy+chh*0.27);
+    ctx.fillStyle='#dbe3fb';ctx.font=`700 ${Math.max(10.5,Math.min(13,cw*0.05))}px Nunito,sans-serif`;wrap(cards[i][1],cx,cy+chh*0.27+20,cw*0.85,15);ctx.globalAlpha=1;}
+  ctx.textAlign='center';ctx.font=`800 ${Math.max(16,Math.min(28,W2*0.03))}px "Baloo 2",Nunito,sans-serif`;ctx.fillStyle='#ffc94d';ctx.fillText('🛡️ Eclipse Safety Rules',W2/2,TOP+14);
+}
+/* ----- view: myths ----- */
+const MYTHS=[["A demon (Rahu) or a sky dragon swallows the Sun or Moon.","It's just a shadow! The Moon blocks the Sun, or Earth's shadow falls on the Moon. We predict eclipses centuries ahead."],
+ ["Food cooked during an eclipse becomes poisonous.","Food stays perfectly safe. Eclipse sunlight is ordinary sunlight — there are no special rays."],
+ ["Eclipses harm pregnant women or unborn babies.","There is no scientific evidence. The only real rule for everyone: don't look directly at the Sun."],
+ ["Watching a lunar eclipse is dangerous or unlucky.","A lunar eclipse is completely safe — and one of the most beautiful sights in nature!"]];
+function drawMyths(){
+  space(0.9);const p=S.v2p,seg=p*4,i=Math.min(3,Math.floor(seg)),q=seg-i,t=state.time;
+  ctx.font=`${Math.min(W2,H2)*0.09}px serif`;ctx.globalAlpha=0.18;ctx.textAlign='center';ctx.fillText('🐉',W2*0.15+Math.sin(t*0.5)*20,H2*0.25);ctx.fillText('🌑',W2*0.86,H2*0.7+Math.cos(t*0.6)*14);ctx.fillText('📜',W2*0.12,H2*0.78);ctx.globalAlpha=1;
+  const flip=smooth(0.4,0.55,q),sx=Math.abs(Math.cos(flip*Math.PI)),back=flip>0.5;
+  const cw=Math.min(W2*0.8,560),chh=Math.min(H2*0.5,290),cx=W2/2,cy=H2*0.42;
+  ctx.save();ctx.translate(cx,cy);ctx.scale(Math.max(0.02,sx),1);
+  rr(-cw/2,-chh/2,cw,chh,22);const g=ctx.createLinearGradient(0,-chh/2,0,chh/2);
+  if(back){g.addColorStop(0,'#0f5a3e');g.addColorStop(1,'#0b2a26');}else{g.addColorStop(0,'#5a1f3e');g.addColorStop(1,'#2a0f2e');}
+  ctx.fillStyle=g;ctx.fill();ctx.strokeStyle=back?'#5ee49a':'#ff8ab0';ctx.lineWidth=3;ctx.stroke();
+  ctx.fillStyle=back?'#9ff0c4':'#ffb4c8';ctx.font=`800 ${Math.min(34,cw*0.07)}px "Baloo 2",Nunito,sans-serif`;ctx.textAlign='center';ctx.fillText(back?'✅ FACT':'🤔 MYTH',0,-chh/2+52);
+  ctx.fillStyle='#fff';ctx.font=`700 ${Math.min(21,cw*0.04)}px Nunito,sans-serif`;wrap(MYTHS[i][back?1:0],0,-chh/2+100,cw*0.82,Math.min(29,cw*0.055));
+  ctx.restore();
+  for(let j=0;j<4;j++){ctx.fillStyle=j===i?'#ffc94d':'rgba(255,255,255,.25)';ctx.beginPath();ctx.arc(cx+(j-1.5)*22,cy+chh/2+24,6,0,TAU);ctx.fill();}
+}
+function render2D(){
+  const r=c2.getBoundingClientRect();let top=Math.max($('#status').getBoundingClientRect().bottom,$('#topbar').getBoundingClientRect().bottom);
+  const inf=$('#info');if(!inf.classList.contains('hidden')){const ir=inf.getBoundingClientRect();if(ir.width>r.width*0.6&&ir.top<r.top+H2*0.4)top=Math.max(top,ir.bottom);}
+  TOP=Math.max(14,top-r.top+10);
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W2,H2);
+  switch(S.v2){case 'system':drawSystem(false);break;case 'explore':drawSystem(true);break;case 'tilt':drawTilt();break;
+    case 'sky':drawSky(state.sky);break;case 'types':drawTypes();break;case 'lunar':drawLunar(state.lunar);break;
+    case 'refraction':drawRefraction();break;case 'safety':drawSafety();break;case 'myths':drawMyths();break;}
+}
+
+/* ---------------- 3D renderer ---------------- */
+let three=null;
+const GLSL_SHADOW=`
+#define PI 3.14159265
+float ovl(float r1,float r2,float d){
+  if(d>=r1+r2) return 0.0;
+  if(d<=abs(r1-r2)){ float m=min(r1,r2); return PI*m*m; }
+  float a=r1*r1*acos(clamp((d*d+r1*r1-r2*r2)/(2.0*d*r1),-1.0,1.0));
+  float b=r2*r2*acos(clamp((d*d+r2*r2-r1*r1)/(2.0*d*r2),-1.0,1.0));
+  float c=0.5*sqrt(max(0.0,(-d+r1+r2)*(d+r1-r2)*(d-r1+r2)*(d+r1+r2)));
+  return a+b-c;
+}
+vec2 sunVis(vec3 P,vec3 S,float Rs,vec3 O,float Ro){
+  vec3 tS=S-P; float dS=length(tS); vec3 tO=O-P; float dO=length(tO);
+  vec3 a=tS/dS; vec3 b=tO/dO;
+  if(dO>dS || dot(a,b)<=0.0) return vec2(1.0,0.0);
+  float sep=atan(length(cross(a,b)),dot(a,b));
+  float r1=asin(clamp(Rs/dS,0.0,1.0)); float r2=asin(clamp(Ro/dO,0.0,1.0));
+  float v=1.0-ovl(r1,r2,sep)/(PI*r1*r1);
+  return vec2(clamp(v,0.0,1.0),clamp((r2-r1-sep)/max(r2,1e-4),0.0,1.0));
+}`;
+const VS_WORLD=`varying vec3 vPos;varying vec3 vN;varying vec2 vUv;varying vec3 vObj;
+void main(){vUv=uv;vObj=position;vec4 wp=modelMatrix*vec4(position,1.0);vPos=wp.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*wp;}`;
+function build3D(THREE,OrbitControls){
+  const canvas=$('#c3d');
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.autoClear=false;renderer.setClearColor(0x000003,1);
+  const scene=new THREE.Scene(),skyScene=new THREE.Scene();
+  const camera=new THREE.PerspectiveCamera(45,1,0.01,3000);camera.position.set(-14,34,77);
+  const controls=new OrbitControls(camera,canvas);controls.enableDamping=true;controls.dampingFactor=0.08;controls.enablePan=false;controls.minDistance=0.3;controls.maxDistance=420;controls.target.set(-34,0,0);
+  controls.addEventListener('start',()=>{state.userCam=true;});
+  const mkTex=(c,wrap)=>{const t=new THREE.CanvasTexture(c);t.anisotropy=renderer.capabilities.getMaxAnisotropy();if(wrap)t.wrapS=THREE.RepeatWrapping;return t;};
+  const tEarth=mkTex(TEX.earth,1),tAux=mkTex(TEX.earthAux,1),tMoon=mkTex(TEX.moon,1),tGlow=mkTex(TEX.glow),tCorona=mkTex(TEX.corona);
+  const SUNV=new THREE.Vector3(...K.S);
+
+  // stars + sky dome (separate pass so daylight can hide the stars)
+  const N=5000,sp=new Float32Array(N*3),sc=new Float32Array(N*3),ss=new Float32Array(N);
+  for(let i=0;i<N;i++){const u=rand()*2-1,t=rand()*TAU,s=Math.sqrt(1-u*u);let r=900;
+    let x=s*Math.cos(t),y=u,z=s*Math.sin(t);if(rand()<0.35){const band=(rand()-0.5)*0.25;y=band;const l=Math.hypot(x,y,z);x/=l;y/=l;z/=l;}
+    sp.set([x*r,y*r,z*r],i*3);const c=rand();sc.set(c>0.85?[1,0.85,0.7]:c<0.15?[0.75,0.85,1]:[1,1,1],i*3);ss[i]=0.6+rand()**4*2.6;}
+  const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(sp,3));sg.setAttribute('color',new THREE.BufferAttribute(sc,3));sg.setAttribute('size',new THREE.BufferAttribute(ss,1));
+  const starMat=new THREE.ShaderMaterial({uniforms:{uOp:{value:1},uDpr:{value:renderer.getPixelRatio()}},transparent:true,depthWrite:false,depthTest:false,
+    vertexShader:`attribute float size;attribute vec3 color;varying vec3 vC;uniform float uDpr;void main(){vC=color;gl_PointSize=size*uDpr;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+    fragmentShader:`varying vec3 vC;uniform float uOp;void main(){float d=length(gl_PointCoord-0.5);float a=smoothstep(0.5,0.0,d);gl_FragColor=vec4(vC,a*uOp);}`});
+  const starPts=new THREE.Points(sg,starMat);starPts.renderOrder=2;skyScene.add(starPts);
+  const skyMat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,depthTest:false,transparent:true,
+    uniforms:{uSunDir:{value:new THREE.Vector3(-1,0,0)},uUp:{value:new THREE.Vector3(-1,0,0)},uB:{value:1}},
+    vertexShader:`varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+    fragmentShader:`varying vec3 vD;uniform vec3 uSunDir;uniform vec3 uUp;uniform float uB;
+    void main(){vec3 d=normalize(vD);float h=dot(d,uUp);float sd=max(dot(d,uSunDir),0.0);
+      vec3 day=mix(vec3(0.62,0.80,0.97),vec3(0.14,0.40,0.84),smoothstep(0.0,0.75,h));
+      day+=vec3(1.0,0.95,0.8)*pow(sd,60.0)*0.5+vec3(1.0,0.9,0.7)*pow(sd,8.0)*0.15;
+      vec3 night=mix(vec3(0.85,0.42,0.16)*0.6,vec3(0.012,0.02,0.06),smoothstep(-0.02,0.32,h));
+      vec3 col=mix(night,day,uB);
+      if(h<0.0) col=mix(vec3(0.03,0.04,0.03),vec3(0.18,0.27,0.16),uB);
+      gl_FragColor=vec4(col,1.0);}`});
+  const skyDome=new THREE.Mesh(new THREE.SphereGeometry(500,48,24),skyMat);skyDome.renderOrder=1;skyScene.add(skyDome);
+
+  // Sun
+  const sunMat=new THREE.ShaderMaterial({uniforms:{uT:{value:0}},vertexShader:VS_WORLD,fragmentShader:`
+    varying vec3 vPos;varying vec3 vN;varying vec3 vObj;uniform float uT;
+    float hash(vec3 p){p=fract(p*0.3183099+0.1);p*=17.0;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+    float noise(vec3 x){vec3 i=floor(x);vec3 f=fract(x);f=f*f*(3.0-2.0*f);
+      return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),
+                 mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);}
+    float fbm(vec3 p){float v=0.0,a=0.5;for(int i=0;i<5;i++){v+=a*noise(p);p*=2.03;a*=0.5;}return v;}
+    void main(){vec3 n=normalize(vObj);float g=fbm(n*7.0+vec3(uT*0.05));float g2=fbm(n*22.0-vec3(uT*0.09));
+      float mu=max(dot(normalize(vN),normalize(cameraPosition-vPos)),0.0);
+      vec3 col=mix(vec3(1.0,0.5,0.1),vec3(1.0,0.96,0.75),clamp(g*0.8+g2*0.5-0.05,0.0,1.0));
+      col*= (0.42+0.58*pow(mu,0.45))*1.35;
+      gl_FragColor=vec4(col,1.0);}`});
+  const sun=new THREE.Mesh(new THREE.SphereGeometry(K.Rs,64,32),sunMat);sun.position.copy(SUNV);scene.add(sun);
+  const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:tGlow,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));glow.scale.setScalar(K.Rs*14);glow.position.copy(SUNV);scene.add(glow);
+  const corona=new THREE.Sprite(new THREE.SpriteMaterial({map:tCorona,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));corona.scale.setScalar(K.Rs*6.4);corona.position.copy(SUNV);scene.add(corona);
+
+  // Earth
+  const earthMat=new THREE.ShaderMaterial({uniforms:{uDay:{value:tEarth},uAux:{value:tAux},uSun:{value:SUNV},uSunR:{value:K.Rs},uOcc:{value:new THREE.Vector3()},uOccR:{value:K.Rm}},
+    vertexShader:VS_WORLD,fragmentShader:`varying vec3 vPos;varying vec3 vN;varying vec2 vUv;
+    uniform sampler2D uDay;uniform sampler2D uAux;uniform vec3 uSun;uniform float uSunR;uniform vec3 uOcc;uniform float uOccR;
+    ${GLSL_SHADOW}
+    void main(){vec3 N=normalize(vN);vec3 L=normalize(uSun-vPos);vec3 V=normalize(cameraPosition-vPos);
+      float ndl=dot(N,L);vec2 sv=sunVis(vPos,uSun,uSunR,uOcc,uOccR);
+      vec3 day=texture2D(uDay,vUv).rgb;vec4 aux=texture2D(uAux,vUv);
+      float diff=max(ndl,0.0);float tw=smoothstep(-0.18,0.08,ndl)*0.05;
+      float light=(diff+tw)*sv.x;
+      vec3 H=normalize(L+V);float spec=pow(max(dot(N,H),0.0),70.0)*aux.r*0.75*sv.x*step(0.0,ndl);
+      float nightK=1.0-smoothstep(-0.12,0.1,ndl);
+      vec3 col=day*light*1.12+spec*vec3(1.0,0.93,0.8)+aux.g*nightK*vec3(1.0,0.72,0.38)*0.55+day*0.01;
+      float fres=pow(1.0-max(dot(N,V),0.0),3.0);col+=vec3(0.3,0.55,1.0)*fres*diff*sv.x*0.55;
+      gl_FragColor=vec4(col,1.0);}`});
+  const earth=new THREE.Mesh(new THREE.SphereGeometry(K.Re,128,64),earthMat);
+  const earthTilt=new THREE.Group();earthTilt.rotation.z=23.4*DEG;earthTilt.add(earth);scene.add(earthTilt);
+  // Atmosphere
+  const atmoMat=new THREE.ShaderMaterial({side:THREE.BackSide,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{uSun:{value:SUNV}},
+    vertexShader:`varying vec3 vNv;varying vec3 vNw;varying vec3 vPos;void main(){vNv=normalize(normalMatrix*normal);vNw=normalize(mat3(modelMatrix)*normal);vec4 wp=modelMatrix*vec4(position,1.0);vPos=wp.xyz;gl_Position=projectionMatrix*viewMatrix*wp;}`,
+    fragmentShader:`varying vec3 vNv;varying vec3 vNw;varying vec3 vPos;uniform vec3 uSun;
+    void main(){float I=pow(clamp(0.66+vNv.z,0.0,1.0),4.0);vec3 L=normalize(uSun-vPos);vec3 V=normalize(cameraPosition-vPos);
+      float day=smoothstep(-0.35,0.45,dot(vNw,L));float fs=pow(max(dot(-V,L),0.0),5.0);
+      vec3 col=vec3(0.32,0.6,1.0)*day*1.1+vec3(1.0,0.36,0.1)*fs*1.6;gl_FragColor=vec4(col*I,1.0);}`});
+  const atmo=new THREE.Mesh(new THREE.SphereGeometry(K.Re*1.07,96,48),atmoMat);scene.add(atmo);
+
+  // Moon
+  const moonMat=new THREE.ShaderMaterial({uniforms:{uTex:{value:tMoon},uSun:{value:SUNV},uSunR:{value:K.Rs},uOcc:{value:new THREE.Vector3(0,0,0)},uOccR:{value:K.Re},uAmb:{value:new THREE.Vector3()}},
+    vertexShader:VS_WORLD,fragmentShader:`varying vec3 vPos;varying vec3 vN;varying vec2 vUv;
+    uniform sampler2D uTex;uniform vec3 uSun;uniform float uSunR;uniform vec3 uOcc;uniform float uOccR;uniform vec3 uAmb;
+    ${GLSL_SHADOW}
+    void main(){vec3 N=normalize(vN);vec3 L=normalize(uSun-vPos);vec3 V=normalize(cameraPosition-vPos);
+      float ndl=max(dot(N,L),0.0);float ndv=max(dot(N,V),0.0);
+      float ls=2.0*ndl/(ndl+ndv+1e-4);float br=mix(ndl,min(ls,1.4),0.55);
+      vec2 sv=sunVis(vPos,uSun,uSunR,uOcc,uOccR);vec3 tex=texture2D(uTex,vUv).rgb;
+      float umb=pow(1.0-sv.x,3.0);vec3 red=vec3(0.72,0.25,0.10)*mix(0.6,0.22,sv.y);
+      float rl=smoothstep(-0.25,0.5,dot(N,L));
+      vec3 col=tex*br*sv.x*1.2+tex*red*umb*rl+tex*0.015+uAmb;
+      gl_FragColor=vec4(col,1.0);}`});
+  const moon=new THREE.Mesh(new THREE.SphereGeometry(K.Rm,96,48),moonMat);scene.add(moon);
+
+  // Shadow cones (visual guides)
+  const coneMat=(c,o)=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{uC:{value:new THREE.Color(c)},uO:{value:o}},
+    vertexShader:`varying vec3 vN;varying vec3 vV;varying vec3 vW;void main(){vec4 wp=modelMatrix*vec4(position,1.0);vW=wp.xyz;vN=normalize(mat3(modelMatrix)*normal);vV=normalize(cameraPosition-wp.xyz);gl_Position=projectionMatrix*viewMatrix*wp;}`,
+    fragmentShader:`varying vec3 vN;varying vec3 vV;varying vec3 vW;uniform vec3 uC;uniform float uO;void main(){float f=1.0-abs(dot(normalize(vN),normalize(vV)));float fade=smoothstep(2.7,4.8,length(vW));gl_FragColor=vec4(uC,uO*(0.2+0.8*f*f)*fade);}`});
+  const umbraM=coneMat(0x5577ff,0.32),penM=coneMat(0xffaa44,0.16);
+  const eU=new THREE.Mesh(new THREE.ConeGeometry(K.Re,K.Re*K.D/(K.Rs-K.Re),64,1,true),umbraM);const eUL=K.Re*K.D/(K.Rs-K.Re);eU.rotation.z=-Math.PI/2;eU.position.x=eUL/2;
+  const pL=24,eP=new THREE.Mesh(new THREE.CylinderGeometry(K.Re+pL*(K.Rs+K.Re)/K.D,K.Re,pL,64,1,true),penM);eP.rotation.z=-Math.PI/2;eP.position.x=pL/2;
+  const mUg=new THREE.ConeGeometry(1,1,48,1,true);mUg.translate(0,0.5,0);const mU=new THREE.Mesh(mUg,umbraM);
+  const mpL=18,mPg=new THREE.CylinderGeometry(K.Rm+mpL*(K.Rs+K.Rm)/K.D,K.Rm,mpL,48,1,true);mPg.translate(0,mpL/2,0);const mP=new THREE.Mesh(mPg,penM);
+  const cones=new THREE.Group();cones.add(eU,eP,mU,mP);scene.add(cones);
+  // orbit line + ecliptic plane
+  const OP=256,opos=new Float32Array(OP*3),og=new THREE.BufferGeometry();og.setAttribute('position',new THREE.BufferAttribute(opos,3));
+  const orbit=new THREE.LineLoop(og,new THREE.LineBasicMaterial({color:0x9ab8ff,transparent:true,opacity:0.4}));scene.add(orbit);
+  const plane=new THREE.Mesh(new THREE.RingGeometry(3.2,19,96),new THREE.MeshBasicMaterial({color:0x66ccff,transparent:true,opacity:0.07,side:THREE.DoubleSide,depthWrite:false}));plane.rotation.x=-Math.PI/2;scene.add(plane);
+  const planeEdge=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([...Array(128)].map((_,i)=>new THREE.Vector3(Math.cos(i/128*TAU)*19,0,Math.sin(i/128*TAU)*19))),new THREE.LineBasicMaterial({color:0x66ccff,transparent:true,opacity:0.35}));scene.add(planeEdge);
+
+  // labels
+  const labelsEl=$('#labels');const mkL=(t,cls='')=>{const d=document.createElement('div');d.className='lbl '+cls;d.textContent=t;labelsEl.appendChild(d);return d;};
+  const L={sun:mkL('☀️ Sun'),earth:mkL('🌍 Earth'),moon:mkL('🌙 Moon'),eu:mkL("Earth's shadow (umbra)",'sh'),mu:mkL("Moon's shadow",'sh'),pen:mkL('Penumbra','pe')};
+  const tmp=new THREE.Vector3();
+  function place(el,pos,show){if(!show){el.style.display='none';return;}tmp.copy(pos).project(camera);if(tmp.z>1||Math.abs(tmp.x)>1.1||Math.abs(tmp.y)>1.1){el.style.display='none';return;}
+    el.style.display='block';el.style.left=((tmp.x+1)/2*canvas.clientWidth)+'px';el.style.top=((1-tmp.y)/2*canvas.clientHeight)+'px';}
+
+  const camGoal=(name,t)=>{const M=state.M;
+    switch(name){
+      case 'wide':{const a=0.25+Math.sin(t*0.06)*0.22;return{pos:[-34+82*Math.sin(a),34,82*Math.cos(a)],tgt:[-34,0,0],fov:45};}
+      case 'earthMoon':{const a=0.3+t*0.015;return{pos:[34*Math.sin(a),15,34*Math.cos(a)],tgt:[-1,0,0],fov:45};}
+      case 'shadowView':return{pos:[4,28,34],tgt:[6,0,0],fov:45};
+      case 'edge':return{pos:[2,2.5,38],tgt:[0,0,0],fov:40};
+      case 'solarSetup':return{pos:[-22,7,13],tgt:[-5,0,0],fov:42};
+      case 'lunarSetup':return{pos:[5,9,25],tgt:[7,0,0],fov:42};
+      case 'lunarSide':return{pos:[6,3,16],tgt:[6,0,0],fov:45};
+      case 'groundSun':return{pos:GROUND_SUN,tgt:K.S,fov:22};
+      case 'groundMoon':return{pos:GROUND_MOON,tgt:M,fov:21};
+      case 'moonSurface':{const d=V.norm(V.sub(K.E,M));return{pos:V.add(M,V.add(V.mul(d,K.Rm+0.04),[0,0.03,0])),tgt:K.E,fov:46};}
+    }return{pos:[10,16,30],tgt:[0,0,0],fov:45};};
+  const gp=new THREE.Vector3(),gt=new THREE.Vector3();let firstFrame=true;
+  function render(dt,t){
+    const M=state.M;moon.position.set(...M);moon.rotation.y=S.theta;
+    earth.rotation.y+=dt*0.12*state.speed;
+    earthMat.uniforms.uOcc.value.copy(moon.position);sunMat.uniforms.uT.value=t;
+    // orbit & cones
+    for(let i=0;i<OP;i++){const q=moonPos(i/OP*TAU,S.R,S.incl,S.node);opos.set(q,i*3);}og.attributes.position.needsUpdate=true;
+    plane.visible=planeEdge.visible=S.plane;
+    const showC=state.showCones&&(S.cones||state.mode==='explore');cones.visible=showC;
+    if(showC){const u=V.norm(V.sub(M,K.S)),Dm=V.len(V.sub(M,K.S)),Lm=K.Rm*Dm/(K.Rs-K.Rm);const uv=new THREE.Vector3(...u);
+      mU.position.copy(moon.position);mU.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),uv);mU.scale.set(K.Rm,Lm,K.Rm);mP.position.copy(moon.position);mP.quaternion.copy(mU.quaternion);}
+    // camera
+    const goal=camGoal(S.cam,state.mode==='story'?state.t:t);gp.set(...goal.pos);gt.set(...goal.tgt);
+    if(!state.userCam){const k=firstFrame?1:1-Math.exp(-dt*2.4);firstFrame=false;
+      const p=camera.position,r0=p.length(),r1=gp.length(),d0=p.clone().normalize(),d1=gp.clone().normalize();
+      if(d0.dot(d1)<-0.95)p.lerp(gp,k);else p.copy(d0.lerp(d1,k).normalize().multiplyScalar(lerp(r0,r1,k)));
+      controls.target.lerp(gt,k);camera.fov=lerp(camera.fov,(camera.aspect<1?Math.min(115,2*Math.atan(Math.tan(goal.fov*Math.PI/360)/Math.max(0.35,camera.aspect))*180/Math.PI):goal.fov),k);camera.updateProjectionMatrix();camera.lookAt(controls.target);}
+    else controls.update();
+    // what the camera sees of the Sun
+    const cp=[camera.position.x,camera.position.y,camera.position.z];
+    const svM=skyView(cp,M,K.Rm),svE=skyView(cp,K.E,K.Re);
+    const vis=Math.min(1-svM.cover,1-svE.cover);
+    const onGround=V.len(cp)<K.Re+0.6;const groundSky=onGround&&V.dot(V.norm(cp),V.norm(V.sub(K.S,cp)))>0.05;
+    const b=svM.type==='total'?0.03:clamp(Math.pow(vis,0.42),0.04,1);
+    skyDome.visible=groundSky;skyDome.position.copy(camera.position);
+    skyMat.uniforms.uB.value=b;skyMat.uniforms.uUp.value.set(...V.norm(cp));skyMat.uniforms.uSunDir.value.set(...V.norm(V.sub(K.S,cp)));
+    starMat.uniforms.uOp.value=groundSky?Math.pow(1-b,3):1;
+    moonMat.uniforms.uAmb.value.set(...(groundSky?[0.2*b,0.42*b,0.8*b]:[0,0,0]));
+    atmo.visible=V.len(cp)>K.Re*1.08;
+    const sunAng=Math.acos(clamp(V.dot(V.norm(V.sub(K.S,cp)),V.norm(V.sub([controls.target.x,controls.target.y,controls.target.z],cp))),-1,1));
+    glow.material.opacity=vis*(groundSky?1:0.85);glow.scale.setScalar(K.Rs*(groundSky?16:14));
+    corona.material.opacity=(1-smooth(0,0.025,vis))*1.0+(groundSky?0:0.25)*vis;
+    // labels
+    const lab=state.showLabels&&!onGround&&S.cam!=='moonSurface';
+    place(L.sun,new THREE.Vector3(K.S[0],K.Rs+2,0),lab);place(L.earth,new THREE.Vector3(0,K.Re+0.6,0),lab);place(L.moon,new THREE.Vector3(M[0],M[1]+K.Rm+0.5,M[2]),lab);
+    place(L.eu,new THREE.Vector3(18,0,0),lab&&showC);place(L.pen,new THREE.Vector3(14,3.8,0),lab&&showC);
+    const u=V.norm(V.sub(M,K.S));place(L.mu,new THREE.Vector3(...V.add(M,V.mul(u,5))),lab&&showC&&M[0]<-4);
+    renderer.clear();renderer.render(skyScene,camera);renderer.clearDepth();renderer.render(scene,camera);
+  }
+  function resize3(){const w=canvas.clientWidth||1,h=canvas.clientHeight||1;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+  return{render,resize:resize3};
+}
+
+/* ---------------- main loop ---------------- */
+function resize(){
+  const r=c2.getBoundingClientRect();DPR=Math.min(devicePixelRatio||1,2);W2=Math.max(1,r.width);H2=Math.max(1,r.height);c2.width=W2*DPR;c2.height=H2*DPR;
+  const sb=$('#status').getBoundingClientRect().bottom,tb=$('#topbar').getBoundingClientRect().bottom;TOP=Math.max(14,Math.max(sb,tb)-r.top+10);
+  if(three)three.resize();
+}
+addEventListener('resize',resize);
+function showLine(ch,i){state.capText=ch.lines[i];state.capStart=state.time;state.capShown='';$('#capTitle').textContent=`Chapter ${state.ch+1} of ${chapters.length} · ${ch.title}`;speak(ch.lines[i]);}
+function updateStory(dt){
+  const ch=chapters[state.ch];
+  if(state.playing&&!state.ended){
+    let nt=state.t+dt*state.speed;
+    if(state.voice&&speaking){const nb=lineStart(ch,state.lineIdx+1)*ch.dur;if(nt>=nb-0.05)nt=Math.max(state.t,nb-0.05);}
+    state.t=nt;
+    if(state.t>=ch.dur){if(state.ch<chapters.length-1)goChapter(state.ch+1);else{state.t=ch.dur;state.ended=true;setPlaying(false);$('#endcard').classList.remove('hidden');}}
+  }
+  const c=chapters[state.ch],p=clamp(state.t/c.dur,0,1);c.set(p,state.t);
+  const li=lineAt(c,p);if(li!==state.lineIdx){state.lineIdx=li;showLine(c,li);}
+  const seg=document.querySelectorAll('.tseg')[state.ch];if(seg)seg.querySelector('i').style.width=(p*100)+'%';
+  const chars=Array.from(state.capText),n=Math.min(chars.length,Math.floor((state.time-state.capStart)*55)),s=chars.slice(0,n).join('');
+  if(s!==state.capShown){state.capShown=s;$('#capText').textContent=s;}
+}
+function updateExplore(dt){
+  const e=state.ex;if(e.orbit){e.theta=(e.theta+dt*24*state.speed)%360;sl.theta.value=e.theta;labelsEx();}
+  S.theta=e.theta*DEG;S.R=e.R;S.incl=e.incl*DEG;S.node=e.node*DEG;S.cones=true;S.plane=e.incl>0.5;S.cam=e.cam;S.ground=e.cam==='groundSun'?'sun':null;S.v2='explore';
+}
+function updateStatus(){
+  const el=$('#status');let txt,cls='';
+  const so=S.ground==='sun'?state.sky:state.solar,lu=state.lunar;
+  if(so&&so.type!=='none'){cls='solar';txt={total:'🌑 TOTAL SOLAR ECLIPSE',annular:'💍 ANNULAR SOLAR ECLIPSE — Ring of Fire',partial:'🌘 Partial solar eclipse'}[so.type]+` · ${Math.round(so.cover*100)}% of Sun covered`;}
+  else if(lu&&lu.type!=='none'){cls='lunar';txt={total:'🔴 TOTAL LUNAR ECLIPSE — Blood Moon',partial:'🌘 Partial lunar eclipse',penumbral:'🌫️ Penumbral lunar eclipse'}[lu.type];}
+  else txt=phaseName(S.theta).join(' ');
+  if(el.textContent!==txt){el.textContent=txt;el.className=cls;}
+}
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(0.05,(now-last)/1000);last=now;state.time+=dt;
+  if(state.mode==='story')updateStory(dt);else updateExplore(dt);
+  state.M=moonPos(S.theta,S.R,S.incl,S.node);state.solar=solarInfo(state.M);state.lunar=lunarInfo(state.M);state.sky=skyView(GROUND_SUN,state.M,K.Rm);
+  updateStatus();
+  if(state.view!=='3d')render2D();
+  if(three&&state.view!=='2d')three.render(dt,state.time);
+  requestAnimationFrame(loop);
+}
+
+/* ---------------- boot ---------------- */
+(async function boot(){
+  await new Promise(r=>setTimeout(r,60));
+  genEarth();genMoon();genSprites();DISC.earth=makeDisc(TEX.earth,360,1.2);DISC.moon=makeDisc(TEX.moon,360,0);
+  try{const THREE=await import('three');const {OrbitControls}=await import('three/addons/controls/OrbitControls.js');three=build3D(THREE,OrbitControls);}
+  catch(err){console.warn('3D unavailable:',err);three=null;
+    document.querySelectorAll('#viewSeg button').forEach(b=>{if(b.dataset.v!=='2d')b.disabled=true;});
+    const n=document.createElement('div');n.id='notice';n.textContent='⚠️ The 3D engine could not load (needs internet for Three.js). Showing the 2D story instead.';document.body.appendChild(n);setTimeout(()=>n.remove(),9000);}
+  setView(three?'3d':'2d');goChapter(0);resize();
+  $('#loader').style.opacity=0;setTimeout(()=>$('#loader').remove(),650);
+  requestAnimationFrame(t=>{last=t;loop(t);});
+})();
+</script>
+<!-- ras-brand: school identity -->
+<style id="ras-brand-style">
+.ras-brand{display:inline-flex!important;align-items:center;gap:10px;flex:none;margin:0 0 10px;padding:0;text-decoration:none;color:inherit;line-height:1.15;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;text-align:left;vertical-align:middle;position:relative;z-index:2}
+.ras-brand img{height:42px;width:auto;flex:none;display:block;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
+.ras-brand .ras-t{display:flex;flex-direction:column;gap:2px;white-space:nowrap}
+.ras-brand b{font-size:14px;font-weight:800;letter-spacing:.01em}
+.ras-brand small{font-size:10.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;opacity:.72}
+.ras-brand.ras-inline{margin:0 6px 0 0}
+.ras-brand.ras-inline img{height:36px}
+.ras-brand.ras-inline b{font-size:13px}
+.ras-brand.ras-inline::after{content:"";width:1px;align-self:stretch;margin-left:6px;background:currentColor;opacity:.18}
+.ras-brand.ras-fixed{position:fixed;z-index:2147483000;margin:0;padding:6px 12px 6px 6px;border-radius:14px;background:rgba(10,16,32,.72);color:#eef2ff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.12);box-shadow:0 10px 26px -12px rgba(0,0,0,.6);pointer-events:none}
+.ras-brand.ras-fixed img{height:34px}
+.ras-brand.ras-fixed b{font-size:12.5px}
+.ras-brand.ras-fixed small{font-size:9.5px}
+.ras-brand.ras-fixed.ras-tl{left:12px;top:12px}.ras-brand.ras-fixed.ras-tr{right:12px;top:12px}
+.ras-brand.ras-fixed.ras-bl{left:12px;bottom:12px}.ras-brand.ras-fixed.ras-br{right:12px;bottom:12px}
+@media (max-width:600px){.ras-brand.ras-fixed .ras-t{display:none}.ras-brand.ras-fixed{padding:4px;border-radius:12px}.ras-brand.ras-fixed img{height:30px}}
+@media (max-width:600px){.ras-brand.ras-inline img{height:28px}.ras-brand.ras-inline b{font-size:11.5px}.ras-brand.ras-inline small{display:none}.ras-brand.ras-inline::after{margin-left:4px}}
+@media (max-width:600px){.app > header:has(> .ras-brand){flex-wrap:wrap}.app > header > .ras-brand{flex-basis:100%}.app > header > .ras-brand::after{display:none}}
+#controls > .ras-brand{display:none!important}
+@media (max-width:760px){#controls > .ras-brand{display:flex!important;margin:0 0 6px}#controls > .ras-brand img{height:28px}}
+html.app-port .ras-brand{margin:0 0 2px;width:auto;flex:0 0 100%;max-width:100%}
+html.app-port :has(> .ras-brand){flex-wrap:wrap}
+html.app-port .ras-brand img{height:30px}
+html.app-port .ras-brand .ras-t{flex-direction:row;align-items:baseline;gap:8px}
+html.app-port .ras-brand b{font-size:13px}
+html.app-port .ras-brand small{font-size:10px}
+html.app-port .ras-brand.ras-inline::after{display:none}
+html.app-lock.app-land.app-narrow .ras-brand~.kicker,html.app-lock.app-land.app-narrow .ras-brand~div .kicker{display:none!important}
+.ras-brand.ras-fixed.ras-plain{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0}
+body.ras-hydro header.sticky.top-0{padding-left:238px!important}
+@media (max-width:760px){body.ras-hydro header.sticky.top-0{padding-left:56px!important}}
+@media print{.ras-brand.ras-fixed{position:absolute}}
+</style>
+<script id="ras-brand">
+(() => {
+  const PLACE = "auto";
+  const LOGO = "data:image/webp;base64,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";
+  function make(cls) {
+    const el = document.createElement('div'); el.className = 'ras-brand ' + cls;
+    el.setAttribute('role', 'img'); el.setAttribute('aria-label', 'Rakesh Academy School, Pilani');
+    el.innerHTML = '<img alt="" src="' + LOGO + '"><span class="ras-t"><b>Rakesh Academy School</b><small>Pilani &middot; Rajasthan</small></span>';
+    return el;
+  }
+  function fixed(corner) { if (document.querySelector('.ras-brand')) return true; document.body.appendChild(make('ras-fixed ras-' + corner)); return true; }
+  function put(spec) {
+    let host = null, before = null;
+    if (spec.startsWith('sel:')) { const t = document.querySelector(spec.slice(4)); if (!t) return false; if (t.querySelector(':scope > .ras-brand')) return true; host = t; before = t.firstChild; }
+    else if (spec.startsWith('before:')) { const t = document.querySelector(spec.slice(7)); if (!t) return false; if (t.previousElementSibling && t.previousElementSibling.classList.contains('ras-brand')) return true; host = t.parentNode; before = t; }
+    else {
+      if (document.querySelector('.ras-brand')) return true;
+      const h = [...document.querySelectorAll('h1')].find(x => x.getClientRects().length) || document.querySelector('h1');
+      if (!h) return false;
+      host = h.parentNode; before = host.firstChild;
+    }
+    const cs = getComputedStyle(host), row = cs.display.includes('flex') && !cs.flexDirection.startsWith('column') || cs.display.includes('grid');
+    const el = make(row ? 'ras-inline' : 'ras-block');
+    host.insertBefore(el, before);
+    if (!row) { el.style.setProperty('display', 'flex', 'important'); el.style.width = 'max-content'; }
+    return true;
+  }
+  function place() {
+    if (PLACE === 'hydro') { document.body.classList.add('ras-hydro'); if (!document.querySelector('.ras-brand')) { const el = make('ras-fixed ras-plain ras-tl'); el.style.top = '10px'; el.style.left = '14px'; document.body.appendChild(el); } return true; }
+    if (PLACE.startsWith('fixed-')) return fixed(PLACE.slice(6));
+    if (PLACE.startsWith('multi:')) { PLACE.slice(6).split('|').forEach(put); return false; }
+    return put(PLACE);
+  }
+  function go() {
+    if (PLACE.startsWith('multi:')) { place(); setInterval(place, 1200); return; }
+    if (place()) return;
+    const mo = new MutationObserver(() => { if (place()) mo.disconnect(); });
+    mo.observe(document.body, { childList: true, subtree: true });
+    setTimeout(() => { mo.disconnect(); if (!document.querySelector('.ras-brand')) fixed('tl'); }, 8000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();
+</script>
+<!-- /ras-brand -->
+<script id="phonefix-js">
+(() => { const tb = document.getElementById('topbar'); if (!tb) return;
+  const set = () => document.documentElement.style.setProperty('--tbB', Math.round(tb.getBoundingClientRect().bottom) + 'px');
+  set(); addEventListener('resize', set); if (window.ResizeObserver) new ResizeObserver(set).observe(tb); setTimeout(set, 500); setTimeout(set, 2000);
+})();
+</script>
+</body>
+</html>

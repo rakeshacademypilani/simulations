@@ -1,0 +1,2015 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DC Electric Motor Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm engineering lab, precise, friendly for Class 10
+   IDEA: a cutaway demonstration motor on a lab bench, under a lamp
+   PICTURE: the live 3D motor fills the centre
+   COLOUR and TYPE: deep navy, copper accent, cyan selection; Rajdhani + Inter
+   LAYOUT: header / left tools / centre model / right learning / bottom controls */
+:root{color-scheme:dark;--bg:#070d1c;--bg2:#0c1630;--panel:rgba(18,30,58,.62);--line:rgba(140,170,230,.16);--ink:#e8eefb;--mute:#9fb0d3;--copper:#e39150;--copper2:#ffb47a;--cyan:#53d3f5;--red:#ef5a4c;--blue:#4b8ff0;--ok:#5fd89a;--warn:#ffcf5c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 90% at 50% 40%,#13244a 0%,var(--bg2) 45%,var(--bg) 100%);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit}
+h1,h2,h3{font-family:Rajdhani,Inter,sans-serif;margin:0;line-height:1.1}
+.app{display:grid;height:100vh;grid-template-columns:270px minmax(0,1fr) 350px;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"head head head" "left view right" "left ctrl right";gap:12px;padding:12px}
+header{grid-area:head;display:flex;align-items:center;gap:14px;padding:10px 18px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(90deg,rgba(227,145,80,.12),rgba(18,30,58,.5) 40%);backdrop-filter:blur(10px)}
+header .mark{width:38px;height:38px;flex:none}
+header h1{font-size:clamp(20px,2vw,30px);font-weight:700;letter-spacing:.02em}
+header h1 span{color:var(--copper2)}
+header .sub{color:var(--mute);font-size:14px;margin-left:auto;text-align:right}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.left{grid-area:left;overflow:auto;padding:14px}
+.right{grid-area:right;overflow:auto;padding:16px}
+.sect{margin-bottom:12px}
+.sect h3{font-size:15px;color:var(--mute);font-weight:600;margin-bottom:8px;letter-spacing:.03em}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.btn{min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);cursor:pointer;transition:background .2s,border-color .2s,transform .1s,opacity .2s;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:500}
+.btn:hover{background:rgba(255,255,255,.09);border-color:rgba(160,190,255,.35)}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.btn.on{background:linear-gradient(180deg,rgba(227,145,80,.35),rgba(227,145,80,.18));border-color:rgba(255,180,122,.6);color:#fff}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn.wide{width:100%}
+.btn svg{width:18px;height:18px;flex:none}
+.complist{display:flex;flex-direction:column;gap:2px}
+.comp{display:flex;align-items:center;gap:10px;width:100%;min-height:36px;padding:4px 10px;border-radius:9px;border:1px solid transparent;background:transparent;cursor:pointer;text-align:left;font-size:14px}
+.comp:hover{background:rgba(255,255,255,.06)}
+.comp.sel{background:rgba(83,211,245,.12);border-color:rgba(83,211,245,.45)}
+.comp:focus-visible{outline:2px solid var(--cyan)}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.08)}
+.tag{margin-left:auto;font-size:12px;padding:2px 7px;border-radius:20px;white-space:nowrap}
+.tag.r{background:rgba(227,145,80,.18);color:var(--copper2)}
+.tag.s{background:rgba(159,176,211,.14);color:var(--mute)}
+.view{grid-area:view;position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(90% 80% at 50% 35%,#1a3164 0%,#0d1a38 55%,#081022 100%)}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hint{position:absolute;left:14px;top:12px;font-size:13px;color:var(--mute);background:rgba(7,13,28,.55);padding:6px 10px;border-radius:8px;border:1px solid var(--line);pointer-events:none}
+.statusbar{position:absolute;right:14px;top:12px;display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none}
+.chip{font-size:12.5px;padding:4px 10px;border-radius:20px;background:rgba(7,13,28,.7);border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.chip.live{color:#ffc061;border-color:rgba(255,163,26,.6)}
+.legend{position:absolute;left:12px;bottom:12px;display:flex;flex-direction:column;gap:4px;padding:8px 12px;border-radius:10px;background:rgba(7,13,28,.72);border:1px solid var(--line);font-size:12.5px;pointer-events:none;max-width:calc(100% - 24px)}
+.lg{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.lg svg{width:40px;height:14px;flex:none}
+.sq{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:4px;font:700 12px Rajdhani,Arial;color:#fff}
+.mini{font-size:12.5px;color:var(--mute);margin:8px 0 4px}
+.seg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.btn.sm{min-height:40px;font-size:13.5px;padding:6px 8px;line-height:1.2}
+.circuit{justify-content:flex-start;font-weight:600}
+.lamp{width:14px;height:14px;border-radius:50%;background:#3a4256;box-shadow:inset 0 0 0 2px rgba(255,255,255,.1);flex:none;transition:background .2s,box-shadow .2s}
+.circuit.live{border-color:rgba(255,163,26,.7);background:linear-gradient(180deg,rgba(255,163,26,.25),rgba(255,163,26,.08))}
+.circuit.live .lamp{background:#ffb02e;box-shadow:0 0 10px 3px rgba(255,176,46,.7)}
+details.plain{border:0;padding:0;background:none;margin-bottom:12px}
+.h3s{font:600 15px Rajdhani,Inter,sans-serif;color:var(--mute);letter-spacing:.03em;margin-bottom:8px;min-height:24px}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-bottom:12px;padding:4px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.tab{min-height:40px;font-size:13.5px;padding:0 2px;border:0;border-radius:9px;background:transparent;cursor:pointer;font-weight:600;color:var(--mute)}
+.tab.on{background:rgba(227,145,80,.25);color:#fff}
+.tab:focus-visible{outline:2px solid var(--cyan)}
+.topic{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.tk{flex:none;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font:700 16px Rajdhani;background:rgba(83,211,245,.14);color:var(--cyan)}
+.topic h4{margin:2px 0 4px;font-size:16px;font-family:Rajdhani;font-weight:700}
+.topic p{margin:0}
+.remember{margin-top:14px;padding:12px 14px;border-radius:12px;background:rgba(255,163,26,.07);border:1px solid rgba(255,163,26,.3)}
+.remember ul{margin:6px 0 0;padding-left:18px}.remember li{margin:4px 0;font-size:14px}
+.act{padding:12px 0;border-bottom:1px solid var(--line)}
+.act h4{margin:0 0 4px;font:700 17px Rajdhani}
+.act p{margin:0 0 6px}
+.act label{display:block;font-size:13px;color:var(--cyan);margin-bottom:4px}
+textarea{width:100%;font:16px/1.45 Inter,sans-serif;color:var(--ink);background:rgba(7,13,28,.6);border:1px solid var(--line);border-radius:10px;padding:8px 10px;resize:vertical}
+textarea:focus{outline:2px solid var(--cyan);outline-offset:1px}
+.info h4.me{color:#ffc061}
+.badge-x{font-family:Rajdhani;font-weight:700;font-size:15px;color:var(--warn);background:rgba(7,13,28,.65);padding:6px 12px;border-radius:8px;border:1px solid rgba(255,207,92,.4);display:none}
+.tip{position:absolute;pointer-events:none;padding:5px 10px;border-radius:8px;background:rgba(7,13,28,.85);border:1px solid rgba(83,211,245,.5);font-size:13px;white-space:nowrap;transform:translate(14px,14px);display:none}
+.labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lbl{position:absolute;transform:translate(-50%,-100%);font-size:12.5px;font-weight:600;white-space:nowrap;padding:3px 8px;border-radius:6px;background:rgba(7,13,28,.78);border:1px solid rgba(255,255,255,.18);color:#fff}
+.lbl::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:10px;background:rgba(255,255,255,.45)}
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;background:rgba(7,13,28,.9);z-index:5}
+.overlay .box{max-width:460px}
+.overlay h2{font-size:26px;margin-bottom:8px;color:var(--copper2)}
+.ctrl{grid-area:ctrl;display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:12px 16px}
+.transport{display:flex;gap:6px;flex-wrap:wrap}
+.transport .btn{min-width:92px}
+.btn.go{background:linear-gradient(180deg,rgba(95,216,154,.3),rgba(95,216,154,.14));border-color:rgba(95,216,154,.55)}
+.speed{display:flex;align-items:center;gap:10px;flex:1 1 220px}
+.speed label{font-size:13px;color:var(--mute);white-space:nowrap}
+input[type=range]{flex:1;accent-color:var(--copper);height:32px;min-width:120px}
+.dir{display:flex;gap:6px}
+.dir .btn{min-width:64px}
+.rpm{display:flex;align-items:center;gap:12px;margin-left:auto}
+.rpm .val{font-family:Rajdhani;font-weight:700;font-size:38px;line-height:1;color:var(--copper2);min-width:3.2ch;text-align:right;font-variant-numeric:tabular-nums}
+.rpm .unit{font-size:12px;color:var(--mute);line-height:1.25}
+.state{font-size:12.5px;padding:4px 10px;border-radius:20px;border:1px solid var(--line);white-space:nowrap}
+.state.running{color:var(--ok);border-color:rgba(95,216,154,.5)}
+.state.paused{color:var(--warn);border-color:rgba(255,207,92,.5)}
+.intro{font-size:15px;padding:12px 14px;border-left:3px solid var(--copper);background:rgba(227,145,80,.08);border-radius:0 10px 10px 0;margin:0 0 12px}
+details{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:14px;background:rgba(255,255,255,.02)}
+summary{cursor:pointer;font-family:Rajdhani;font-weight:700;font-size:18px;min-height:28px}
+summary:focus-visible{outline:2px solid var(--cyan)}
+ul.obj{margin:8px 0 0;padding-left:20px}
+ul.obj li{margin:4px 0}
+.info h2{font-size:26px;margin:2px 0 6px}
+.info .kind{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:20px;margin-bottom:10px}
+.kind.r{background:rgba(227,145,80,.2);color:var(--copper2);border:1px solid rgba(227,145,80,.5)}
+.kind.s{background:rgba(159,176,211,.12);color:#cfdaf2;border:1px solid rgba(159,176,211,.35)}
+.info h4{margin:12px 0 4px;font-size:13px;color:var(--cyan);font-weight:600;letter-spacing:.03em}
+.info p{margin:0 0 4px}
+.empty{color:var(--mute);border:1px dashed var(--line);border-radius:12px;padding:16px;text-align:center}
+.obs{list-style:none;padding:0;margin:8px 0 0}
+.obs li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.pill{font-size:12px;padding:2px 9px;border-radius:20px;white-space:nowrap}
+.pill.r{background:rgba(227,145,80,.18);color:var(--copper2)}
+.pill.r.live{background:rgba(95,216,154,.2);color:var(--ok)}
+.pill.s{background:rgba(159,176,211,.12);color:var(--mute)}
+ol.watch{padding-left:20px;margin:8px 0 0}
+ol.watch li{margin:6px 0}
+.note{font-size:12.5px;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%) translateY(20px);background:rgba(12,22,48,.95);border:1px solid rgba(255,207,92,.5);padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;z-index:20;max-width:90vw}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (max-width:1180px){.app{grid-template-columns:240px minmax(0,1fr) 300px}}
+.guidecap{position:absolute;left:50%;top:56px;transform:translateX(-50%);padding:8px 16px;border-radius:12px;background:rgba(7,13,28,.82);border:1px solid rgba(62,224,106,.55);font:600 17px Rajdhani,Inter,sans-serif;white-space:nowrap;pointer-events:none;max-width:90%}
+.guidecap span{color:#7dffa0;margin-right:6px}
+.guidecap[hidden]{display:none}
+.guide{border:1px solid rgba(62,224,106,.35);background:rgba(62,224,106,.06);border-radius:12px;padding:10px 12px;margin-bottom:6px}
+.gtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.gdots{display:flex;gap:6px;margin:8px 0}
+.gdots span{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.12)}
+.gdots span.on{background:#3ee06a}
+.readout{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(7,13,28,.55);border:1px solid var(--line);font-size:14px}
+.rhead{font-weight:600;margin-bottom:6px;font-size:13.5px}
+.rt{width:100%;border-collapse:collapse;font-size:13.5px}
+.rt th,.rt td{padding:4px 4px;border-bottom:1px solid var(--line);text-align:left}
+.rt .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ci{color:#ffc061}.cf{color:#7dffa0;font-weight:600}.cq{color:#ffb3f0;font-weight:600}
+.tq{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:4px}
+.arow{display:flex;align-items:center;gap:10px}
+.arow label{font-size:13px;color:var(--mute);width:68px;flex:none}
+.arow .val{min-width:54px;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.agrid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:6px}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pgrid .btn{justify-content:flex-start;text-align:left}
+.tagi{font-size:11px;padding:1px 7px;border-radius:10px;background:rgba(255,207,92,.14);color:var(--warn);margin-left:4px}
+.fh{font-size:18px;margin:16px 0 6px}
+.modal{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(3,7,18,.72);backdrop-filter:blur(4px)}
+.modal[hidden]{display:none}
+.mbox{width:min(1240px,100%);height:min(780px,100%);display:grid;grid-template-rows:auto minmax(0,1fr);padding:14px;gap:12px;background:rgba(14,24,48,.96)}
+.mhead{display:flex;align-items:center;gap:12px}
+.mhead h2{font-size:26px}
+.mhead .btn{margin-left:auto}
+.lefttag{font:700 13px Inter;padding:4px 10px;border-radius:20px;background:rgba(255,207,92,.15);color:var(--warn);border:1px solid rgba(255,207,92,.45)}
+.mbody{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:14px;min-height:0}
+.flview{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(90% 80% at 50% 40%,#1d3567,#0b1630)}
+.flview canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.flside{overflow:auto;padding-right:6px}
+.flkey{display:flex;flex-direction:column;gap:4px;margin:8px 0}
+.flkey span{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
+.flkey span::before{content:"";width:22px;height:6px;border-radius:3px;background:var(--c)}
+.optgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.optgrid .btn.good{border-color:#3ee06a;background:rgba(62,224,106,.2)}
+.optgrid .btn.bad{border-color:#ef5a4c;background:rgba(239,90,76,.2)}
+.fbox{margin-top:8px;padding:10px 12px;border-radius:10px;font-size:14px}
+.fbox.ok{background:rgba(62,224,106,.12);border:1px solid rgba(62,224,106,.5)}
+.fbox.no{background:rgba(239,90,76,.1);border:1px solid rgba(239,90,76,.5)}
+.fbox.warn{background:rgba(255,207,92,.1);border:1px solid rgba(255,207,92,.5)}
+.frow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}
+.frow label{font-size:13.5px;color:var(--mute)}
+select{font:16px Inter,sans-serif;color:var(--ink);background:#0d1a36;border:1px solid var(--line);border-radius:8px;min-height:40px;padding:4px 8px;max-width:60%}
+select:focus{outline:2px solid var(--cyan)}
+@media (max-width:900px){.mbody{grid-template-columns:minmax(0,1fr);grid-template-rows:50vh auto}.mbox{height:100%;overflow:auto}}
+@media (max-width:1180px){.legend{font-size:11.5px}.lg svg{width:30px}}
+@media (max-width:980px){
+  body{overflow:auto}
+  .app{height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 62vh auto auto auto;grid-template-areas:"head" "view" "ctrl" "right" "left"}
+  header .sub{display:none}
+  .rpm{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="#e39150" stroke-width="2.5"/><path d="M11 20a9 9 0 0 1 9-9v18a9 9 0 0 1-9-9z" fill="#e39150"/><path d="M29 20a9 9 0 0 1-9 9V11a9 9 0 0 1 9 9z" fill="#ffb47a" opacity=".55"/><rect x="18.6" y="4" width="2.8" height="32" fill="#0c1630"/></svg>
+    <h1>DC ELECTRIC MOTOR <span>—</span> Interactive 3D Learning Laboratory</h1>
+    <div class="sub">Physics · Magnetic Effects of Electric Current<br>Stage 3: Force, Fleming's left-hand rule and torque</div>
+  </header>
+
+  <aside class="left panel" aria-label="Tools">
+    <div class="sect">
+      <h3>Mode</h3>
+      <div class="seg">
+        <button class="btn on" id="modeExplore">Explore</button>
+        <button class="btn" id="modeWork">Working Demo</button>
+      </div>
+      <button class="btn wide" id="modeForce" style="margin-top:6px">Force &amp; Torque Lab</button>
+    </div>
+    <div class="sect me-group">
+      <h3>Magnetism &amp; Electricity</h3>
+      <button class="btn wide circuit" id="circuitBtn" title="Switch the motor circuit on or off"><span class="lamp"></span><span id="circuitTxt">Circuit: OFF</span></button>
+      <div class="seg" style="margin-top:6px">
+        <button class="btn sm" id="fieldBtn">Show Magnetic Field</button>
+        <button class="btn sm" id="flowBtn">Current Flow: ON</button>
+      </div>
+      <div class="mini">Field line density</div>
+      <div class="seg3"><button class="btn sm" data-den="low">Low</button><button class="btn sm" data-den="medium">Medium</button><button class="btn sm" data-den="high">High</button></div>
+      <button class="btn wide sm" id="shadeBtn" style="margin-top:6px" title="Qualitative picture of where the field is strongest — not a measurement">Field Intensity Shading: OFF</button>
+      <div class="mini">Show current as</div>
+      <div class="seg"><button class="btn sm" id="flowConv">Conventional</button><button class="btn sm" id="flowElec">Electron flow</button></div>
+      <div class="mini">Polarity experiments</div>
+      <div class="seg"><button class="btn sm" id="revBat">Reverse Battery</button><button class="btn sm" id="revMag">Reverse Magnet Polarity</button></div>
+      <button class="btn wide sm" id="resetPol" style="margin-top:6px">Reset Polarity</button>
+    </div>
+    <div class="sect">
+      <h3>Exploded view</h3>
+      <button class="btn wide" id="explodeBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v5M12 16v5M3 12h5M16 12h5M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3"/></svg><span>Exploded View</span></button>
+      <button class="btn wide" id="labelsBtn" style="margin-top:6px">Show 3D Labels</button>
+    </div>
+    <details class="sect plain" open>
+      <summary class="h3s">Components</summary>
+      <div class="complist" id="compList"></div>
+    </details>
+    <div class="sect">
+      <h3>Camera views</h3>
+      <div class="seg">
+        <button class="btn" data-view="front">Front</button>
+        <button class="btn" data-view="side">Side</button>
+        <button class="btn" data-view="top">Top</button>
+        <button class="btn" data-view="iso">Isometric</button>
+      </div>
+      <div class="seg" style="margin-top:6px">
+        <button class="btn" id="resetCam">Reset Camera</button>
+        <button class="btn" id="fsBtn">Fullscreen</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="view" id="view">
+    <div class="labels" id="labels"></div>
+    <div class="hint" id="hint">Drag: rotate · Scroll / pinch: zoom · Right-drag / two fingers: pan · Tap a part to learn about it</div>
+    <div class="statusbar"><div class="badge-x" id="xBadge">EXPLODED VIEW</div><span class="chip" id="chipCircuit">Circuit OFF</span><span class="chip" id="chipBat">Battery: normal</span><span class="chip" id="chipMag">Magnets: normal</span></div>
+    <div class="legend" id="legend" aria-label="Legend">
+      <div class="lg"><svg viewBox="0 0 40 14"><line x1="2" y1="7" x2="30" y2="7" stroke="#5cc8ff" stroke-width="2.5"/><path d="M28 2l10 5-10 5z" fill="#5cc8ff"/></svg>Magnetic field (N → S outside the magnet)</div>
+      <div class="lg" id="lgConv"><svg viewBox="0 0 40 14"><path d="M3 3l8 4-8 4zM17 3l8 4-8 4zM31 3l8 4-8 4z" fill="#ffa31a"/></svg>Conventional current (+ → −)</div>
+      <div class="lg" id="lgElectron" style="display:none"><svg viewBox="0 0 40 14"><circle cx="6" cy="7" r="3.5" fill="#d7c4ff"/><circle cx="20" cy="7" r="3.5" fill="#d7c4ff"/><circle cx="34" cy="7" r="3.5" fill="#d7c4ff"/></svg>Electron flow (− → +, opposite to conventional current)</div>
+      <div class="lg" id="lgForce" style="display:none"><svg viewBox="0 0 40 14"><line x1="2" y1="7" x2="28" y2="7" stroke="#3ee06a" stroke-width="4"/><path d="M26 1l12 6-12 6z" fill="#3ee06a"/></svg>Magnetic force on a coil side (F)</div>
+      <div class="lg" id="lgTorque" style="display:none"><svg viewBox="0 0 40 14"><path d="M13 12a8 6 0 1 1 11 0" fill="none" stroke="#ff4fd8" stroke-width="3"/><path d="M19 9l6 4 1-6z" fill="#ff4fd8"/></svg>Torque — turning effect about the axle</div>
+      <div class="lg" id="lgRot"><svg viewBox="0 0 40 14"></svg>Rotation of the rotor (motion)</div>
+      <div class="lg"><span class="sq" style="background:#d42b20">N</span><span class="sq" style="background:#2160d8">S</span>North pole · South pole</div>
+    </div>
+    <div class="tip" id="tip"></div>
+    <div class="guidecap" id="guideCap" hidden></div>
+    <div class="overlay" id="loading"><div class="box"><h2>Assembling the motor…</h2><p class="note">Loading the 3D engine.</p></div></div>
+  </main>
+
+  <section class="ctrl panel" aria-label="Motor controls">
+    <div class="transport">
+      <button class="btn go" id="bStart"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>Start</button>
+      <button class="btn" id="bPause"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>Pause</button>
+      <button class="btn" id="bResume"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>Resume</button>
+      <button class="btn" id="bStop"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="1.5"/></svg>Stop</button>
+      <button class="btn" id="bReset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/></svg>Reset</button>
+    </div>
+    <div class="speed">
+      <label for="speed">Speed</label>
+      <input type="range" id="speed" min="20" max="240" step="5" value="60" aria-label="Motor speed">
+      <span id="speedVal" class="note" style="white-space:nowrap">60 rpm</span>
+    </div>
+    <div class="dir" role="group" aria-label="Direction">
+      <button class="btn on" id="dirCW" title="Clockwise, seen from the commutator end">CW</button>
+      <button class="btn" id="dirACW" title="Anticlockwise, seen from the commutator end">ACW</button>
+    </div>
+    <div class="rpm">
+      <div class="val" id="rpmVal">0</div>
+      <div class="unit">RPM<br>(illustrative)</div>
+      <span class="state" id="stateChip">Stopped</span>
+    </div>
+  </section>
+
+  <aside class="right panel" aria-label="Learning panel">
+    <div class="tabs" role="tablist">
+      <button class="tab on" data-tab="learn" role="tab" aria-selected="true">Learn</button>
+      <button class="tab" data-tab="concepts" role="tab">Concepts</button>
+      <button class="tab" data-tab="activities" role="tab">Activities</button>
+      <button class="tab" data-tab="force" role="tab">Force Lab</button>
+    </div>
+    <div id="tabLearn">
+    <details id="learnBox" open>
+      <summary>About the DC motor</summary>
+      <p class="intro" id="introText"></p>
+      <strong style="font-size:14px">Learning objectives</strong>
+      <ul class="obj" id="objList"></ul>
+    </details>
+    <div id="infoArea"></div>
+    <div id="workArea" style="display:none"></div>
+    </div>
+    <div id="tabConcepts" style="display:none"></div>
+    <div id="tabActivities" style="display:none"></div>
+    <div id="tabForce" style="display:none"></div>
+  </aside>
+</div>
+<div class="toast" id="toast"></div>
+<div class="modal" id="flModal" role="dialog" aria-modal="true" aria-labelledby="flTitle" hidden>
+  <div class="mbox panel">
+    <div class="mhead"><h2 id="flTitle">Fleming's Left-Hand Rule</h2><span class="lefttag">LEFT hand</span><button class="btn" id="flClose">Close</button></div>
+    <div class="mbody">
+      <div class="flview" id="flHost"><div class="hint">Drag to turn the hand · scroll or pinch to zoom</div></div>
+      <div class="flside" id="flSide"></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+<script>
+{
+'use strict';
+const $ = id => document.getElementById(id);
+
+/* =========================================================
+   LearningContent — all student-facing text in one place
+   ========================================================= */
+const LearningContent = {
+  intro: 'A DC electric motor converts electrical energy into mechanical energy. It works on the principle that a current-carrying conductor placed in a magnetic field experiences a force.',
+  objectives: [
+    'Identify the parts of a DC motor.',
+    'Understand the arrangement of its internal components.',
+    'Distinguish rotating and stationary components.',
+    'Observe how the armature rotates.',
+    'Understand the purpose of the split-ring commutator.'
+  ],
+  components: {
+    magnetN: {name:'Permanent Magnet — North Pole', short:'Magnet (N)', color:'#ef5a4c', rotates:false,
+      fn:'A strong permanent magnet. Its North (N) pole faces the coil.',
+      role:'Together with the South pole opposite it, it creates a steady magnetic field across the gap where the coil sits. Without this field the coil would feel no force.'},
+    magnetS: {name:'Permanent Magnet — South Pole', short:'Magnet (S)', color:'#4b8ff0', rotates:false,
+      fn:'A strong permanent magnet. Its South (S) pole faces the coil, opposite the North pole.',
+      role:'Magnetic field lines run from the N pole to the S pole, straight across the coil. The coil turns inside this field.'},
+    coil: {name:'Armature Coil', short:'Armature coil', color:'#e39150', rotates:true,
+      fn:'A rectangular coil made of many turns of insulated (enamelled) copper wire, fixed to the axle.',
+      role:'When current flows through it, the two long sides of the coil lie in the magnetic field and are pushed in opposite directions (one up, one down). This pair of forces turns the coil about the axle.'},
+    shaft: {name:'Axle (Shaft)', short:'Axle / shaft', color:'#c3ccd6', rotates:true,
+      fn:'A strong steel rod running through the centre of the motor. The coil and the commutator are fixed onto it.',
+      role:'It turns with the coil and carries the rotation out of the motor to the pulley, where it can drive a fan, a toy car wheel or a pump.'},
+    commutator: {name:'Split-Ring Commutator', short:'Split-ring commutator', color:'#ffb47a', rotates:true,
+      fn:'A copper ring cut into two separate halves, with an insulating gap between them. Each half is joined to one end of the coil.',
+      role:'It turns with the coil. Every half rotation the halves swap the brush they touch, which reverses the direction of current in the coil. This keeps the coil turning in the same direction.'},
+    brushes: {name:'Carbon Brushes', short:'Carbon brushes', color:'#6c7280', rotates:false,
+      fn:'Two small blocks of carbon held lightly against the commutator by brass holders.',
+      role:'They stay still while the commutator turns against them, carrying current from the battery into the rotating coil. Carbon conducts electricity and slides smoothly with little wear.'},
+    battery: {name:'DC Battery', short:'Battery', color:'#ffcf5c', rotates:false,
+      fn:'The source of direct current (DC). It has a positive (+) and a negative (−) terminal.',
+      role:'It supplies the electrical energy that the motor changes into mechanical (rotational) energy.'},
+    wires: {name:'Connecting Wires', short:'Connecting wires', color:'#d0312d', rotates:false,
+      fn:'Insulated copper wires. Red joins the + terminal, black joins the − terminal.',
+      role:'They join the battery to the two brushes and complete the electric circuit, so current can flow through the coil.'},
+    supports: {name:'Shaft Supports (Bearings)', short:'Shaft supports', color:'#9aa3ad', rotates:false,
+      fn:'Two metal pillars with brass bearings that hold the two ends of the axle.',
+      role:'They keep the coil exactly in the middle of the magnetic field while letting the axle spin freely with very little friction.'},
+    base: {name:'Motor Base', short:'Motor base', color:'#8a5a36', rotates:false,
+      fn:'A rigid insulating board on which every part is mounted.',
+      role:'It holds the magnets, supports, brushes and battery firmly in their correct positions so nothing shifts while the motor runs.'}
+  },
+  order:['magnetN','magnetS','coil','shaft','commutator','brushes','battery','wires','supports','base'],
+  watch:[
+    'The coil, axle and commutator turn together as one unit (the rotor).',
+    'The carbon brushes stay still. The commutator slides against them.',
+    'The magnets, battery, wires, supports and base never move.',
+    'Switch between CW and ACW and watch the rotor slow down, stop and turn the other way.'
+  ]
+};
+
+/* =========================================================
+   MotorGeometry — dimensions + reusable geometry builders
+   ========================================================= */
+const MotorGeometry = {
+  AXIS_Y: 2.4,
+  BASE_TOP: 0.4,
+  coil: {halfW:1.4, halfL:1.8, gap:0.25, fillet:0.18, wire:0.055},
+  comm: {z0:2.6, len:0.8, ro:0.5, ri:0.31, gapRad:0.13},
+  magnet: {x:2.25, thick:1.0, h:2.6, len:4.2},
+  shaft: {r:0.13, z0:-3.55, z1:4.75},
+  supportZ:[-3.0, 4.05],
+  brush: {z:3.0, postX:1.55},
+  battery: {cx:3.8, y:0.95, z:4.0, r:0.55, len:2.4},
+  /* rounded rectangular coil path, open at the commutator end */
+  coilPath(halfW, halfL, gap, f, y){
+    const V = (x,z)=>new THREE.Vector3(x,y,z);
+    const p = new THREE.CurvePath();
+    const L = (a,b)=>p.add(new THREE.LineCurve3(a,b));
+    const Q = (a,c,b)=>p.add(new THREE.QuadraticBezierCurve3(a,c,b));
+    L(V(gap,halfL), V(halfW-f,halfL)); Q(V(halfW-f,halfL),V(halfW,halfL),V(halfW,halfL-f));
+    L(V(halfW,halfL-f), V(halfW,-halfL+f)); Q(V(halfW,-halfL+f),V(halfW,-halfL),V(halfW-f,-halfL));
+    L(V(halfW-f,-halfL), V(-halfW+f,-halfL)); Q(V(-halfW+f,-halfL),V(-halfW,-halfL),V(-halfW,-halfL+f));
+    L(V(-halfW,-halfL+f), V(-halfW,halfL-f)); Q(V(-halfW,halfL-f),V(-halfW,halfL),V(-halfW+f,halfL));
+    L(V(-halfW+f,halfL), V(-gap,halfL));
+    return p;
+  },
+  /* one half of the split ring: annular sector extruded along z */
+  commSegment(a0, a1){
+    const {ro,ri,len} = this.comm;
+    const s = new THREE.Shape();
+    s.absarc(0,0,ro,a0,a1,false);
+    s.absarc(0,0,ri,a1,a0,true);
+    s.closePath();
+    return new THREE.ExtrudeGeometry(s,{depth:len,bevelEnabled:false,curveSegments:20});
+  },
+  cylZ(r, len, seg=24){ const g = new THREE.CylinderGeometry(r,r,len,seg); g.rotateX(Math.PI/2); return g; },
+  cylX(r, len, seg=24){ const g = new THREE.CylinderGeometry(r,r,len,seg); g.rotateZ(Math.PI/2); return g; },
+  labelTexture(text, fg='#fff', bg=null, size=256, font='700 170px Rajdhani, Arial'){
+    const c = document.createElement('canvas'); c.width = c.height = size;
+    const x = c.getContext('2d');
+    if (bg){ x.fillStyle = bg; x.beginPath(); x.arc(size/2,size/2,size/2-6,0,Math.PI*2); x.fill(); x.lineWidth=10; x.strokeStyle='rgba(255,255,255,.85)'; x.stroke(); }
+    x.fillStyle = fg; x.font = font; x.textAlign='center'; x.textBaseline='middle';
+    x.fillText(text, size/2, size/2+size*0.04);
+    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t;
+  },
+  woodTexture(){
+    const c = document.createElement('canvas'); c.width=512; c.height=256;
+    const x = c.getContext('2d');
+    x.fillStyle='#6a4428'; x.fillRect(0,0,512,256);
+    for (let i=0;i<70;i++){
+      const y = Math.random()*256, a = .05+Math.random()*.12;
+      x.strokeStyle = Math.random()<.5?`rgba(40,22,10,${a})`:`rgba(160,110,70,${a})`;
+      x.lineWidth = 1+Math.random()*3; x.beginPath(); x.moveTo(0,y);
+      for (let k=0;k<=512;k+=32) x.lineTo(k, y+Math.sin(k/60+i)*3+Math.random()*1.5);
+      x.stroke();
+    }
+    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.wrapS=t.wrapT=THREE.RepeatWrapping; return t;
+  }
+};
+
+/* =========================================================
+   MotorComponents — builds the model, registers components
+   ========================================================= */
+const MotorComponents = {
+  root:null, rotor:null, registry:{}, pickables:[], explodeParts:[],
+  M(opts){ return new THREE.MeshStandardMaterial(opts); },
+  mats(){
+    return {
+      copper: ()=>this.M({color:0xc8763d,metalness:1,roughness:.3}),
+      enamel: ()=>this.M({color:0xb85a2a,metalness:.85,roughness:.34}),
+      steel: ()=>this.M({color:0xc0c8d0,metalness:1,roughness:.25}),
+      alu: ()=>this.M({color:0x9aa3ad,metalness:.9,roughness:.38}),
+      brass: ()=>this.M({color:0xc9a23a,metalness:1,roughness:.32}),
+      carbon: ()=>this.M({color:0x2b2c31,metalness:.15,roughness:.85}),
+      bakelite: ()=>this.M({color:0x1c1e24,metalness:.1,roughness:.55}),
+      nylon: ()=>this.M({color:0xe7dcc2,metalness:0,roughness:.6}),
+      mica: ()=>this.M({color:0x3a2a1e,metalness:0,roughness:.7}),
+      magN: ()=>this.M({color:0xb8241c,metalness:.2,roughness:.4}),
+      magS: ()=>this.M({color:0x1d4fb8,metalness:.2,roughness:.4}),
+      iron: ()=>this.M({color:0x50565f,metalness:.85,roughness:.45}),
+      red: ()=>this.M({color:0xcf2f2a,metalness:0,roughness:.45}),
+      black: ()=>this.M({color:0x17191d,metalness:0,roughness:.45})
+    };
+  },
+  mesh(geo, mat, parent, pos, shadow=true){
+    const m = new THREE.Mesh(geo, mat);
+    if (pos) m.position.set(pos[0],pos[1],pos[2]);
+    m.castShadow = shadow; m.receiveShadow = true;
+    parent.add(m); return m;
+  },
+  newComponent(id, parent){
+    const g = new THREE.Group(); g.name = id; g.userData.componentId = id;
+    parent.add(g);
+    this.registry[id] = {id, group:g, info:LearningContent.components[id], meshes:[], anchor:new THREE.Vector3(), labelOffset:new THREE.Vector3(0,1,0)};
+    return g;
+  },
+  /* explode vector in the parent's local frame */
+  addExplode(obj, v){ this.explodeParts.push({obj, base:obj.position.clone(), vec:new THREE.Vector3(...v)}); },
+  finalise(){
+    for (const id in this.registry){
+      const c = this.registry[id];
+      c.group.traverse(o=>{ if (o.isMesh || o.isSprite){ o.userData.componentId = id; c.meshes.push(o); this.pickables.push(o);} });
+    }
+  },
+  build(scene){
+    const G = MotorGeometry, mk = this.mats();
+    const root = this.root = new THREE.Group(); root.name='motor'; scene.add(root);
+    const AY = G.AXIS_Y, BT = G.BASE_TOP;
+
+    /* ---- base ---- */
+    const base = this.newComponent('base', root);
+    const wood = G.woodTexture(); wood.repeat.set(2,1);
+    const bm = this.M({color:0xffffff,map:wood,roughness:.62,metalness:0});
+    this.mesh(new THREE.BoxGeometry(10.2,BT,9.6), bm, base, [0.5,BT/2,0.6]);
+    const edge = this.M({color:0x2a1a10,roughness:.6});
+    this.mesh(new THREE.BoxGeometry(10.3,0.06,9.7), edge, base, [0.5,0.03,0.6]);
+    this.registry.base.labelOffset.set(-3.4,0.5,-3.4);
+
+    /* ---- supports (two pillars with bearings) ---- */
+    const sup = this.newComponent('supports', root);
+    G.supportZ.forEach((z,i)=>{
+      const p = new THREE.Group(); p.position.set(0,0,z); sup.add(p);
+      const alu = mk.alu();
+      this.mesh(new THREE.BoxGeometry(0.9, AY-BT, 0.7), alu, p, [0,BT+(AY-BT)/2,0]);
+      this.mesh(G.cylZ(0.45,0.7,32), alu, p, [0,AY,0]);
+      this.mesh(new THREE.BoxGeometry(1.5,0.14,1.0), alu, p, [0,BT+0.07,0]);
+      const br = mk.brass();
+      this.mesh(G.cylZ(0.22,0.78,24), br, p, [0,AY,0]);
+      for (const sx of [-0.55,0.55]) this.mesh(G.cylZ(0.07,0.02,12).rotateX(Math.PI/2), mk.steel(), p, [sx,BT+0.15,0.2]);
+      this.addExplode(p, [0,0,i===0?-1.6:1.7]);
+    });
+    this.registry.supports.labelOffset.set(0,AY+0.75,-3.0);
+
+    /* ---- magnets (stationary) ---- */
+    const mg = G.magnet; this.magnets = {};
+    [['magnetN',-1,'N',mk.magN()],['magnetS',1,'S',mk.magS()]].forEach(([id,side,letter,mat])=>{
+      const g = this.newComponent(id, root);
+      g.position.set(side*mg.x,0,0);
+      const yC = AY;
+      this.mesh(new THREE.BoxGeometry(mg.thick,mg.h,mg.len), mat, g, [0,yC,0]);
+      // soft iron pole shoe facing the coil
+      this.mesh(new THREE.BoxGeometry(0.12,mg.h*0.96,mg.len*0.98), mk.iron(), g, [-side*(mg.thick/2+0.06),yC,0]);
+      // steel mounting foot
+      const footH = yC-mg.h/2-BT;
+      this.mesh(new THREE.BoxGeometry(mg.thick+0.5,footH,mg.len+0.2), mk.iron(), g, [side*0.1,BT+footH/2,0]);
+      // letter labels on top, outer face and front face
+      const tex = G.labelTexture(letter);
+      const lm = ()=>{ const m=this.M({map:tex,transparent:true,roughness:.5,metalness:0,depthWrite:false}); labelMats.push(m); return m; };
+      const labelMats = [];
+      this.magnets[id] = {side, body:mat, labelMats, faceX: side*(mg.x-mg.thick/2-0.12)};
+      const top = this.mesh(new THREE.PlaneGeometry(0.9,0.9), lm(), g, [0,yC+mg.h/2+0.006,0], false); top.rotation.x=-Math.PI/2;
+      const fr = this.mesh(new THREE.PlaneGeometry(0.9,0.9), lm(), g, [0,yC+0.5,mg.len/2+0.006], false);
+      const out = this.mesh(new THREE.PlaneGeometry(1.3,1.3), lm(), g, [side*(mg.thick/2+0.006),yC,0], false); out.rotation.y = side*Math.PI/2;
+      this.addExplode(g, [side*2.4,0,0]);
+      this.registry[id].labelOffset.set(side*mg.x,AY+mg.h/2+0.3,0);
+    });
+
+    /* ---- rotor: one parent group for all mechanically joined rotating parts ---- */
+    const rotor = this.rotor = new THREE.Group(); rotor.name='rotor'; rotor.position.set(0,AY,0); root.add(rotor);
+
+    // shaft + output pulley
+    const sh = this.newComponent('shaft', rotor);
+    const S = G.shaft, sLen = S.z1-S.z0;
+    this.mesh(G.cylZ(S.r,sLen,20), mk.steel(), sh, [0,0,(S.z0+S.z1)/2]);
+    const pul = new THREE.Group(); pul.position.z = 4.48; sh.add(pul);
+    const pm = mk.alu();
+    this.mesh(G.cylZ(0.62,0.08,40), pm, pul, [0,0,-0.12]);
+    this.mesh(G.cylZ(0.62,0.08,40), pm, pul, [0,0,0.12]);
+    this.mesh(G.cylZ(0.48,0.18,40), pm, pul, [0,0,0]);
+    const mark = this.mesh(new THREE.BoxGeometry(0.1,0.42,0.02), this.M({color:0xffcf5c,roughness:.5}), pul, [0,0.3,0.17], false);
+    this.mesh(G.cylZ(0.2,0.3,20), mk.steel(), pul, [0,0,0]);
+    this.addExplode(sh, [0,1.6,0]);
+    this.registry.shaft.labelOffset.set(0,AY+0.85,4.5);
+
+    // armature coil: several turns, insulating frame and leads
+    const coil = this.newComponent('coil', rotor);
+    const C = G.coil, enamel = mk.enamel();
+    const turns = [[-1,0],[1,0],[-1,1],[1,1]];
+    for (const [dy,dw] of turns){
+      const off = dw*C.wire*2.05;
+      const path = G.coilPath(C.halfW-off, C.halfL-off, C.gap, C.fillet, dy*C.wire*1.02);
+      this.mesh(new THREE.TubeGeometry(path,160,C.wire,8,false), enamel, coil);
+    }
+    // insulating spider arms holding the coil on the axle
+    const ny = mk.nylon();
+    for (const z of [-C.halfL+0.02, C.halfL-0.02]){
+      this.mesh(new THREE.BoxGeometry(2*C.halfW-0.18,0.1,0.14), ny, coil, [0,0,z]);
+      this.mesh(G.cylZ(0.24,0.3,20), ny, coil, [0,0,z]);
+    }
+    // binding tape on the long sides
+    for (const sx of [-1,1]) for (const z of [-0.9,0,0.9]) this.mesh(new THREE.BoxGeometry(0.26,0.26,0.12), ny, coil, [sx*(C.halfW-0.055),0,z]);
+    // leads to the two commutator halves
+    const cm = G.comm;
+    for (const sx of [1,-1]){
+      const lead = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(sx*C.gap,0,C.halfL), new THREE.Vector3(sx*0.34,0,C.halfL+0.35),
+        new THREE.Vector3(sx*(cm.ro-0.02),0,cm.z0+0.05), new THREE.Vector3(sx*(cm.ro-0.02),0,cm.z0+0.22)]);
+      this.mesh(new THREE.TubeGeometry(lead,30,C.wire,8,false), enamel, coil);
+    }
+    this.addExplode(coil, [0,2.9,0]);
+    this.registry.coil.labelOffset.set(-C.halfW+0.2,AY+0.35,-0.8);
+
+    // split-ring commutator: two separated copper halves + insulation
+    const com = this.newComponent('commutator', rotor);
+    const g = cm.gapRad/2;
+    const segA = this.mesh(G.commSegment(-Math.PI/2+g, Math.PI/2-g), mk.copper(), com, [0,0,cm.z0]); segA.name='segmentA';
+    const segB = this.mesh(G.commSegment(Math.PI/2+g, 3*Math.PI/2-g), mk.copper(), com, [0,0,cm.z0]); segB.name='segmentB';
+    const ins = mk.mica();
+    this.mesh(G.cylZ(cm.ri,cm.len+0.12,24), ins, com, [0,0,cm.z0+cm.len/2]);
+    for (const a of [Math.PI/2, -Math.PI/2]){
+      const strip = this.mesh(new THREE.BoxGeometry(0.05,cm.ro-cm.ri-0.03,cm.len), ins, com, [0,0,cm.z0+cm.len/2]);
+      strip.position.x = Math.cos(a)*(cm.ri+cm.ro)/2; strip.position.y = Math.sin(a)*(cm.ri+cm.ro)/2;
+    }
+    this.mesh(G.cylZ(cm.ro+0.04,0.07,32), ins, com, [0,0,cm.z0-0.05]);
+    this.addExplode(com, [0,1.6,2.3]);
+    this.registry.commutator.labelOffset.set(0,AY+0.7,3.0);
+
+    /* ---- carbon brushes (stationary, touch the commutator from left and right) ---- */
+    const brushes = this.newComponent('brushes', root);
+    const B = G.brush;
+    [1,-1].forEach(sx=>{
+      const bg = new THREE.Group(); brushes.add(bg);
+      this.mesh(new THREE.BoxGeometry(0.4,0.3,0.4), mk.carbon(), bg, [sx*(cm.ro+0.2),AY,B.z]);
+      const br = mk.brass();
+      this.mesh(new THREE.BoxGeometry(0.3,0.42,0.52), br, bg, [sx*(cm.ro+0.42),AY,B.z]);
+      this.mesh(new THREE.BoxGeometry(B.postX-(cm.ro+0.55)+0.05,0.08,0.3), br, bg, [sx*((cm.ro+0.55+B.postX)/2),AY,B.z]);
+      const postH = AY+0.2-BT;
+      this.mesh(new THREE.CylinderGeometry(0.14,0.17,postH,20), mk.bakelite(), bg, [sx*B.postX,BT+postH/2,B.z]);
+      this.mesh(new THREE.CylinderGeometry(0.28,0.3,0.12,20), mk.bakelite(), bg, [sx*B.postX,BT+0.06,B.z]);
+      const nut = this.mesh(G.cylZ(0.1,0.12,6), br, bg, [sx*B.postX,0.9,B.z+0.17]);
+      this.addExplode(bg, [sx*1.3,0,0.4]);
+    });
+    this.registry.brushes.labelOffset.set(1.6,AY+0.75,B.z);
+
+    /* ---- battery ---- */
+    const bat = this.newComponent('battery', root);
+    const BA = G.battery;
+    const bgp = new THREE.Group(); bat.add(bgp);
+    const cell = new THREE.Group(); cell.position.set(BA.cx,BA.y,BA.z); bgp.add(cell);
+    this.mesh(G.cylX(BA.r,BA.len*0.8,32), this.M({color:0x1a1c22,metalness:.3,roughness:.4}), cell, [BA.len*0.1,0,0]);
+    this.mesh(G.cylX(BA.r,BA.len*0.2,32), this.M({color:0xc9782f,metalness:.6,roughness:.35}), cell, [-BA.len*0.4,0,0]);
+    this.mesh(G.cylX(0.2,0.14,20), mk.steel(), cell, [-BA.len/2-0.07,0,0]); // + nub
+    this.mesh(G.cylX(BA.r*0.8,0.04,24), mk.steel(), cell, [BA.len/2+0.02,0,0]); // − plate
+    // holder: cradle + spring-clip terminals
+    const hold = this.M({color:0x2b2f38,roughness:.6});
+    this.mesh(new THREE.BoxGeometry(BA.len+0.5,0.25,1.0), hold, bgp, [BA.cx,BT+0.125,BA.z]);
+    for (const ex of [BA.cx-BA.len/2-0.2, BA.cx+BA.len/2+0.12]) this.mesh(new THREE.BoxGeometry(0.06,0.95,0.5), mk.brass(), bgp, [ex,BT+0.6,BA.z]);
+    // clear + and − markers
+    const texPlus = G.labelTexture('+','#fff','#cf2f2a',128,'700 110px Arial'), texMinus = G.labelTexture('−','#fff','#17191d',128,'700 110px Arial');
+    const plus = new THREE.Sprite(new THREE.SpriteMaterial({map:texPlus,depthTest:true}));
+    plus.scale.set(0.5,0.5,1); plus.position.set(BA.cx-BA.len/2-0.15,BA.y+0.9,BA.z); bgp.add(plus);
+    const minus = new THREE.Sprite(new THREE.SpriteMaterial({map:texMinus,depthTest:true}));
+    minus.scale.set(0.5,0.5,1); minus.position.set(BA.cx+BA.len/2+0.15,BA.y+0.9,BA.z); bgp.add(minus);
+    const vt = this.mesh(new THREE.PlaneGeometry(0.9,0.45), this.M({map:G.labelTexture('DC','#ffcf5c',null,256,'700 150px Rajdhani, Arial'),transparent:true,depthWrite:false}), cell, [0.2,BA.r+0.005,0], false);
+    this.batteryRefs = {cell, spriteLeft:plus, spriteRight:minus, texPlus, texMinus};
+    vt.rotation.x = -Math.PI/2;
+    this.addExplode(bgp, [0.9,0.4,1.4]);
+    this.registry.battery.labelOffset.set(BA.cx,BA.y+1.45,BA.z);
+
+    /* ---- connecting wires ---- */
+    const wires = this.newComponent('wires', root);
+    const wg = new THREE.Group(); wires.add(wg);
+    const V = (x,y,z)=>new THREE.Vector3(x,y,z);
+    const xl = BA.cx-BA.len/2-0.2, xr = BA.cx+BA.len/2+0.12;
+    const redPath = new THREE.CatmullRomCurve3([V(xl,1.05,BA.z),V(xl-0.25,0.62,BA.z-0.1),V(2.05,0.52,3.6),V(B.postX+0.05,0.62,B.z+0.55),V(B.postX,0.9,B.z+0.24)]);
+    const blackPath = new THREE.CatmullRomCurve3([V(xr,1.05,BA.z),V(xr+0.3,0.6,BA.z+0.4),V(4.2,0.5,4.95),V(1.4,0.5,5.0),V(-1.0,0.5,4.6),V(-1.6,0.55,3.8),V(-B.postX,0.9,B.z+0.24)]);
+    this.wirePaths = {red:redPath, black:blackPath};
+    this.mesh(new THREE.TubeGeometry(redPath,64,0.06,8,false), mk.red(), wg);
+    this.mesh(new THREE.TubeGeometry(blackPath,96,0.06,8,false), mk.black(), wg);
+    this.addExplode(wg, [0.5,0.15,1.0]);
+    this.registry.wires.labelOffset.set(-0.6,0.95,4.7);
+
+    this.finalise();
+    // painted / plastic parts take less environment reflection than bare metal
+    root.traverse(o=>{ if (o.isMesh){ o.material.envMapIntensity = o.material.metalness>0.5 ? 0.95 : 0.3; } });
+    return root;
+  },
+  /* world-space point for a component's label, independent of rotor spin */
+  anchorOf(id, out){
+    const c = this.registry[id];
+    // labelOffset is a world point in the assembled state; add the current explode shift
+    return out.copy(c.labelOffset).add(ExplodedViewController.labelShift(id));
+  }
+};
+
+/* =========================================================
+   MotorAnimation — rotor motion (illustrative, not physics)
+   ========================================================= */
+const MotorAnimation = {
+  state:'stopped', omega:0, angle:0, rpmSetting:60, dir:1, listeners:[], locked:false,
+  ACCEL:2.2,
+  /* dir: +1 = clockwise as seen from the commutator end (front) */
+  target(){ return (this.state==='running') ? -this.dir*this.rpmSetting*Math.PI*2/60 : 0; },
+  beforeStart:null,
+  start(){ if (this.locked) return false; if (this.beforeStart && !this.beforeStart()) return false; if (this.state==='stopped'||this.state==='stopping'){ this.state='running'; this.emit(); } return true; },
+  pause(){ if (this.state==='running'){ this.state='paused'; this.emit(); } },
+  resume(){ if (this.state==='paused'){ this.state='running'; this.emit(); } },
+  stop(){ if (this.state==='running'||this.state==='paused'){ this.state='stopping'; this.emit(); } },
+  reset(){ this.state='stopped'; this.omega=0; this.angle=0; this.apply(); this.emit(); },
+  halt(){ this.state='stopped'; this.omega=0; this.emit(); },
+  setSpeed(r){ this.rpmSetting = r; },
+  setDir(d){ this.dir = d; this.emit(); },
+  rpm(){ return Math.abs(this.omega)*60/(Math.PI*2); },
+  update(dt){
+    if (this.state==='paused') return;
+    const t = this.target();
+    this.omega += (t-this.omega)*Math.min(1, dt*this.ACCEL);
+    if (this.state==='stopping' && Math.abs(this.omega)<0.03){ this.omega=0; this.state='stopped'; this.emit(); }
+    if (this.omega!==0){ this.angle += this.omega*dt; this.angle %= Math.PI*2; this.apply(); }
+  },
+  apply(){ MotorComponents.rotor.rotation.z = this.angle; for (const f of this.listeners) f(this.angle, this.omega); },
+  /* hook for later stages (current flow, commutator switching, torque) */
+  onAngle(f){ this.listeners.push(f); },
+  stateCbs:[], onState(f){ this.stateCbs.push(f); }, emit(){ for (const f of this.stateCbs) f(this.state); }
+};
+
+/* =========================================================
+   Tween helper (shared)
+   ========================================================= */
+const Tweens = {
+  list:[],
+  add(dur, step, done){ const t={t:0,dur,step,done}; this.list.push(t); return t; },
+  cancel(t){ const i=this.list.indexOf(t); if(i>=0) this.list.splice(i,1); },
+  update(dt){ for (let i=this.list.length-1;i>=0;i--){ const t=this.list[i]; t.t=Math.min(1,t.t+dt/t.dur); const e=t.t<.5?4*t.t**3:1-(-2*t.t+2)**3/2; t.step(e); if(t.t>=1){ this.list.splice(i,1); t.done&&t.done(); } } }
+};
+
+/* =========================================================
+   CameraController — orbit, views, smooth transitions
+   ========================================================= */
+const CameraController = {
+  camera:null, controls:null, tween:null,
+  views:{
+    iso:{pos:[6.2,8.2,11.2], tgt:[0.4,1.9,0.7]},
+    front:{pos:[0,6.8,13.2], tgt:[0,2.0,0.4]},
+    side:{pos:[13.5,3.6,0.6], tgt:[0.4,2.0,0.6]},
+    top:{pos:[0.4,14.5,0.75], tgt:[0.4,1.5,0.7]},
+    demo:{pos:[5.4,8.6,10.6], tgt:[0,2.2,1.0]},
+    exploded:{pos:[8.5,11.5,15.5], tgt:[0.4,3.0,1.2]}
+  },
+  init(renderer, aspect){
+    const cam = this.camera = new THREE.PerspectiveCamera(40, aspect, 0.1, 200);
+    const v = this.views.iso; cam.position.set(...v.pos);
+    const c = this.controls = new THREE.OrbitControls(cam, renderer.domElement);
+    c.target.set(...v.tgt); c.enableDamping = true; c.dampingFactor = 0.08;
+    c.minDistance = 4; c.maxDistance = 32; c.maxPolarAngle = Math.PI*0.53; c.screenSpacePanning = true;
+    c.addEventListener('start', ()=>{ if (this.tween){ Tweens.cancel(this.tween); this.tween=null; c.enableDamping = true; } });
+    c.update();
+  },
+  go(pos, tgt, dur=1.1){
+    if (this.tween) Tweens.cancel(this.tween);
+    const p0 = this.camera.position.clone(), t0 = this.controls.target.clone();
+    const p1 = new THREE.Vector3(...pos), t1 = new THREE.Vector3(...tgt);
+    // flush any leftover orbit momentum so it cannot fight the transition
+    const c = this.controls; c.enableDamping = false; c.update();
+    this.tween = Tweens.add(dur, e=>{ this.camera.position.lerpVectors(p0,p1,e); c.target.lerpVectors(t0,t1,e); this.camera.lookAt(c.target); },
+      ()=>{ this.tween=null; c.enableDamping = true; c.update(); });
+  },
+  view(name){ const v=this.views[name]; if (v) this.go(v.pos, v.tgt); },
+  reset(){ this.view('iso'); },
+  focus(point){
+    const dir = this.camera.position.clone().sub(this.controls.target).normalize();
+    const pos = point.clone().add(dir.multiplyScalar(8.5));
+    pos.y = Math.max(pos.y, 2.2);
+    this.go(pos.toArray(), point.toArray(), 0.9);
+  },
+  resize(w,h){ this.camera.aspect = w/h; this.camera.updateProjectionMatrix(); },
+  update(){ if (!this.tween) this.controls.update(); }
+};
+
+/* =========================================================
+   ExplodedViewController
+   ========================================================= */
+const ExplodedViewController = {
+  amount:0, active:false, busy:false, tween:null, _v:new THREE.Vector3(),
+  apply(e){
+    this.amount = e;
+    for (const p of MotorComponents.explodeParts){ p.obj.position.copy(p.base).addScaledVector(p.vec, e); }
+    const wm = MotorComponents.registry.wires.meshes;
+    for (const m of wm){ m.material.transparent = e>0.001; m.material.opacity = 1-0.45*e; }
+  },
+  /* explode offset of a component's first moving part (keeps 3D labels attached) */
+  labelShift(id){
+    const v = this._v.set(0,0,0);
+    const g = MotorComponents.registry[id].group;
+    for (const p of MotorComponents.explodeParts){ if (p.obj===g || p.obj.parent===g) return v.copy(p.vec).multiplyScalar(this.amount); }
+    return v;
+  },
+  toggle(){ this.set(!this.active); },
+  set(on){
+    if (on===this.active) return;
+    this.active = on;
+    if (on && typeof Guided!=='undefined' && Guided.step) Guided.exit();
+    if (this.tween) Tweens.cancel(this.tween);
+    const from = this.amount, to = on?1:0;
+    if (on){
+      // rotor must be still and square before parts are lifted off the axle
+      const wasOn = Electrical.on; if (wasOn) Electrical.set(false, true);
+      if (MotorAnimation.state!=='stopped' || wasOn) { MotorAnimation.halt(); UserInterface.toast(wasOn?'Circuit switched OFF and motor stopped for exploded view.':'Motor stopped for exploded view.'); }
+      MotorAnimation.locked = true;
+      const a0 = MotorAnimation.angle, a1 = Math.abs(a0)>Math.PI ? Math.sign(a0)*Math.PI*2 : 0;
+      Tweens.add(0.6, e=>{ MotorAnimation.angle = a0+(a1-a0)*e; MotorAnimation.apply(); }, ()=>{ MotorAnimation.angle=0; MotorAnimation.apply(); });
+    }
+    if (on && CameraController.camera.position.distanceTo(CameraController.controls.target) < 17) CameraController.view('exploded');
+    this.busy = true;
+    this.tween = Tweens.add(1.3, e=>this.apply(from+(to-from)*e), ()=>{ this.busy=false; this.tween=null; if(!on){ MotorAnimation.locked=false; this.apply(0);} UserInterface.syncExplode(); });
+    UserInterface.syncExplode();
+  }
+};
+
+/* =========================================================
+   ComponentSelection — raycaster picking + highlight
+   ========================================================= */
+const ComponentSelection = {
+  ray:new THREE.Raycaster(), ndc:new THREE.Vector2(), selected:null, hovered:null, cbs:[], time:0,
+  init(dom){
+    this.dom = dom;
+    let down = null;
+    dom.addEventListener('pointerdown', e=>{ down = {x:e.clientX,y:e.clientY}; });
+    dom.addEventListener('pointerup', e=>{
+      if (!down) return; const moved = Math.hypot(e.clientX-down.x, e.clientY-down.y); down=null;
+      if (moved>6) return;
+      const id = this.pick(e); this.select(id);
+    });
+    dom.addEventListener('pointermove', e=>{
+      if (e.pointerType!=='mouse' || e.buttons) { this.setHover(null); return; }
+      this.setHover(this.pick(e), e);
+    });
+    dom.addEventListener('pointerleave', ()=>this.setHover(null));
+  },
+  pick(e){
+    const r = this.dom.getBoundingClientRect();
+    this.ndc.set(((e.clientX-r.left)/r.width)*2-1, -((e.clientY-r.top)/r.height)*2+1);
+    this.ray.setFromCamera(this.ndc, CameraController.camera);
+    const hit = this.ray.intersectObjects(MotorComponents.pickables, false)[0];
+    return hit ? hit.object.userData.componentId : null;
+  },
+  setHover(id, e){
+    const tip = $('tip');
+    if (id !== this.hovered){ const old=this.hovered; this.hovered=id; this.paint(old); this.paint(id); }
+    this.dom.style.cursor = id ? 'pointer' : '';
+    if (id && e){ const r=this.dom.getBoundingClientRect(); tip.textContent = LearningContent.info(id).name; tip.style.left=(e.clientX-r.left)+'px'; tip.style.top=(e.clientY-r.top)+'px'; tip.style.display='block'; }
+    else tip.style.display='none';
+  },
+  select(id){
+    const old = this.selected; this.selected = id || null;
+    this.paint(old); this.paint(this.selected);
+    for (const f of this.cbs) f(this.selected);
+  },
+  onSelect(f){ this.cbs.push(f); },
+  paint(id){
+    if (!id) return;
+    const c = MotorComponents.registry[id]; if (!c) return;
+    const lvl = id===this.selected ? 0.55 : id===this.hovered ? 0.22 : 0;
+    for (const m of c.meshes){ const mat=m.material; if (mat.emissive){ mat.emissive.setHex(0x37c6ee); mat.emissiveIntensity = lvl; } }
+  },
+  update(dt){
+    this.time += dt;
+    if (!this.selected) return;
+    const k = 0.4+0.22*Math.sin(this.time*4);
+    for (const m of MotorComponents.registry[this.selected].meshes){ if (m.material.emissive) m.material.emissiveIntensity = k; }
+  }
+};
+
+/* =========================================================
+   UserInterface — panels, buttons, labels, status
+   ========================================================= */
+const UserInterface = {
+  mode:'explore', showLabels:false, labelEls:{}, _p:new THREE.Vector3(),
+  init(){
+    $('introText').textContent = '“'+LearningContent.intro+'”';
+    $('objList').innerHTML = LearningContent.objectives.map(o=>`<li>${o}</li>`).join('');
+    this.renderList();
+    $('compList').addEventListener('click', e=>{ const b=e.target.closest('.comp'); if(!b) return; const id=b.dataset.id;
+      ComponentSelection.select(id); CameraController.focus(MotorComponents.anchorOf(id,new THREE.Vector3()).add(new THREE.Vector3(0,-0.6,0))); });
+    $('labels').innerHTML = LearningContent.order.map(id=>`<div class="lbl" id="lbl-${id}" style="display:none"></div>`).join('');
+    for (const id of LearningContent.order) this.labelEls[id] = $('lbl-'+id);
+    this.renderList();
+
+    document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>CameraController.view(b.dataset.view)));
+    $('resetCam').onclick = ()=>CameraController.reset();
+    $('fsBtn').onclick = ()=>this.toggleFullscreen();
+    document.addEventListener('fullscreenchange', ()=>{ $('fsBtn').textContent = document.fullscreenElement?'Exit Fullscreen':'Fullscreen'; });
+    $('explodeBtn').onclick = ()=>ExplodedViewController.toggle();
+    $('labelsBtn').onclick = ()=>{ this.showLabels=!this.showLabels; $('labelsBtn').classList.toggle('on',this.showLabels); $('labelsBtn').textContent=this.showLabels?'Hide 3D Labels':'Show 3D Labels'; if(!this.showLabels) for(const id in this.labelEls) this.labelEls[id].style.display='none'; };
+    $('modeExplore').onclick = ()=>this.setMode('explore');
+    $('modeWork').onclick = ()=>this.setMode('work');
+
+    $('bStart').onclick = ()=>{ if(!MotorAnimation.start() && MotorAnimation.locked) this.toast('Leave exploded view to run the motor.'); };
+    $('bPause').onclick = ()=>MotorAnimation.pause();
+    $('bResume').onclick = ()=>MotorAnimation.resume();
+    $('bStop').onclick = ()=>MotorAnimation.stop();
+    $('bReset').onclick = ()=>{ MotorAnimation.reset(); $('speed').value=60; this.onSpeed(); MotorAnimation.setDir(1); };
+    $('speed').addEventListener('input', ()=>this.onSpeed());
+    $('dirCW').onclick = ()=>MotorAnimation.setDir(1);
+    $('dirACW').onclick = ()=>MotorAnimation.setDir(-1);
+    MotorAnimation.onState(()=>this.syncMotor());
+    ComponentSelection.onSelect(id=>this.showInfo(id));
+    window.addEventListener('keydown', e=>{ if(e.key==='Escape') ComponentSelection.select(null); });
+    this.renderWork(); this.showInfo(null); this.syncMotor(); this.syncExplode();
+  },
+  renderList(){
+    $('compList').innerHTML = LearningContent.order.map(id=>{ const c=LearningContent.info(id);
+      return `<button class="comp${id===ComponentSelection.selected?' sel':''}" data-id="${id}"><span class="dot" style="background:${c.color}"></span>${c.short}<span class="tag ${c.rotates?'r':'s'}">${c.rotates?'Rotates':'Stationary'}</span></button>`; }).join('');
+    for (const id of LearningContent.order) if (this.labelEls[id]) this.labelEls[id].textContent = LearningContent.info(id).short;
+  },
+  onSpeed(){ const v=+$('speed').value; MotorAnimation.setSpeed(v); $('speedVal').textContent = v+' rpm'; },
+  setMode(m){
+    this.mode = m;
+    $('modeExplore').classList.toggle('on', m==='explore'); $('modeWork').classList.toggle('on', m==='work'); $('modeForce').classList.toggle('on', m==='force');
+    if (typeof Stage2UI!=='undefined') Stage2UI.setTab(m==='force' ? 'force' : 'learn');
+    $('workArea').style.display = m==='work' ? '' : 'none';
+    $('infoArea').style.display = m!=='work' ? '' : 'none';
+    if (m==='force'){
+      if (ExplodedViewController.active) ExplodedViewController.set(false);
+      ForceViz.flags.forces = true; ForceViz.flags.torque = true; MagneticField.visible = true; CurrentFlow.visible = true;
+      Stage3UI.ensureCircuit(); CameraController.view('force'); Stage2UI.sync(); Stage3UI.sync();
+    } else if (m==='work'){
+      if (ExplodedViewController.active) ExplodedViewController.set(false);
+      CameraController.view('demo');
+      $('learnBox').open = false;
+    } else $('learnBox').open = true;
+  },
+  showInfo(id){
+    document.querySelectorAll('.comp').forEach(b=>b.classList.toggle('sel', b.dataset.id===id));
+    if (!id){ $('infoArea').innerHTML = `<div class="empty">Tap any part of the motor, or choose one from the Components list, to see what it is and what it does.</div>`; return; }
+    if (this.mode==='work') this.setMode('explore');
+    if (typeof Stage2UI!=='undefined' && Stage2UI.tab!=='learn') Stage2UI.setTab('learn');
+    const c = LearningContent.info(id), el = c.elec || LearningContent.elec[id];
+    $('infoArea').innerHTML = `<div class="info"><div class="note">Selected component</div><h2>${c.name}</h2>
+      <span class="kind ${c.rotates?'r':'s'}">${c.rotates?'Rotates with the coil':'Stationary — does not move'}</span>
+      <h4>What it is and its function</h4><p>${c.fn}</p>
+      <h4>Its role in the motor</h4><p>${c.role}</p>
+      <h4>Rotating or stationary?</h4><p>${c.rotates?'Rotating. It is fixed to the axle and turns together with the armature coil.':'Stationary. It stays fixed in place while the motor runs.'}</p>
+      ${el?`<h4 class="me">In the magnetic &amp; electrical system</h4><p>${el}</p>`:''}</div>`;
+  },
+  renderWork(){
+    $('workArea').innerHTML = `<h2 style="font-size:24px;margin-bottom:6px">Working demonstration</h2>
+      <p class="note" style="margin:0 0 8px">Press <b>Start</b> below. Change the speed and direction while it runs.</p>
+      <strong style="font-size:14px">What to observe</strong>
+      <ol class="watch">${LearningContent.watch.map(w=>`<li>${w}</li>`).join('')}</ol>
+      <strong style="font-size:14px;display:block;margin-top:12px">Rotating or stationary — live</strong>
+      <ul class="obs">${LearningContent.order.map(id=>{const c=LearningContent.info(id);return `<li><span>${c.short}</span><span class="pill ${c.rotates?'r':'s'}" data-live="${c.rotates?1:0}">${c.rotates?'Rotates':'Stationary'}</span></li>`;}).join('')}</ul>
+      <p class="note" style="margin-top:12px">Switch on the magnetic field and current flow (left panel) to see them while the motor runs. The rotation here is a demonstration animation; Stage 3 explains the force on the coil, Fleming's left-hand rule and how the commutator switches the current.</p>`;
+  },
+  syncMotor(){
+    const s = MotorAnimation.state, locked = MotorAnimation.locked;
+    $('bStart').disabled = locked || !(s==='stopped'||s==='stopping');
+    $('bPause').disabled = s!=='running';
+    $('bResume').disabled = s!=='paused';
+    $('bStop').disabled = !(s==='running'||s==='paused');
+    $('dirCW').classList.toggle('on', MotorAnimation.dir===1); $('dirACW').classList.toggle('on', MotorAnimation.dir===-1);
+    const chip = $('stateChip'); const txt={stopped:'Stopped',running:'Running',paused:'Paused',stopping:'Slowing down'}[s];
+    chip.textContent = locked ? 'Locked (exploded)' : txt; chip.className = 'state '+(s==='running'?'running':s==='paused'?'paused':'');
+  },
+  syncExplode(){
+    const a = ExplodedViewController.active;
+    $('explodeBtn').classList.toggle('on', a);
+    $('explodeBtn').querySelector('span').textContent = a ? 'Assemble Motor' : 'Exploded View';
+    $('xBadge').style.display = a ? 'block' : 'none';
+    this.syncMotor();
+  },
+  toggleFullscreen(){
+    try{
+      const d=document, el=d.documentElement;
+      if (!d.fullscreenElement && !d.webkitFullscreenElement){ (el.requestFullscreen||el.webkitRequestFullscreen).call(el)?.catch?.(()=>this.toast('Fullscreen is not allowed here.')); }
+      else (d.exitFullscreen||d.webkitExitFullscreen).call(d);
+    }catch(err){ this.toast('Fullscreen is not available in this viewer.'); }
+  },
+  toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(this._tt); this._tt=setTimeout(()=>t.classList.remove('show'),2600); },
+  lastRpm:-1,
+  update(){
+    const r = Math.round(MotorAnimation.rpm());
+    if (r!==this.lastRpm){ $('rpmVal').textContent = r; this.lastRpm=r;
+      const live = MotorAnimation.omega!==0;
+      document.querySelectorAll('.pill[data-live="1"]').forEach(p=>{ p.classList.toggle('live', live); p.textContent = live?'Rotating now':'Rotates'; });
+    }
+    if (!this.showLabels) return;
+    const view = $('view'), w=view.clientWidth, h=view.clientHeight, cam=CameraController.camera;
+    for (const id of LearningContent.order){
+      const p = MotorComponents.anchorOf(id, this._p).project(cam), el=this.labelEls[id];
+      if (p.z>1){ el.style.display='none'; continue; }
+      el.style.display='block'; el.style.left=((p.x+1)/2*w)+'px'; el.style.top=((1-p.y)/2*h-8)+'px';
+    }
+  }
+};
+
+/* =========================================================
+   STAGE 2 — MAGNETISM & ELECTRICITY
+   Field lines, conventional current, circuit, polarity
+   ========================================================= */
+
+/* Learning text added in Stage 2 */
+Object.assign(LearningContent, {
+  topics:[
+    {k:'A', t:'Magnetic Field', x:'A magnetic field is the region around a magnet where magnetic force can be experienced. Outside a magnet, magnetic field lines travel from the North pole towards the South pole.'},
+    {k:'B', t:'Current Flow', x:'When a DC supply is connected to a motor, conventional current flows from the positive terminal through the external circuit towards the negative terminal.'},
+    {k:'C', t:'Armature Coil', x:'The armature coil is a conducting coil placed between the poles of the permanent magnets. Current flows through this coil when the circuit is completed.'},
+    {k:'D', t:'Carbon Brushes', x:'Carbon brushes provide electrical contact between the stationary external circuit and the rotating commutator.'},
+    {k:'E', t:'Split-Ring Commutator', x:'The split-ring commutator connects the external circuit to the rotating armature coil. Its role in reversing current after every half-turn will be explored in the next working-principle stage.'}
+  ],
+  remember:[
+    'Magnetic field lines and current arrows show two different things. Blue lines = magnetic field. Orange arrows = current.',
+    'Conventional current flows from + to − through the external circuit.',
+    'Electrons in metal wires move the opposite way to conventional current.',
+    'Outside a magnet, field lines go from N to S.',
+    'The magnets’ field is still there when the circuit is OFF.',
+    'The green circular arrow shows the turning of the rotor. It is not the magnetic field.'
+  ],
+  activities:[
+    {t:'Activity 1: Observe the Magnetic Field', x:'Switch on the magnetic field visualisation. Identify the North and South poles. Follow the direction of the magnetic field lines.', ask:'Which pole do the field lines leave? Which pole do they enter? Do they pass through the coil?'},
+    {t:'Activity 2: Trace the Current', x:'Switch on the electrical circuit. Follow the conventional current from the battery through the brushes, commutator and armature coil.', ask:'Write the path of the current, part by part, from the + terminal back to the − terminal.'},
+    {t:'Activity 3: Reverse the Connections', x:'Reverse the battery polarity and observe how the direction of current changes. Now reverse the magnet polarity and compare the magnetic field direction.', ask:'What changed when you reversed the battery? What changed when you reversed the magnets? Try all four combinations.'}
+  ],
+  elec:{
+    coil:'Current enters the coil from one commutator half, travels round all the turns of the coil and leaves through the other half. Both long sides of the coil lie inside the magnetic field while carrying current.',
+    shaft:'Not part of the electrical circuit. The coil and the commutator are insulated from the axle.',
+    commutator:'Each copper half is joined to one end of the coil. One half receives current from a brush; the other half sends it back out to the other brush. Both halves are highlighted.',
+    brushes:'The glowing points show where the brushes touch the commutator. One brush carries current in from the battery, the other carries it back out.',
+    battery:'The + and − terminals are highlighted. Conventional current leaves the + terminal, flows round the external circuit and returns to the − terminal. Reversing the battery reverses the current everywhere in the circuit.',
+    wires:'The red and black wires carry current between the battery terminals and the two brush holders.',
+    supports:'Not part of the electrical circuit. They only hold the axle.',
+    base:'Not part of the electrical circuit. It is made of an insulating material.'
+  },
+  /* the left and right magnet blocks keep their ids; their pole can be reversed */
+  info(id){
+    const c = this.components[id];
+    if (id!=='magnetN' && id!=='magnetS') return c;
+    const pole = MagnetPolarity.poleOf(id), side = id==='magnetN' ? 'left' : 'right';
+    const N = pole==='N';
+    return Object.assign({}, c, {
+      name:`Permanent Magnet — ${N?'North':'South'} Pole (${side} block)`, short:`Magnet (${pole}, ${side})`, color:N?'#ef5a4c':'#4b8ff0',
+      fn:`A strong permanent magnet. Its ${N?'North (N)':'South (S)'} pole faces the coil.`,
+      role:N?'Together with the South pole opposite it, it creates a steady magnetic field across the gap where the coil sits. Without this field the coil would feel no force.'
+            :'Magnetic field lines run from the N pole to the S pole, straight across the coil. The coil turns inside this field.',
+      elec:N?'Magnetic field lines leave this North pole face, cross the air gap through the coil and enter the South pole face opposite. The glowing pole face and the field region are highlighted. This field is present even when the circuit is OFF.'
+            :'Magnetic field lines from the North pole cross the air gap through the coil and enter this South pole face. The glowing pole face and the field region are highlighted. This field is present even when the circuit is OFF.'
+    });
+  }
+});
+
+/* ---------- path along a list of points, measured by distance ---------- */
+class PathLine {
+  constructor(points){
+    this.p = points; this.cum = [0];
+    for (let i=1;i<points.length;i++) this.cum.push(this.cum[i-1]+points[i].distanceTo(points[i-1]));
+    this.L = this.cum[this.cum.length-1];
+  }
+  at(d, outP, outT){
+    const c = this.cum; d = Math.max(0, Math.min(this.L, d));
+    let lo=0, hi=c.length-1;
+    while (hi-lo>1){ const m=(lo+hi)>>1; if (c[m]<=d) lo=m; else hi=m; }
+    const f = (d-c[lo])/Math.max(1e-9,c[hi]-c[lo]);
+    outP.lerpVectors(this.p[lo], this.p[hi], f);
+    if (outT) outT.subVectors(this.p[hi], this.p[lo]).normalize();
+    return outP;
+  }
+}
+class PathCurve extends THREE.Curve {
+  constructor(line){ super(); this.line = line; }
+  getPoint(t, out=new THREE.Vector3()){ return this.line.at(t*this.line.L, out); }
+}
+
+/* ---------- the conducting paths, built from the real geometry ---------- */
+const ElectricPaths = {
+  ext1:null, ext2:null, internal:null,
+  build(){
+    const G=MotorGeometry, AY=G.AXIS_Y, B=G.brush, cm=G.comm, BA=G.battery, C=G.coil;
+    const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+    const xl = BA.cx-BA.len/2-0.2, xr = BA.cx+BA.len/2+0.12;
+    // from a wire's end at the post terminal, up the post, along the arm, into the brush, to the commutator contact
+    const brushRun = sx => [V(sx*B.postX,0.92,B.z+0.24), V(sx*B.postX,1.1,B.z+0.22), V(sx*B.postX,AY+0.05,B.z+0.2), V(sx*B.postX,AY+0.16,B.z+0.05),
+      V(sx*1.12,AY+0.15,B.z), V(sx*1.07,AY+0.3,B.z), V(sx*0.8,AY+0.3,B.z), V(sx*0.66,AY+0.2,B.z), V(sx*(cm.ro+0.02),AY+0.04,B.z)];
+    const red = MotorComponents.wirePaths.red.getSpacedPoints(48);
+    const black = MotorComponents.wirePaths.black.getSpacedPoints(90);
+    // ext1: left battery clip (+ when normal) → red wire → right brush
+    this.ext1 = new PathLine([V(xl+0.04,BA.y,BA.z), ...red, ...brushRun(1).slice(1)]);
+    // ext2: left brush → black wire → right battery clip (− when normal)
+    this.ext2 = new PathLine([...brushRun(-1).reverse(), ...black.slice(0,-1).reverse(), V(xr-0.02,BA.y,BA.z)]);
+    // internal (rotor frame): segment A → lead A → coil → lead B → segment B
+    const lead = sx => [V(sx*(cm.ro-0.02),0.1,cm.z0+0.22), V(sx*(cm.ro-0.02),0.1,cm.z0+0.05), V(sx*0.34,0.12,C.halfL+0.35), V(sx*C.gap,0.15,C.halfL)];
+    const coilPts = G.coilPath(C.halfW, C.halfL, C.gap, C.fillet, 0.15).getSpacedPoints(160);
+    this.internal = new PathLine([V(cm.ro+0.07,0,cm.z0+cm.len/2), V(cm.ro+0.07,0.06,cm.z0+0.3), ...lead(1), ...coilPts.slice(1,-1), ...lead(-1).reverse(), V(-(cm.ro+0.07),0.06,cm.z0+0.3), V(-(cm.ro+0.07),0,cm.z0+cm.len/2)]);
+  }
+};
+
+/* ---------- electrical state: switch and battery polarity ---------- */
+const Electrical = {
+  on:false, batteryReversed:false, cbs:[],
+  set(on, silent){
+    if (on && ExplodedViewController.active){ UserInterface.toast('Assemble the motor first — the circuit is broken in exploded view.'); return false; }
+    if (on===this.on) return true;
+    this.on = on;
+    if (!on && (MotorAnimation.state==='running' || MotorAnimation.state==='paused')){ MotorAnimation.stop(); if(!silent) UserInterface.toast('Circuit OFF: no current, so the motor slows down and stops.'); }
+    this.emit(); return true;
+  },
+  reverseBattery(v){
+    this.batteryReversed = (v===undefined) ? !this.batteryReversed : v;
+    const b = MotorComponents.batteryRefs;
+    b.cell.rotation.y = this.batteryReversed ? Math.PI : 0;              // cell turned round in its holder
+    b.spriteLeft.material.map = this.batteryReversed ? b.texMinus : b.texPlus;
+    b.spriteRight.material.map = this.batteryReversed ? b.texPlus : b.texMinus;
+    this.emit();
+  },
+  onChange(f){ this.cbs.push(f); }, emit(){ for (const f of this.cbs) f(); }
+};
+
+/* ---------- magnet polarity (geometry never changes) ---------- */
+const MagnetPolarity = {
+  reversed:false, tex:null, cbs:[],
+  poleOf(id){ const left = id==='magnetN'; return (left !== this.reversed) ? 'N' : 'S'; },
+  set(rev){
+    this.reversed = rev;
+    if (!this.tex) this.tex = {N:MotorGeometry.labelTexture('N'), S:MotorGeometry.labelTexture('S')};
+    for (const id of ['magnetN','magnetS']){
+      const m = MotorComponents.magnets[id], pole = this.poleOf(id);
+      m.body.color.setHex(pole==='N' ? 0xb8241c : 0x1d4fb8);
+      for (const lm of m.labelMats) lm.map = this.tex[pole];
+    }
+    MagneticField.rebuild();
+    for (const f of this.cbs) f();
+  },
+  onChange(f){ this.cbs.push(f); }
+};
+
+/* ---------- magnetic field lines: uniform in the gap, gentle fringing at the edges ---------- */
+const MagneticField = {
+  visible:false, density:'medium', shading:false, preview:false, boost:0,
+  group:null, lineGroup:null, shadeGroup:null, mats:[], arrowMat:null,
+  GRID:{low:[3,3], medium:[4,5], high:[5,7]},
+  build(){
+    this.group = new THREE.Group(); this.group.name='magneticField'; MotorComponents.root.add(this.group);
+    this.lineGroup = new THREE.Group(); this.group.add(this.lineGroup);
+    this.arrowGeo = new THREE.ConeGeometry(0.075,0.22,12);
+    // qualitative intensity: translucent slices, strongest in the middle of the gap, fading at the edges
+    this.shadeGroup = new THREE.Group(); this.group.add(this.shadeGroup);
+    const mg = MotorGeometry.magnet, face = mg.x-mg.thick/2-0.12;
+    this.shadeMat = new THREE.ShaderMaterial({
+      uniforms:{uColor:{value:new THREE.Color(0x3d8bff)}, uOpacity:{value:0.085}},
+      vertexShader:'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+      fragmentShader:'uniform vec3 uColor; uniform float uOpacity; varying vec2 vUv; void main(){ vec2 d=abs(vUv-0.5)*2.0; float e=max(d.x,d.y); float a=uOpacity*(1.0-smoothstep(0.45,1.0,e)); gl_FragColor=vec4(uColor,a); }',
+      transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.DoubleSide
+    });
+    const sliceGeo = new THREE.PlaneGeometry(mg.len*1.05, mg.h*1.05);
+    for (let i=0;i<9;i++){ const sl = new THREE.Mesh(sliceGeo, this.shadeMat); sl.rotation.y = Math.PI/2; sl.position.set(-face+0.08+i*(2*face-0.16)/8, MotorGeometry.AXIS_Y, 0); sl.renderOrder = 2; this.shadeGroup.add(sl); }
+    this.rebuild(); this.apply();
+  },
+  /* x of the North and South pole faces (always field leaves N, enters S) */
+  faces(){ const M = MotorComponents.magnets; const n = MagnetPolarity.poleOf('magnetN')==='N' ? M.magnetN : M.magnetS; const s = n===M.magnetN ? M.magnetS : M.magnetN; return [n.faceX, s.faceX]; },
+  rebuild(){
+    for (const c of [...this.lineGroup.children]){ this.lineGroup.remove(c); if (c.geometry!==this.arrowGeo) c.geometry.dispose(); }
+    for (const m of this.mats) m.dispose(); this.mats = [];
+    const AY = MotorGeometry.AXIS_Y, [xn, xs] = this.faces();
+    const [ny, nz] = this.GRID[this.density];
+    const specs = [];
+    for (let i=0;i<ny;i++) for (let j=0;j<nz;j++){
+      const yy = ny===1?0:-1+2*i/(ny-1), zz = nz===1?0:-1+2*j/(nz-1);
+      specs.push({y:AY+yy*0.95, z:zz*1.75, by:0.3*yy**3, bz:0.3*zz**3, k:1-0.4*Math.max(Math.abs(yy),Math.abs(zz))**2});
+    }
+    if (this.density!=='low'){ // fringing lines leave the edges of the N face and curve round into the S face
+      for (const z of (this.density==='high'?[-1.3,0,1.3]:[-0.9,0.9])){ specs.push({y:AY+1.18,z,by:0.7,bz:0,k:0.35}); specs.push({y:AY-1.18,z,by:-0.55,bz:0,k:0.35}); }
+      for (const sz of [-1,1]) specs.push({y:AY,z:sz*1.98,by:0,bz:sz*0.7,k:0.35});
+    }
+    const tmpQ = new THREE.Quaternion(), UP = new THREE.Vector3(0,1,0);
+    this.lines = [];
+    for (const sp of specs){
+      const pts = [];
+      for (let t=0;t<=24;t++){ const u=t/24, b=Math.sin(Math.PI*u); pts.push(new THREE.Vector3(xn+(xs-xn)*u, sp.y+sp.by*b, sp.z+sp.bz*b)); }
+      const curve = new THREE.CatmullRomCurve3(pts);
+      const mat = new THREE.MeshBasicMaterial({color:0x5cc8ff, transparent:true, opacity:0.85, depthWrite:false, toneMapped:false});
+      mat.userData.k = sp.k; this.mats.push(mat);
+      const tube = new THREE.Mesh(new THREE.TubeGeometry(curve,32,0.017,6,false), mat); tube.renderOrder = 3;
+      this.lineGroup.add(tube);
+      const arrows = [];
+      for (const u of [0.3,0.7]){
+        const a = new THREE.Mesh(this.arrowGeo, mat); a.renderOrder = 3;
+        a.position.copy(curve.getPointAt(u)); a.quaternion.copy(tmpQ.setFromUnitVectors(UP, curve.getTangentAt(u)));
+        this.lineGroup.add(a); arrows.push(a);
+      }
+      this.lines.push({start:pts[0].clone(), end:pts[pts.length-1].clone(), arrows});
+    }
+    this.apply();
+  },
+  setDensity(d){ this.density = d; this.rebuild(); },
+  apply(){
+    for (const m of this.mats){ const k = this.shading ? m.userData.k : 0.85; m.opacity = Math.min(1, (this.shading ? 0.25+0.7*k : k) + this.boost*0.15); }
+  },
+  update(t){
+    const ex = ExplodedViewController.amount < 0.001;
+    this.group.visible = (this.visible || this.preview) && ex;
+    this.shadeGroup.visible = this.shading;
+    if (this.preview || this.boost){ this.boost = this.preview ? 0.6+0.4*Math.sin(t*4) : 0; this.apply(); }
+  }
+};
+
+/* ---------- current markers (conventional arrows or electron dots) ---------- */
+const CurrentFlow = {
+  visible:true, mode:'conventional', phase:0, speed:1.3, spacing:0.42, contactA:true, intForward:true,
+  paths:[], _p:new THREE.Vector3(), _t:new THREE.Vector3(), _q:new THREE.Quaternion(), _m:new THREE.Matrix4(), _s:new THREE.Vector3(1,1,1), UP:new THREE.Vector3(0,1,0),
+  build(){
+    this.coneGeo = new THREE.ConeGeometry(0.085,0.24,10);
+    this.dotGeo = new THREE.SphereGeometry(0.06,10,8);
+    this.matC = new THREE.MeshBasicMaterial({color:0xffa31a, toneMapped:false});
+    this.matE = new THREE.MeshBasicMaterial({color:0xd7c4ff, toneMapped:false});
+    const P = ElectricPaths, root = MotorComponents.root, rotor = MotorComponents.rotor;
+    for (const [line, parent, role] of [[P.ext1,root,'ext1'],[P.ext2,root,'ext2'],[P.internal,rotor,'int']]){
+      const n = Math.max(2, Math.floor(line.L/this.spacing));
+      const mesh = new THREE.InstancedMesh(this.coneGeo, this.matC, n);
+      mesh.frustumCulled = false; mesh.renderOrder = 4; mesh.name = 'current-'+role; mesh.visible = false;
+      parent.add(mesh);
+      this.paths.push({line, mesh, role, n, d0:0, sign:1});
+    }
+  },
+  setMode(m){
+    this.mode = m;
+    for (const p of this.paths){ p.mesh.geometry = m==='electron' ? this.dotGeo : this.coneGeo; p.mesh.material = m==='electron' ? this.matE : this.matC; }
+  },
+  /* which commutator half touches the right-hand brush (keeps last contact while a gap passes) */
+  contact(){
+    const g = MotorGeometry.comm.gapRad/2, half = Math.PI/2-g;
+    const w = a => Math.atan2(Math.sin(a), Math.cos(a));
+    const a = MotorAnimation.angle;
+    if (Math.abs(w(a)) < half) this.contactA = true;
+    else if (Math.abs(w(a-Math.PI)) < half) this.contactA = false;
+    return this.contactA;
+  },
+  /* brushes on the insulating gap: they touch both halves, so the coil carries no current for that instant */
+  inGap(){ return Math.abs(Math.cos(MotorAnimation.angle)) < Math.sin(MotorGeometry.comm.gapRad/2); },
+  /* +1 = along the stored path direction */
+  signs(){
+    const bat = Electrical.batteryReversed ? -1 : 1;
+    const entryRight = !Electrical.batteryReversed;
+    this.intForward = (entryRight === this.contact());
+    const e = this.mode==='electron' ? -1 : 1;
+    return {ext1:bat*e, ext2:bat*e, int:(this.intForward?1:-1)*e};
+  },
+  active(){ return this.visible && Electrical.on && ExplodedViewController.amount < 0.001; },
+  update(dt){
+    const show = this.active();
+    const gap = this.inGap();
+    for (const p of this.paths) p.mesh.visible = show && !(p.role==='int' && gap);
+    if (!show) return;
+    this.phase += dt*this.speed*(this.mode==='electron'?0.6:1);
+    const sg = this.signs();
+    for (const p of this.paths){
+      const s = sg[p.role]; p.sign = s; const L = p.line.L, sp = L/p.n;
+      for (let i=0;i<p.n;i++){
+        const d = (((i*sp + this.phase*s) % L) + L) % L;
+        if (i===0) p.d0 = d;
+        p.line.at(d, this._p, this._t); if (s<0) this._t.negate();
+        this._q.setFromUnitVectors(this.UP, this._t);
+        p.mesh.setMatrixAt(i, this._m.compose(this._p, this._q, this._s));
+      }
+      p.mesh.instanceMatrix.needsUpdate = true;
+    }
+  }
+};
+
+/* ---------- circular arrow showing the rotor's turning ---------- */
+const RotationIndicator = {
+  group:null, mat:null,
+  build(){
+    const g = this.group = new THREE.Group(); g.name='rotationIndicator';
+    g.position.set(0, MotorGeometry.AXIS_Y, 5.0); MotorComponents.root.add(g);
+    this.mat = new THREE.MeshBasicMaterial({color:0x6ee7a8, transparent:true, opacity:0.95, toneMapped:false});
+    const r = 0.95;
+    g.add(new THREE.Mesh(new THREE.TorusGeometry(r,0.04,8,64,Math.PI*1.45), this.mat));
+    const head = new THREE.Mesh(new THREE.ConeGeometry(0.13,0.32,12), this.mat);
+    const a = Math.PI*1.45; head.position.set(r*Math.cos(a), r*Math.sin(a), 0);
+    head.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), new THREE.Vector3(-Math.sin(a), Math.cos(a), 0));
+    g.add(head); g.visible = false;
+  },
+  update(){
+    const w = MotorAnimation.omega;
+    this.group.visible = Math.abs(w) > 0.05 && ExplodedViewController.amount < 0.001;
+    this.group.scale.x = w < 0 ? -1 : 1;          // arrow drawn anticlockwise; mirrored for clockwise
+    this.group.rotation.z = MotorAnimation.angle; // turns with the rotor
+  }
+};
+
+/* ---------- extra highlights for Stage 2 selections ---------- */
+const Stage2Highlights = {
+  current:null, items:{}, t:0,
+  glowMat(color, depth=false){ return new THREE.MeshBasicMaterial({color, transparent:true, opacity:0, depthTest:depth, depthWrite:false, blending:THREE.AdditiveBlending, toneMapped:false}); },
+  build(){
+    const G = MotorGeometry, AY = G.AXIS_Y, mg = G.magnet, BA = G.battery, root = MotorComponents.root;
+    // glowing pole faces
+    for (const id of ['magnetN','magnetS']){
+      const m = MotorComponents.magnets[id];
+      const pl = new THREE.Mesh(new THREE.PlaneGeometry(mg.len*0.96, mg.h*0.92), this.glowMat(0xffffff, true));
+      pl.rotation.y = m.side<0 ? Math.PI/2 : -Math.PI/2; pl.position.set(m.faceX - m.side*0.008, AY, 0); pl.renderOrder = 5;
+      root.add(pl); this.items[id] = [pl];
+    }
+    // coil current path
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(new PathCurve(ElectricPaths.internal), 300, 0.1, 8, false), this.glowMat(0xffb84d, true));
+    MotorComponents.rotor.add(tube); this.items.coil = [tube];
+    // wires' current paths
+    this.items.wires = [ElectricPaths.ext1, ElectricPaths.ext2].map(l=>{ const m = new THREE.Mesh(new THREE.TubeGeometry(new PathCurve(l), 240, 0.11, 8, false), this.glowMat(0xffb84d, true)); root.add(m); return m; });
+    // brush contact points
+    this.items.brushes = [1,-1].map(sx=>{ const m = new THREE.Mesh(new THREE.SphereGeometry(0.13,16,12), this.glowMat(0x7ff3ff)); m.position.set(sx*G.comm.ro, AY, G.brush.z); m.renderOrder = 6; root.add(m); return m; });
+    // battery terminals
+    const xl = BA.cx-BA.len/2-0.2, xr = BA.cx+BA.len/2+0.12;
+    this.items.battery = [xl, xr].map(x=>{ const m = new THREE.Mesh(new THREE.TorusGeometry(0.3,0.05,10,32), this.glowMat(0xffe27a)); m.rotation.y = Math.PI/2; m.position.set(x, BA.y, BA.z); m.renderOrder = 6; root.add(m); return m; });
+    for (const k in this.items) for (const m of this.items[k]) m.visible = false;
+  },
+  set(id){
+    this.current = id;
+    for (const k in this.items) for (const m of this.items[k]){ m.visible = k===id; m.material.opacity = 0; }
+    MagneticField.preview = (id==='magnetN' || id==='magnetS');
+    if (!MagneticField.preview){ MagneticField.boost = 0; MagneticField.apply(); }
+    const M = MotorComponents.magnets;
+    for (const mid of ['magnetN','magnetS']) this.items[mid][0].material.color.setHex(MagnetPolarity.poleOf(mid)==='N' ? 0xff5a4a : 0x4b9bff);
+  },
+  update(dt){
+    this.t += dt; if (!this.current || !this.items[this.current]) return;
+    const ex = ExplodedViewController.amount < 0.001;
+    const k = 0.35 + 0.25*Math.sin(this.t*4);
+    for (const m of this.items[this.current]){ m.visible = ex; m.material.opacity = this.current.startsWith('magnet') ? k*0.9 : k; }
+  }
+};
+
+/* ---------- Stage 2 controller ---------- */
+const Stage2 = {
+  t:0,
+  build(){
+    ElectricPaths.build();
+    MagneticField.build();
+    CurrentFlow.build();
+    RotationIndicator.build();
+    Stage2Highlights.build();
+    // pressing Start closes the circuit: the motor only runs with current
+    MotorAnimation.beforeStart = ()=>{ if (!Electrical.on){ if (!Electrical.set(true)) return false; UserInterface.toast('Circuit switched ON — current flows and the motor can run.'); } return true; };
+    ComponentSelection.onSelect(id=>Stage2Highlights.set(id));
+  },
+  update(dt){
+    this.t += dt;
+    MagneticField.update(this.t);
+    CurrentFlow.update(dt);
+    RotationIndicator.update();
+    Stage2Highlights.update(dt);
+  }
+};
+
+/* ---------- Stage 2 interface ---------- */
+const Stage2UI = {
+  tab:'learn',
+  init(){
+    $('fieldBtn').onclick = ()=>{ MagneticField.visible = !MagneticField.visible; this.sync(); };
+    $('flowBtn').onclick = ()=>{ CurrentFlow.visible = !CurrentFlow.visible; this.sync(); };
+    $('circuitBtn').onclick = ()=>{ Electrical.set(!Electrical.on); };
+    $('shadeBtn').onclick = ()=>{ MagneticField.shading = !MagneticField.shading; MagneticField.apply(); this.sync(); };
+    document.querySelectorAll('[data-den]').forEach(b=>b.onclick = ()=>{ MagneticField.setDensity(b.dataset.den); this.sync(); });
+    $('flowConv').onclick = ()=>{ CurrentFlow.setMode('conventional'); this.sync(); };
+    $('flowElec').onclick = ()=>{ CurrentFlow.setMode('electron'); this.sync(); };
+    $('revBat').onclick = ()=>{ Electrical.reverseBattery(); UserInterface.toast(Electrical.batteryReversed?'Battery reversed: + is now on the right.':'Battery back to normal: + on the left.'); };
+    $('revMag').onclick = ()=>{ MagnetPolarity.set(!MagnetPolarity.reversed); UserInterface.toast(MagnetPolarity.reversed?'Magnets reversed: N is now on the right. Field lines now point right to left.':'Magnets back to normal: N on the left.'); };
+    $('resetPol').onclick = ()=>{ MagnetPolarity.set(false); Electrical.reverseBattery(false); UserInterface.toast('Battery and magnet polarity reset to normal.'); };
+    Electrical.onChange(()=>this.sync());
+    MagnetPolarity.onChange(()=>{ this.sync(); UserInterface.renderList(); UserInterface.showInfo(ComponentSelection.selected); Stage2Highlights.set(ComponentSelection.selected); });
+    document.querySelectorAll('[data-tab]').forEach(b=>b.onclick = ()=>this.setTab(b.dataset.tab));
+    // concepts + activities content
+    $('tabConcepts').innerHTML = LearningContent.topics.map(o=>`<div class="topic"><div class="tk">${o.k}</div><div><h4>${o.t}</h4><p>${o.x}</p></div></div>`).join('')
+      + `<div class="remember"><strong>Keep these ideas separate</strong><ul>${LearningContent.remember.map(r=>`<li>${r}</li>`).join('')}</ul></div>`;
+    $('tabActivities').innerHTML = LearningContent.activities.map((a,i)=>`<div class="act"><h4>${a.t}</h4><p>${a.x}</p><label for="obs${i}">${a.ask}</label>
+      <textarea id="obs${i}" rows="3" placeholder="Type your observation here…"></textarea></div>`).join('')
+      + `<div class="seg"><button class="btn" id="copyObs">Copy my observations</button><button class="btn" id="clearObs">Clear</button></div><p class="note">Observations are kept in this browser only.</p>`;
+    LearningContent.activities.forEach((a,i)=>{ const ta=$('obs'+i); try{ ta.value = localStorage.getItem('dcmotor.obs.'+i)||''; }catch(e){}
+      ta.addEventListener('input', ()=>{ try{ localStorage.setItem('dcmotor.obs.'+i, ta.value); }catch(e){} }); });
+    $('copyObs').onclick = ()=>{ const txt = LearningContent.activities.map((a,i)=>a.t+'\n'+($('obs'+i).value||'—')).join('\n\n');
+      try{ navigator.clipboard.writeText(txt).then(()=>UserInterface.toast('Observations copied.'),()=>UserInterface.toast('Copy was blocked here — select the text and copy it instead.')); }catch(e){ UserInterface.toast('Copy is not available here.'); } };
+    $('clearObs').onclick = ()=>{ LearningContent.activities.forEach((a,i)=>{ $('obs'+i).value=''; try{ localStorage.removeItem('dcmotor.obs.'+i); }catch(e){} }); };
+    this.sync();
+  },
+  setTab(t){
+    this.tab = t;
+    document.querySelectorAll('[data-tab]').forEach(b=>{ b.classList.toggle('on', b.dataset.tab===t); b.setAttribute('aria-selected', b.dataset.tab===t); });
+    for (const [k,el] of [['learn','tabLearn'],['concepts','tabConcepts'],['activities','tabActivities'],['force','tabForce']]) $(el).style.display = k===t ? '' : 'none';
+  },
+  sync(){
+    const on = Electrical.on;
+    $('circuitBtn').classList.toggle('live', on); $('circuitTxt').textContent = on ? 'Circuit: ON' : 'Circuit: OFF';
+    $('fieldBtn').textContent = MagneticField.visible ? 'Hide Magnetic Field' : 'Show Magnetic Field'; $('fieldBtn').classList.toggle('on', MagneticField.visible);
+    $('flowBtn').textContent = CurrentFlow.visible ? 'Current Flow: ON' : 'Current Flow: OFF'; $('flowBtn').classList.toggle('on', CurrentFlow.visible);
+    $('shadeBtn').textContent = MagneticField.shading ? 'Field Intensity Shading: ON' : 'Field Intensity Shading: OFF'; $('shadeBtn').classList.toggle('on', MagneticField.shading);
+    document.querySelectorAll('[data-den]').forEach(b=>b.classList.toggle('on', b.dataset.den===MagneticField.density));
+    $('flowConv').classList.toggle('on', CurrentFlow.mode==='conventional'); $('flowElec').classList.toggle('on', CurrentFlow.mode==='electron');
+    $('revBat').classList.toggle('on', Electrical.batteryReversed); $('revMag').classList.toggle('on', MagnetPolarity.reversed);
+    $('chipCircuit').textContent = on ? (CurrentFlow.visible ? 'Circuit ON · current flowing' : 'Circuit ON') : 'Circuit OFF · no current';
+    $('chipCircuit').className = 'chip ' + (on ? 'live' : '');
+    $('chipBat').textContent = 'Battery: ' + (Electrical.batteryReversed ? 'reversed (+ right)' : 'normal (+ left)');
+    $('chipMag').textContent = 'Magnets: ' + (MagnetPolarity.reversed ? 'reversed (N right)' : 'normal (N left)');
+    $('lgElectron').style.display = CurrentFlow.mode==='electron' ? '' : 'none';
+    $('lgConv').style.display = CurrentFlow.mode==='electron' ? 'none' : '';
+    UserInterface.syncMotor();
+    if (typeof Stage3UI!=='undefined' && $('fField')) Stage3UI.sync();
+  }
+};
+
+/* =========================================================
+   STAGE 3 — FORCE ON CONDUCTORS, FLEMING'S LEFT-HAND RULE, TORQUE
+   ========================================================= */
+Object.assign(LearningContent, {
+  topics3:[
+    {k:'A', t:'Force on a Current-Carrying Conductor', x:'When a current-carrying conductor is placed in a magnetic field, it experiences a force. The direction of this force depends on the direction of current and the magnetic field.'},
+    {k:'B', t:"Fleming's Left-Hand Rule", x:'Stretch the thumb, first finger and second finger of your left hand so that they are mutually perpendicular. The first finger indicates the magnetic field, the second finger indicates conventional current and the thumb indicates the force or motion.'},
+    {k:'C', t:'Opposite Forces on the Coil', x:'The two opposite sides of the current-carrying coil experience forces in opposite linear directions. These forces create a turning effect on the coil.'},
+    {k:'D', t:'Torque', x:'Torque is the turning effect of a force about an axis. In a DC motor, the torque causes the armature coil to rotate.'}
+  ],
+  formula:'F = B I L sin θ. B is the strength of the magnetic field, I is the current, L is the length of the wire inside the field and θ is the angle between the wire and the field. Sides AB and CD always lie at 90° to the field (sin 90° = 1), so each feels the largest force, F = B I L. The direction comes from F = I (L × B), which is exactly what Fleming’s left-hand rule gives.',
+  guided:[
+    {t:'The magnetic field', x:'Blue field lines leave the North pole, cross the gap and enter the South pole. The coil sits inside this field. There is no current yet.'},
+    {t:'Current in the coil', x:'The circuit is switched ON. Orange arrows show conventional current going round the coil: along side AB in one direction and back along side CD in the opposite direction.'},
+    {t:'Force on side AB', x:'Side AB carries current across the magnetic field, so it feels a force (green arrow). Check it with your left hand: first finger along B, second finger along the current in AB — your thumb points along the force.'},
+    {t:'Force on side CD', x:'Side CD carries current the opposite way, so its force points the opposite way. The two forces are equal in size and opposite in direction.'},
+    {t:'The turning effect (torque)', x:'The two forces act on opposite sides of the axle. One pushes its side down, the other pushes its side up, so both try to turn the coil the same way round. Together they make a turning effect called torque (pink curved arrow).'},
+    {t:'Rotation', x:'The torque turns the coil and the axle about the axis of rotation. The white curved arrow shows the rotation. Watch: each time the coil passes the upright position the current in the coil reverses, so the forces swap and the torque keeps the same direction — Stage 4 explains how the commutator does this.'}
+  ]
+});
+
+/* ---------- small helpers: labels, arrows, direction words ---------- */
+const S3Util = {
+  V:(x,y,z)=>new THREE.Vector3(x,y,z),
+  textSprite(text, {color='#ffffff', bg='rgba(7,13,28,.85)', border=null, px=44, h=0.42}={}){
+    const c = document.createElement('canvas'), x = c.getContext('2d'), font = `700 ${px}px Inter, Arial, sans-serif`;
+    x.font = font; const w = Math.ceil(x.measureText(text).width + px*1.0), hh = Math.ceil(px*1.6);
+    c.width = w; c.height = hh; x.font = font;
+    const r = hh/2; x.beginPath(); x.moveTo(r,2); x.lineTo(w-r,2); x.arc(w-r,r,r-2,-Math.PI/2,Math.PI/2); x.lineTo(r,hh-2); x.arc(r,r,r-2,Math.PI/2,Math.PI*1.5); x.closePath();
+    x.fillStyle = bg; x.fill(); if (border){ x.lineWidth = 4; x.strokeStyle = border; x.stroke(); }
+    x.fillStyle = color; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, w/2, hh/2+1);
+    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({map:t, depthTest:false, transparent:true}));
+    s.scale.set(h*w/hh, h, 1); s.renderOrder = 20; return s;
+  },
+  arrow(color, r=0.055, head=0.15, headLen=0.34){
+    const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({color, toneMapped:false, transparent:true, opacity:1});
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(r,r,1,12), m);
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(head,headLen,16), m);
+    shaft.renderOrder = cone.renderOrder = 8; g.add(shaft, cone);
+    g.userData = {shaft, cone, headLen, mat:m}; g.visible = false; return g;
+  },
+  _q:new THREE.Quaternion(), UP:new THREE.Vector3(0,1,0),
+  setArrow(g, origin, dir, len){
+    const u = g.userData, hl = Math.min(u.headLen, len*0.45), sl = Math.max(0.001, len-hl);
+    g.position.copy(origin); g.quaternion.setFromUnitVectors(this.UP, dir);
+    u.shaft.scale.set(1, sl, 1); u.shaft.position.y = sl/2;
+    u.cone.scale.set(1, hl/u.headLen, 1); u.cone.position.y = sl + hl/2;
+  },
+  /* words for a direction, as seen from the front (commutator end) of the motor */
+  word(v, view='motor'){
+    const ax = Math.abs(v.x), ay = Math.abs(v.y), az = Math.abs(v.z);
+    if (ax<1e-6 && ay<1e-6 && az<1e-6) return 'none';
+    if (ax>=ay && ax>=az) return v.x>0 ? 'right' : 'left';
+    if (ay>=az) return v.y>0 ? 'up' : 'down';
+    if (view==='hand') return v.z>0 ? 'towards you' : 'away from you';
+    return v.z>0 ? 'to the front' : 'to the back';
+  }
+};
+
+/* ---------- the force model: F = I (L × B) on each active side ---------- */
+const ForceModel = {
+  I:1.5, B:0.3,            // illustrative inputs (A, T)
+  Lm:0.05, Rm:0.02,        // illustrative coil dimensions: active side length and distance from the axle (m)
+  IMAX:3, BMAX:0.5,
+  bSign(){ return MagnetPolarity.reversed ? -1 : 1; },
+  /* +1: conventional current goes A→B→C→D; −1: D→C→B→A; 0: circuit open */
+  currentSign(){
+    if (!Electrical.on) return 0;
+    if (CurrentFlow.inGap()) { CurrentFlow.contact(); return 0; }
+    const entryRight = !Electrical.batteryReversed;
+    return (entryRight === CurrentFlow.contact()) ? 1 : -1;
+  },
+  alphaDeg(){ let d = MotorAnimation.angle*180/Math.PI % 360; if (d<0) d += 360; return d; },
+  compute(){
+    const V = S3Util.V, Z = V(0,0,1), a = MotorAnimation.angle, W = MotorGeometry.coil.halfW, AY = MotorGeometry.AXIS_Y;
+    const s = this.currentSign(), b = this.bSign();
+    const Bdir = V(b,0,0);                                  // field points from N face to S face
+    const k = this.Rm / W;                                  // model units → metres for the lever arm
+    const sides = [['AB', V(W,0,0), V(0,0,-1)], ['CD', V(-W,0,0), V(0,0,1)]].map(([name, lp, ld])=>{
+      const pos = lp.clone().applyAxisAngle(Z, a).add(V(0,AY,0));
+      const L = ld.clone().applyAxisAngle(Z, a).multiplyScalar(s);       // current direction in the conductor
+      const cross = L.clone().cross(Bdir);                                // L × B (unit vectors)
+      const sinT = cross.length();                                         // |sin θ|, θ = angle between conductor and field
+      const Fmag = this.B * Math.abs(s) * this.I * this.Lm * sinT;         // F = B I L sin θ
+      const F = sinT>1e-9 ? cross.clone().normalize().multiplyScalar(Fmag) : V(0,0,0);
+      const r = pos.clone().sub(V(0,AY,pos.z)).multiplyScalar(k);          // from the axle to the side (m)
+      const tz = r.clone().cross(F).z;                                     // torque about the shaft axis
+      return {name, pos, L, F, Fmag, theta: s ? Math.asin(Math.min(1,sinT))*180/Math.PI : 0, tz, r};
+    });
+    const tz = sides[0].tz + sides[1].tz;
+    const tauMax = 2*this.BMAX*this.IMAX*this.Lm*this.Rm;
+    return {s, b, Bdir, a, alpha:this.alphaDeg(), sides, tz, tauMax, Fmax:this.BMAX*this.IMAX*this.Lm,
+      on:Electrical.on, gap:Electrical.on && CurrentFlow.inGap()};
+  }
+};
+
+/* ---------- direction of rotation follows the physics ---------- */
+const PhysicsLink = {
+  /* +1 = clockwise from the front. Torque sign is the same at every angle because of the commutator,
+     so it can be read at α = 0 where side AB touches through segment A. */
+  dir(){ return (Electrical.batteryReversed ? -1 : 1) * (MagnetPolarity.reversed ? -1 : 1); },
+  sync(){ const d = this.dir(); if (MotorAnimation.dir !== d) MotorAnimation.setDir(d); },
+  request(d){
+    if (d === this.dir()) return;
+    Electrical.reverseBattery();
+    UserInterface.toast('To reverse a DC motor you reverse the current — the battery connections have been swapped.');
+  }
+};
+
+/* ---------- 3D force, current, field and torque indicators on the motor ---------- */
+const ForceViz = {
+  flags:{forces:false, torque:false}, mask:{AB:true, CD:true}, glow:{AB:0, CD:0}, last:null, t:0,
+  build(){
+    const root = MotorComponents.root, rotor = MotorComponents.rotor, U = S3Util, G = MotorGeometry, AY = G.AXIS_Y, C = G.coil;
+    this.F = ['AB','CD'].map(n=>{ const a = U.arrow(0x3ee06a, 0.06, 0.17, 0.38); a.name='force-'+n; root.add(a);
+      const l = U.textSprite('F on '+n, {color:'#7dffa0', border:'rgba(62,224,106,.8)'}); l.visible=false; root.add(l); return {arrow:a, label:l}; });
+    this.I = ['AB','CD'].map(n=>{ const a = U.arrow(0xffa31a, 0.045, 0.13, 0.3); a.name='current-'+n; root.add(a);
+      const l = U.textSprite('I', {color:'#ffc061', border:'rgba(255,163,26,.8)', h:0.36}); l.visible=false; root.add(l); return {arrow:a, label:l}; });
+    this.Barrow = U.arrow(0x5cc8ff, 0.05, 0.16, 0.36); root.add(this.Barrow);
+    this.Blabel = U.textSprite('B (N → S)', {color:'#9fe0ff', border:'rgba(92,200,255,.8)'}); this.Blabel.visible=false; root.add(this.Blabel);
+    // corner letters of the coil (turn with the rotor)
+    this.corners = [['A',1,1],['B',1,-1],['C',-1,-1],['D',-1,1]].map(([t,sx,sz])=>{
+      const s = U.textSprite(t, {color:'#fff', bg:'rgba(227,145,80,.9)', h:0.34}); s.position.set(sx*(C.halfW+0.3), 0, sz*(C.halfL+0.15)); s.visible=false; rotor.add(s); return s; });
+    // glow along the two active sides
+    this.sideGlow = [1,-1].map(sx=>{ const m = new THREE.Mesh(G.cylZ(0.2, 2*C.halfL-0.1, 16), new THREE.MeshBasicMaterial({color:0xfff1a0, transparent:true, opacity:0, depthWrite:false, blending:THREE.AdditiveBlending, toneMapped:false}));
+      m.position.set(sx*C.halfW,0,0); m.visible=false; rotor.add(m); return m; });
+    // torque indicator: curved arrow round the axle, behind the coil
+    const tg = this.torque = new THREE.Group(); tg.position.set(0, AY, -2.35); root.add(tg);
+    this.tMat = new THREE.MeshBasicMaterial({color:0xff4fd8, transparent:true, opacity:0.95, toneMapped:false});
+    const r = 1.0, arc = Math.PI*1.4;
+    this.tRing = new THREE.Mesh(new THREE.TorusGeometry(r,0.06,10,64,arc), this.tMat); tg.add(this.tRing);
+    const head = new THREE.Mesh(new THREE.ConeGeometry(0.17,0.4,14), this.tMat);
+    head.position.set(r*Math.cos(arc), r*Math.sin(arc), 0); head.quaternion.setFromUnitVectors(U.UP, U.V(-Math.sin(arc), Math.cos(arc), 0)); tg.add(head);
+    tg.visible = false;
+    this.tLabel = U.textSprite('Torque (turning effect)', {color:'#ffb3f0', border:'rgba(255,79,216,.8)'}); this.tLabel.position.set(0, AY+1.5, -2.6); this.tLabel.visible=false; root.add(this.tLabel);
+    this.gapLabel = U.textSprite('Brushes on the gap: no current in the coil', {color:'#ffe9a8', border:'rgba(255,207,92,.8)', h:0.36}); this.gapLabel.position.set(0, AY+3.25, 0.6); this.gapLabel.visible=false; root.add(this.gapLabel);
+    this.tZero = U.textSprite('Torque = 0 here', {color:'#ffb3f0', border:'rgba(255,79,216,.8)'}); this.tZero.position.set(0, AY+1.5, -2.6); this.tZero.visible=false; root.add(this.tZero);
+    // axis of rotation
+    const ag = new THREE.BufferGeometry().setFromPoints([U.V(0,AY,-4.3), U.V(0,AY,5.9)]);
+    this.axis = new THREE.Line(ag, new THREE.LineDashedMaterial({color:0xe6ecff, dashSize:0.22, gapSize:0.14, transparent:true, opacity:0.9, depthTest:false}));
+    this.axis.computeLineDistances(); this.axis.renderOrder = 9; this.axis.visible=false; root.add(this.axis);
+    this.axisLabel = U.textSprite('Axis of rotation', {color:'#fff', border:'rgba(255,255,255,.6)', h:0.34}); this.axisLabel.position.set(0, AY-0.55, -4.15); this.axisLabel.visible=false; root.add(this.axisLabel);
+  },
+  update(dt){
+    this.t += dt;
+    const ex = ExplodedViewController.amount < 0.001;
+    const res = this.last = ForceModel.compute();
+    const showF = this.flags.forces && ex;
+    const live = res.s !== 0;
+    res.sides.forEach((sd,i)=>{
+      const on = showF && live && this.mask[sd.name] && sd.Fmag>1e-9;
+      const f = this.F[i];
+      f.arrow.visible = f.label.visible = on;
+      if (on){
+        const dir = sd.F.clone().normalize(), len = 0.55 + 1.1*sd.Fmag/res.Fmax;
+        const o = sd.pos.clone().addScaledVector(dir, 0.16);
+        S3Util.setArrow(f.arrow, o, dir, len);
+        const out = sd.pos.clone().sub(S3Util.V(0,MotorGeometry.AXIS_Y,sd.pos.z)).normalize();
+        f.label.position.copy(o).addScaledVector(dir, len+0.1).addScaledVector(out.lengthSq()>0.5?out:S3Util.V(1,0,0), 0.75);
+      }
+      const ci = this.I[i], con = showF && live && CurrentFlow.visible && this.mask[sd.name];
+      ci.arrow.visible = ci.label.visible = con;
+      if (con){
+        const d = sd.L.clone().normalize(), out = sd.pos.clone().sub(S3Util.V(0,MotorGeometry.AXIS_Y,0)).normalize();
+        const o = sd.pos.clone().addScaledVector(out, 0.24).addScaledVector(d, -0.85);
+        S3Util.setArrow(ci.arrow, o, d, 1.7); ci.label.position.copy(o).addScaledVector(d, 1.95);
+      }
+    });
+    const bOn = showF && MagneticField.visible;
+    this.Barrow.visible = this.Blabel.visible = bOn;
+    if (bOn){ const AY = MotorGeometry.AXIS_Y, o = S3Util.V(-1.25*res.b, AY+2.3, 0.6); S3Util.setArrow(this.Barrow, o, res.Bdir, 2.5); this.Blabel.position.set(res.b*2.3, AY+2.75, 0.6); }
+    for (const c of this.corners) c.visible = showF;
+    // torque
+    this.gapLabel.visible = showF && res.gap;
+    const tOn = this.flags.torque && ex && res.on;
+    const mag = Math.abs(res.tz)/res.tauMax;
+    this.torque.visible = this.tLabel.visible = tOn && mag > 0.01;
+    this.tZero.visible = tOn && mag <= 0.01;
+    if (this.torque.visible){
+      this.torque.scale.set(res.tz<0 ? -1 : 1, 1, 1);           // drawn anticlockwise; mirrored for clockwise
+      const th = 0.45 + 1.6*mag; this.tRing.scale.set(1,1,th);
+      this.tMat.opacity = 0.55 + 0.45*Math.min(1, mag*2);
+    }
+    this.axis.visible = this.axisLabel.visible = this.flags.torque && ex;
+    // side glows
+    this.sideGlow.forEach((m,i)=>{ const g = this.glow[i?'CD':'AB']; m.visible = g>0 && ex; m.material.opacity = g*(0.28+0.18*Math.sin(this.t*5)); });
+  }
+};
+
+/* ---------- Fleming's left-hand rule: a separate 3D view with a real left hand ---------- */
+const FlemingLab = {
+  open:false, inited:false, tween:null,
+  DIRS:{right:[1,0,0], left:[-1,0,0], up:[0,1,0], down:[0,-1,0], towards:[0,0,1], away:[0,0,-1]},
+  NAMES:{right:'Right', left:'Left', up:'Up', down:'Down', towards:'Towards you (out of the screen)', away:'Away from you (into the screen)'},
+  key(v){ let best=null, d=-2; for (const k in this.DIRS){ const q = this.DIRS[k], dd = q[0]*v.x+q[1]*v.y+q[2]*v.z; if (dd>d){ d=dd; best=k; } } return best; },
+  vec(k){ return new THREE.Vector3(...this.DIRS[k]); },
+  init(){
+    const host = $('flHost');
+    const r = this.renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+    r.setPixelRatio(Math.min(window.devicePixelRatio||1, 1.75)); r.outputEncoding = THREE.sRGBEncoding;
+    r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
+    host.prepend(r.domElement);
+    const sc = this.scene = new THREE.Scene();
+    sc.add(new THREE.HemisphereLight(0xdfe9ff, 0x2a1a10, 0.85));
+    const k = new THREE.DirectionalLight(0xffffff, 1.4); k.position.set(3,5,6); sc.add(k);
+    const f = new THREE.DirectionalLight(0x9cc8ff, 0.5); f.position.set(-5,2,-3); sc.add(f);
+    const cam = this.camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100); cam.position.set(4.8,3.1,7.6);
+    const c = this.controls = new THREE.OrbitControls(cam, r.domElement); c.target.set(0.3,0.35,0); c.enableDamping = true; c.enablePan = false; c.minDistance = 4; c.maxDistance = 16; c.update();
+    this.hand = this.buildHand(); this.hand.position.set(-0.7,-0.15,0); sc.add(this.hand);
+    this.orient(this.vec('right'), this.vec('towards'), false);
+    const ro = new ResizeObserver(()=>this.resize()); ro.observe(host);
+    this.inited = true; this.resize();
+  },
+  resize(){ if (!this.inited) return; const h = $('flHost'), w = Math.max(1,h.clientWidth), hh = Math.max(1,h.clientHeight); this.renderer.setSize(w,hh,false); this.camera.aspect = w/hh; this.camera.updateProjectionMatrix(); },
+  /* Hand frame: first finger → −z, second finger → +x, thumb → +y.
+     thumb = second × first, which is true only for a LEFT hand (palm faces +x, thumb on top). */
+  buildHand(){
+    const V = S3Util.V, H = new THREE.Group(), UP = V(0,1,0);
+    const skin = new THREE.MeshStandardMaterial({color:0xe0a27c, roughness:.58, metalness:0});
+    const seg = (from, dir, len, r)=>{ const m = new THREE.Mesh(new THREE.CapsuleGeometry(r,len,6,14), skin); m.position.copy(from).addScaledVector(dir,len/2); m.quaternion.setFromUnitVectors(UP,dir); H.add(m); return from.clone().addScaledVector(dir,len); };
+    const chain = (base, parts, r)=>{ let p = base.clone(); for (const [d,l] of parts){ p = seg(p, d.clone().normalize(), l, r); r *= 0.92; } return p; };
+    // palm: rounded slab in the y–z plane, palm facing +x
+    const sh = new THREE.Shape(), x0=-0.52, y0=-0.47, w=1.04, h=0.94, rr=0.22;
+    sh.moveTo(x0+rr,y0); sh.lineTo(x0+w-rr,y0); sh.quadraticCurveTo(x0+w,y0,x0+w,y0+rr); sh.lineTo(x0+w,y0+h-rr); sh.quadraticCurveTo(x0+w,y0+h,x0+w-rr,y0+h);
+    sh.lineTo(x0+rr,y0+h); sh.quadraticCurveTo(x0,y0+h,x0,y0+h-rr); sh.lineTo(x0,y0+rr); sh.quadraticCurveTo(x0,y0,x0+rr,y0);
+    const pg = new THREE.ExtrudeGeometry(sh,{depth:0.16,bevelEnabled:true,bevelThickness:0.08,bevelSize:0.07,bevelSegments:5,curveSegments:12});
+    pg.translate(0,0,-0.08); pg.rotateY(Math.PI/2);
+    H.add(new THREE.Mesh(pg, skin));
+    const thenar = new THREE.Mesh(new THREE.SphereGeometry(0.3,20,14), skin); thenar.scale.set(0.55,1,0.9); thenar.position.set(0.12,0.2,0.12); H.add(thenar);   // ball of the thumb on the palm side
+    const tips = {};
+    tips.first  = chain(V(0,0.3,-0.48),  [[V(0,0,-1),0.46],[V(0,0,-1),0.32],[V(0,0,-1),0.26]], 0.092);
+    tips.second = chain(V(0,0.08,-0.48), [[V(0,0,-1),0.46],[V(1,0,0),0.36],[V(1,0,0),0.28]], 0.096);
+    chain(V(0,-0.14,-0.46), [[V(0,0,-1),0.32],[V(1,0,-0.15),0.22],[V(0.35,0,1),0.18]], 0.095);   // ring finger, curled
+    chain(V(0,-0.34,-0.42), [[V(0,0,-1),0.24],[V(1,0,-0.1),0.17],[V(0.35,0,1),0.14]], 0.085);    // little finger, curled
+    tips.thumb  = chain(V(0.1,0.36,0.08), [[V(0.35,0.8,-0.3),0.36],[V(0.08,1,-0.04),0.3],[V(0,1,0),0.25]], 0.12);
+    seg(V(0,0,0.42), V(0,0,1), 0.6, 0.3);
+    const cuff = new THREE.Mesh(new THREE.CapsuleGeometry(0.36,0.7,6,18), new THREE.MeshStandardMaterial({color:0x22304f, roughness:.7}));
+    cuff.position.set(0,0,1.45); cuff.rotation.x = Math.PI/2; H.add(cuff);
+    // colour-coded arrows continuing each extended finger
+    const spec = [['first',V(0,0,-1),0x4aa8ff,'First finger: Field (B)','#9fd3ff'],['second',V(1,0,0),0xffa31a,'Second finger: Current (I)','#ffc061'],['thumb',V(0,1,0),0x3ee06a,'Thumb: Force / Motion (F)','#7dffa0']];
+    this.parts = {};
+    for (const [k,d,col,txt,tc] of spec){
+      const band = new THREE.Mesh(new THREE.TorusGeometry(k==='thumb'?0.125:0.11,0.035,8,24), new THREE.MeshStandardMaterial({color:col, roughness:.4, emissive:col, emissiveIntensity:.35}));
+      band.position.copy(tips[k]).addScaledVector(d,-0.22); band.quaternion.setFromUnitVectors(V(0,0,1), d); H.add(band);
+      const a = S3Util.arrow(col, 0.045, 0.13, 0.3); a.visible = true; const o = tips[k].clone().addScaledVector(d,0.12); S3Util.setArrow(a, o, d, 1.3); H.add(a);
+      const l = S3Util.textSprite(txt, {color:tc, border:'#'+col.toString(16).padStart(6,'0'), h:0.24}); l.position.copy(o).addScaledVector(d,1.3+0.28); H.add(l);
+      this.parts[k] = {dir:d.clone(), arrow:a, label:l};
+    }
+    H.userData.local = {first:V(0,0,-1), second:V(1,0,0), thumb:V(0,1,0)};
+    return H;
+  },
+  /* world directions of the three fingers (used by tests and the panel) */
+  fingers(){ const q = this.hand.quaternion, L = this.hand.userData.local; return {first:L.first.clone().applyQuaternion(q), second:L.second.clone().applyQuaternion(q), thumb:L.thumb.clone().applyQuaternion(q)}; },
+  /* point first finger along B and second finger along I; the thumb then shows F = I × B */
+  orient(B, I, animate=true){
+    const F = I.clone().cross(B);
+    const m = new THREE.Matrix4().makeBasis(I.clone().normalize(), F.clone().normalize(), B.clone().normalize().negate());
+    const q1 = new THREE.Quaternion().setFromRotationMatrix(m);
+    if (this.tween) Tweens.cancel(this.tween);
+    if (!animate){ this.hand.quaternion.copy(q1); return; }
+    const q0 = this.hand.quaternion.clone();
+    this.tween = Tweens.add(1.0, e=>this.hand.quaternion.copy(q0).slerp(q1, e), ()=>{ this.tween=null; });
+  },
+  show(){
+    $('flModal').hidden = false; if (!this.inited) this.init(); this.open = true; this.resize();
+    this.renderPanel(); $('flClose').focus();
+  },
+  hide(){ $('flModal').hidden = true; this.open = false; },
+  resetView(){ this.camera.position.set(4.8,3.1,7.6); this.controls.target.set(0.3,0.35,0); this.controls.update(); },
+  renderPanel(){
+    const opts = k=>Object.keys(this.DIRS).map(d=>`<option value="${d}"${d===k?' selected':''}>${this.NAMES[d]}</option>`).join('');
+    $('flSide').innerHTML = `
+      <p class="intro" style="margin-top:0">“${LearningContent.topics3[1].x}”</p>
+      <div class="flkey"><span style="--c:#4aa8ff">First finger = Magnetic field (B)</span><span style="--c:#ffa31a">Second finger = Conventional current (I)</span><span style="--c:#3ee06a">Thumb = Force / motion (F)</span></div>
+      <h3 class="fh">Challenge</h3>
+      <p><b>If the magnetic field points from left to right and conventional current flows upward, in which direction does the conductor experience force?</b></p>
+      <div class="optgrid" id="chOpts">${Object.keys(this.DIRS).map(k=>`<button class="btn sm" data-ch="${k}">${this.NAMES[k]}</button>`).join('')}</div>
+      <div id="chOut" class="fbox" hidden></div>
+      <h3 class="fh">Teaching mode: change two, predict the third</h3>
+      <div class="frow"><label for="flB">First finger — field B</label><select id="flB">${opts('right')}</select></div>
+      <div class="frow"><label for="flI">Second finger — current I</label><select id="flI">${opts('towards')}</select></div>
+      <p class="note" style="margin:6px 0">Predict the thumb (force F):</p>
+      <div class="optgrid" id="prOpts">${Object.keys(this.DIRS).map(k=>`<button class="btn sm" data-pr="${k}">${this.NAMES[k]}</button>`).join('')}</div>
+      <div id="prOut" class="fbox" hidden></div>
+      <div class="seg" style="margin-top:10px"><button class="btn sm" id="flShow">Show the hand</button><button class="btn sm" id="flResetView">Reset view</button></div>
+      <p class="note">Directions are as seen from the starting view: right, left, up, down, towards you, away from you.</p>`;
+    $('chOpts').onclick = e=>{ const b = e.target.closest('[data-ch]'); if (b) this.challenge(b.dataset.ch); };
+    $('prOpts').onclick = e=>{ const b = e.target.closest('[data-pr]'); if (b) this.predict(b.dataset.pr); };
+    $('flShow').onclick = ()=>{ const r = this.teach(); if (r) this.orient(r.B, r.I); };
+    $('flResetView').onclick = ()=>this.resetView();
+    $('flB').onchange = $('flI').onchange = ()=>{ $('prOut').hidden = true; document.querySelectorAll('[data-pr]').forEach(b=>b.classList.remove('good','bad')); };
+  },
+  teach(){
+    const B = this.vec($('flB').value), I = this.vec($('flI').value);
+    if (Math.abs(B.dot(I)) > 0.5){ const o = $('prOut'); o.hidden = false; o.className = 'fbox warn'; o.innerHTML = 'The current is parallel to the field here, so the conductor feels <b>no force</b> (sin 0° = 0). Choose two directions at right angles.'; return null; }
+    return {B, I, F:I.clone().cross(B)};
+  },
+  predict(k){
+    const r = this.teach(); if (!r) return;
+    const ans = this.key(r.F), ok = k===ans, o = $('prOut');
+    document.querySelectorAll('[data-pr]').forEach(b=>{ b.classList.toggle('good', b.dataset.pr===ans); b.classList.toggle('bad', b.dataset.pr===k && !ok); });
+    o.hidden = false; o.className = 'fbox ' + (ok?'ok':'no');
+    o.innerHTML = (ok ? '<b>Correct!</b> ' : `<b>Not quite.</b> The force points <b>${this.NAMES[ans].toLowerCase()}</b>. `) + 'Watch the hand: first finger along the field, second finger along the current, thumb along the force.';
+    this.orient(r.B, r.I);
+  },
+  CH:{B:'right', I:'up'},
+  challenge(k){
+    const B = this.vec(this.CH.B), I = this.vec(this.CH.I), ans = this.key(I.clone().cross(B)), ok = k===ans, o = $('chOut');
+    document.querySelectorAll('[data-ch]').forEach(b=>{ b.classList.toggle('good', b.dataset.ch===ans); b.classList.toggle('bad', b.dataset.ch===k && !ok); });
+    o.hidden = false; o.className = 'fbox ' + (ok?'ok':'no');
+    o.innerHTML = (ok ? '<b>Correct!</b> ' : '<b>Not quite.</b> ') + `The force is <b>${this.NAMES[ans].toLowerCase()}</b>. Point your left first finger to the right (field), turn your second finger upward (current) — your thumb then points away from you, into the screen. The 3D hand now shows this.`;
+    this.orient(B, I);
+  },
+  update(){ if (!this.open || !this.inited) return; this.controls.update(); this.renderer.render(this.scene, this.camera); }
+};
+
+/* ---------- guided learning sequence ---------- */
+const Guided = {
+  step:0, N:6,
+  tweenAngle(to=0){
+    const a0 = MotorAnimation.angle, w = Math.atan2(Math.sin(a0), Math.cos(a0)), t = to + (a0 - w);
+    Tweens.add(0.7, e=>{ MotorAnimation.angle = a0 + (t-a0)*e; MotorAnimation.apply(); }, ()=>{ MotorAnimation.angle = to; MotorAnimation.apply(); CurrentFlow.contact(); });
+  },
+  go(n){
+    n = Math.max(1, Math.min(this.N, n));
+    this.step = n;
+    if (ExplodedViewController.active) ExplodedViewController.set(false);
+    if (n < 6 && MotorAnimation.state !== 'stopped') MotorAnimation.halt();
+    if (n === 1) CameraController.view('force');
+    MagneticField.visible = true;
+    ForceViz.mask = {AB:true, CD:true}; ForceViz.glow = {AB:0, CD:0};
+    ForceViz.flags.forces = n >= 3; ForceViz.flags.torque = n >= 5;
+    if (n === 1){ Electrical.set(false, true); }
+    else { Electrical.set(true); CurrentFlow.visible = true; }
+    if (n === 3){ ForceViz.mask.CD = false; ForceViz.glow.AB = 1; }
+    if (n === 4){ ForceViz.glow.CD = 1; ForceViz.glow.AB = 0.35; }
+    if (n === 5){ ForceViz.glow = {AB:0.6, CD:0.6}; }
+    if (n < 6) this.tweenAngle(0);
+    else { PhysicsLink.sync(); MotorAnimation.start(); }
+    Stage2UI.sync(); Stage3UI.sync();
+  },
+  next(){ this.go(this.step+1); }, back(){ this.go(this.step-1); }, replay(){ this.go(1); },
+  exit(){ this.step = 0; ForceViz.mask = {AB:true, CD:true}; ForceViz.glow = {AB:0, CD:0}; Stage3UI.sync(); }
+};
+
+const Stage3 = {
+  build(){
+    ForceViz.build();
+    RotationIndicator.mat.color.setHex(0xf4f7ff);              // rotation = white (force is green now)
+    CameraController.views.force = {pos:[4.4,7.4,11.4], tgt:[0,2.5,0]};
+    Electrical.onChange(()=>PhysicsLink.sync());
+    MagnetPolarity.onChange(()=>PhysicsLink.sync());
+  },
+  update(dt){ ForceViz.update(dt); FlemingLab.update(dt); }
+};
+
+/* ---------- Force & Torque Lab interface ---------- */
+const Stage3UI = {
+  acc:0,
+  init(){
+    // physics-linked direction buttons and reset
+    $('dirCW').onclick = ()=>PhysicsLink.request(1);
+    $('dirACW').onclick = ()=>PhysicsLink.request(-1);
+    $('bReset').onclick = ()=>{ MotorAnimation.reset(); $('speed').value = 60; UserInterface.onSpeed(); if (PhysicsLink.dir() !== 1) Electrical.reverseBattery(); PhysicsLink.sync(); };
+    $('modeForce').onclick = ()=>UserInterface.setMode('force');
+    $('tabConcepts').insertAdjacentHTML('beforeend', `<h3 class="fh" style="margin-top:18px">Force and torque (Stage 3)</h3>`
+      + LearningContent.topics3.map(o=>`<div class="topic"><div class="tk" style="background:rgba(62,224,106,.15);color:#7dffa0">${o.k}</div><div><h4>${o.t}</h4><p>${o.x}</p>${o.k==='B'?'<button class="btn sm" data-openfl>Open the 3D left hand</button>':''}</div></div>`).join('')
+      + `<div class="remember"><strong>The formula</strong><p style="margin:6px 0 0">${LearningContent.formula}</p></div>`);
+    const angles = [0,45,90,135,180,225,270,315];
+    $('tabForce').innerHTML = `
+      <h2 style="font-size:24px;margin-bottom:4px">Force &amp; Torque Lab</h2>
+      <p class="note" style="margin:0 0 10px">Why does the coil turn? Watch the green force on each active side and the pink turning effect.</p>
+      <div class="guide" id="guideBox">
+        <div class="gtop"><strong>Guided learning</strong><span id="gStepNo" class="note">6 steps</span></div>
+        <div id="gText" class="note">Follow six short steps from the magnetic field to the rotation.</div>
+        <div class="gdots" id="gDots">${[1,2,3,4,5,6].map(i=>`<span data-g="${i}"></span>`).join('')}</div>
+        <div class="seg3"><button class="btn sm" id="gBack">Back</button><button class="btn sm go" id="gNext">Start</button><button class="btn sm" id="gReplay">Replay</button></div>
+      </div>
+      <div class="mini">Show</div>
+      <div class="seg"><button class="btn sm" id="fField">Magnetic field</button><button class="btn sm" id="fCur">Current direction</button>
+        <button class="btn sm" id="fForce">Force arrows</button><button class="btn sm" id="fTorque">Torque indicator</button></div>
+      <button class="btn wide sm" id="fFleming" style="margin-top:6px">Fleming's Left-Hand Rule (3D hand)</button>
+      <div class="readout" id="fRead"></div>
+      <div class="mini">Coil angle α</div>
+      <p class="note" style="margin:0 0 6px"><b>α</b> = how far side AB has turned from the horizontal (the direction of the field), measured anticlockwise as seen from the commutator end. At α = 0° the coil’s plane lies along the field.</p>
+      <div class="arow"><input type="range" id="fAng" min="0" max="359" step="1" value="0" aria-label="Coil angle in degrees"><span id="fAngVal" class="val">0°</span></div>
+      <div class="agrid">${angles.map(a=>`<button class="btn sm" data-ang="${a}">${a}°</button>`).join('')}</div>
+      <div class="mini">Illustrative inputs <span class="tagi">not measured values</span></div>
+      <div class="arow"><label for="fI">Current I</label><input type="range" id="fI" min="0.5" max="3" step="0.1" value="1.5"><span id="fIVal" class="val">1.5 A</span></div>
+      <div class="arow"><label for="fB">Field B</label><input type="range" id="fB" min="0.1" max="0.5" step="0.02" value="0.3"><span id="fBVal" class="val">0.30 T</span></div>
+      <p class="note" style="margin:2px 0 0">Model coil (one turn): active side length L = 5 cm, distance from axle r = 2 cm.</p>
+      <div class="mini">Force experiments</div>
+      <div class="pgrid">
+        <button class="btn sm" data-pre="A"><b>A</b> Normal battery · normal magnets</button>
+        <button class="btn sm" data-pre="B"><b>B</b> Reversed battery · normal magnets</button>
+        <button class="btn sm" data-pre="C"><b>C</b> Normal battery · reversed magnets</button>
+        <button class="btn sm" data-pre="D"><b>D</b> Reversed battery · reversed magnets</button>
+      </div>
+      <p class="note" style="margin-top:12px">The motor’s spin is still a demonstration animation, but its direction now follows the torque worked out here. The current in the coil reverses every half-turn (α = 90° and 270°) because of the split-ring commutator; Stage 4 explains how this switching works.</p>`;
+    $('fField').onclick = ()=>{ MagneticField.visible = !MagneticField.visible; Stage2UI.sync(); };
+    $('fCur').onclick = ()=>{ CurrentFlow.visible = !CurrentFlow.visible; Stage2UI.sync(); };
+    $('fForce').onclick = ()=>{ ForceViz.flags.forces = !ForceViz.flags.forces; if (ForceViz.flags.forces) this.ensureCircuit(); this.sync(); };
+    $('fTorque').onclick = ()=>{ ForceViz.flags.torque = !ForceViz.flags.torque; if (ForceViz.flags.torque) this.ensureCircuit(); this.sync(); };
+    $('fFleming').onclick = ()=>FlemingLab.show();
+    document.addEventListener('click', e=>{ if (e.target.closest('[data-openfl]')) FlemingLab.show(); });
+    $('fAng').addEventListener('input', ()=>this.setAngle(+$('fAng').value));
+    document.querySelectorAll('[data-ang]').forEach(b=>b.onclick = ()=>this.setAngle(+b.dataset.ang));
+    $('fI').addEventListener('input', ()=>{ ForceModel.I = +$('fI').value; $('fIVal').textContent = ForceModel.I.toFixed(1)+' A'; });
+    $('fB').addEventListener('input', ()=>{ ForceModel.B = +$('fB').value; $('fBVal').textContent = ForceModel.B.toFixed(2)+' T'; });
+    document.querySelectorAll('[data-pre]').forEach(b=>b.onclick = ()=>this.preset(b.dataset.pre));
+    $('gNext').onclick = ()=>Guided.next(); $('gBack').onclick = ()=>Guided.back(); $('gReplay').onclick = ()=>Guided.replay();
+    $('flClose').onclick = ()=>FlemingLab.hide();
+    $('flModal').addEventListener('click', e=>{ if (e.target.id==='flModal') FlemingLab.hide(); });
+    window.addEventListener('keydown', e=>{ if (e.key==='Escape' && FlemingLab.open) FlemingLab.hide(); });
+    // legend rows for Stage 3
+    $('lgRot').querySelector('svg').innerHTML = '<path d="M14 11a7 5 0 1 1 9 0" fill="none" stroke="#f4f7ff" stroke-width="2.2"/><path d="M19 9l5 3 1-5z" fill="#f4f7ff"/>';
+    this.sync();
+  },
+  ensureCircuit(){ if (!Electrical.on && !ExplodedViewController.active){ Electrical.set(true); UserInterface.toast('Circuit switched ON — forces act only when current flows.'); } },
+  setAngle(deg){
+    if (ExplodedViewController.active) ExplodedViewController.set(false);
+    if (MotorAnimation.state !== 'stopped') MotorAnimation.halt();
+    if (Guided.step) Guided.exit();
+    let r = deg*Math.PI/180; r = Math.atan2(Math.sin(r), Math.cos(r));
+    MotorAnimation.angle = r; MotorAnimation.apply(); CurrentFlow.contact();
+    this.ensureCircuit();
+    if (!ForceViz.flags.forces){ ForceViz.flags.forces = true; ForceViz.flags.torque = true; }
+    this.sync();
+  },
+  preset(k){
+    const [bat, mag] = {A:[false,false], B:[true,false], C:[false,true], D:[true,true]}[k];
+    if (Guided.step) Guided.exit();
+    if (MotorAnimation.state !== 'stopped') MotorAnimation.halt();
+    MagnetPolarity.set(mag); Electrical.reverseBattery(bat);
+    this.ensureCircuit(); ForceViz.flags.forces = true; ForceViz.flags.torque = true; MagneticField.visible = true;
+    this.activePreset = k; Stage2UI.sync(); this.sync();
+    UserInterface.toast(`Experiment ${k}: battery ${bat?'reversed':'normal'}, magnets ${mag?'reversed':'normal'}.`);
+  },
+  sync(){
+    $('fField').classList.toggle('on', MagneticField.visible); $('fCur').classList.toggle('on', CurrentFlow.visible);
+    $('fForce').classList.toggle('on', ForceViz.flags.forces); $('fTorque').classList.toggle('on', ForceViz.flags.torque);
+    const st = Guided.step;
+    $('gStepNo').textContent = st ? `Step ${st} of 6` : '6 steps';
+    $('gText').innerHTML = st ? `<b>${LearningContent.guided[st-1].t}.</b> ${LearningContent.guided[st-1].x}` : 'Follow six short steps from the magnetic field to the rotation.';
+    $('gNext').textContent = st ? (st===6 ? 'Finish' : 'Next') : 'Start';
+    $('gNext').onclick = ()=> st===6 ? Guided.exit() : Guided.next();
+    $('gBack').disabled = st<=1; $('gReplay').disabled = !st;
+    document.querySelectorAll('[data-g]').forEach(d=>d.classList.toggle('on', +d.dataset.g<=st));
+    const cap = $('guideCap'); cap.hidden = !st; if (st) cap.innerHTML = `<span>Step ${st}/6</span> ${LearningContent.guided[st-1].t}`;
+    const sF = ForceViz.flags.forces, sT = ForceViz.flags.torque;
+    $('lgForce').style.display = sF ? '' : 'none'; $('lgTorque').style.display = sT ? '' : 'none';
+    document.querySelectorAll('[data-pre]').forEach(b=>b.classList.toggle('on', b.dataset.pre===this.currentPreset()));
+  },
+  currentPreset(){ return ({'00':'A','10':'B','01':'C','11':'D'})[(Electrical.batteryReversed?'1':'0')+(MagnetPolarity.reversed?'1':'0')]; },
+  /* live numbers, about 8 times a second while the Force Lab tab is open */
+  update(dt){
+    this.acc += dt; if (this.acc < 0.12) return; this.acc = 0;
+    const a = Math.round(ForceModel.alphaDeg()) % 360;
+    if (document.activeElement !== $('fAng')) $('fAng').value = a;
+    $('fAngVal').textContent = a + '°';
+    if (Stage2UI.tab !== 'force') return;
+    const r = ForceViz.last; if (!r) return;
+    const W = S3Util.word, el = $('fRead');
+    if (r.s === 0 && r.gap){ el.innerHTML = `<div class="rhead">At α = ${a}° · brushes on the commutator gap</div><p>At this instant each brush touches <b>both</b> halves of the split ring, so no current flows round the coil: <b>no force on AB or CD, torque = 0</b>. A moment earlier the forces pointed straight through the axle anyway (they lie in the coil’s plane here). Just after this point the current in the coil comes back in the <b>reverse</b> direction, so the torque keeps turning the coil the same way — Stage 4 shows how the commutator does this.</p>`; return; }
+    if (r.s === 0){ el.innerHTML = `<div class="rhead">Circuit OFF</div><p>No current flows, so the coil sides feel no magnetic force and there is no torque. The magnets’ field is still there.</p>`; return; }
+    const side = sd=>{ const f = sd.F.clone().normalize();
+      return `<tr><th>${sd.name}</th><td><span class="ci">${W(sd.L)}</span></td><td><span class="cf">${W(f)}</span></td><td class="num">${sd.Fmag.toFixed(4)} N</td></tr>`; };
+    const mag = Math.abs(r.tz), dirTxt = mag < 1e-7 ? 'none' : (r.tz < 0 ? 'clockwise' : 'anticlockwise');
+    const AB = r.sides[0];
+    el.innerHTML = `<div class="rhead">At α = ${a}° · current ${r.s>0?'A→B→C→D':'D→C→B→A'} · field B ${W(r.Bdir)} (N → S)</div>
+      <table class="rt"><thead><tr><th>Side</th><th>Current I</th><th>Force F</th><th class="num">F = BIL sin θ</th></tr></thead><tbody>${r.sides.map(side).join('')}</tbody></table>
+      <p class="note" style="margin:4px 0 8px">θ = angle between each active side and the field = <b>${Math.round(AB.theta)}°</b> at every coil angle, so F = B × I × L = ${ForceModel.B.toFixed(2)} × ${ForceModel.I.toFixed(1)} × 0.05.</p>
+      <div class="tq"><span class="cq">Torque: ${dirTxt}${mag<1e-7?'':' (seen from the commutator end)'}</span><span class="num">τ = ${mag.toFixed(5)} N·m</span></div>
+      <p class="note" style="margin:4px 0 0">Torque = 2 × F × r × |cos α| — each force times its perpendicular distance from the axle. ${mag<1e-7?'At α = 90° or 270° both forces point straight through the axle, so they cannot turn it.':'Both forces turn the coil the same way.'}</p>
+      <p class="note" style="margin:6px 0 0"><b>Left hand for side AB:</b> first finger ${W(r.Bdir)} (B), second finger ${W(AB.L)} (I) → thumb ${W(AB.F)} (F).</p>`;
+  }
+};
+
+/* =========================================================
+   App bootstrap — renderer, scene, loop
+   ========================================================= */
+function webglOK(){ try{ const c=document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2')||c.getContext('webgl'))); }catch(e){ return false; } }
+function fail(title, msg){ $('loading').innerHTML = `<div class="box"><h2>${title}</h2><p>${msg}</p></div>`; }
+
+if (typeof THREE==='undefined' || !THREE.OrbitControls){ fail('3D engine could not load','Please check the internet connection and reload the page. The simulator needs the Three.js library.'); }
+else if (!webglOK()){ fail('3D graphics (WebGL) are not available','This computer or browser cannot show 3D graphics. Try the latest Google Chrome, turn on <b>Use graphics acceleration</b> in Chrome settings, or update the graphics driver.'); }
+else {
+  const view = $('view');
+  if (THREE.ColorManagement) THREE.ColorManagement.legacyMode = false; // hex colours are sRGB
+  const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true, powerPreference:'high-performance'});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 1.75));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  view.prepend(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  if (THREE.RoomEnvironment){ scene.environment = pmrem.fromScene(new THREE.RoomEnvironment(), 0.04).texture; }
+  pmrem.dispose();
+
+  scene.add(new THREE.HemisphereLight(0xb9d4ff, 0x1a1408, 0.35));
+  const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(6,12,8); key.castShadow = true;
+  key.shadow.mapSize.set(1024,1024); Object.assign(key.shadow.camera,{left:-9,right:9,top:9,bottom:-9,near:1,far:40}); key.shadow.bias=-0.0005; key.shadow.normalBias=0.02;
+  scene.add(key);
+  const rim = new THREE.DirectionalLight(0x6fb8ff, 0.6); rim.position.set(-8,6,-6); scene.add(rim);
+
+  // lab bench
+  const bench = new THREE.Mesh(new THREE.CircleGeometry(22,48), new THREE.MeshStandardMaterial({color:0x0c1630,roughness:.95,metalness:0,envMapIntensity:0.05}));
+  bench.rotation.x = -Math.PI/2; bench.position.y = -0.002; bench.receiveShadow = true; scene.add(bench);
+  const grid = new THREE.GridHelper(36,36,0x2c4a86,0x1b2d55); grid.material.transparent=true; grid.material.opacity=.35; grid.position.y=0.001; scene.add(grid);
+
+  MotorComponents.build(scene);
+  Stage2.build();
+  Stage3.build();
+  CameraController.init(renderer, 1);
+  ComponentSelection.init(renderer.domElement);
+  UserInterface.init();
+  Stage2UI.init();
+  Stage3UI.init();
+
+  const resize = ()=>{ const w=Math.max(1,view.clientWidth), h=Math.max(1,view.clientHeight); renderer.setSize(w,h,false); CameraController.resize(w,h); };
+  const ro = new ResizeObserver(resize); ro.observe(view); window.addEventListener('resize', resize); resize();
+
+  renderer.domElement.addEventListener('webglcontextlost', e=>{ e.preventDefault(); fail('3D view paused','The graphics card reset. Please reload the page.'); $('loading').style.display='flex'; });
+
+  const clock = new THREE.Clock();
+  function loop(){
+    const dt = Math.min(clock.getDelta(), 0.05);
+    Tweens.update(dt);
+    MotorAnimation.update(dt);
+    ComponentSelection.update(dt);
+    Stage2.update(dt);
+    Stage3.update(dt);
+    Stage3UI.update(dt);
+    CameraController.update();
+    renderer.render(scene, CameraController.camera);
+    UserInterface.update();
+    requestAnimationFrame(loop);
+  }
+  $('loading').style.display = 'none';
+  loop();
+
+  // public handle for later stages (fields, current, torque) and testing
+  window.DCMotorLab = {THREE, scene, renderer, MotorGeometry, MotorComponents, MotorAnimation, CameraController, ComponentSelection, ExplodedViewController, UserInterface, LearningContent,
+    Electrical, MagneticField, CurrentFlow, MagnetPolarity, RotationIndicator, Stage2Highlights, Stage2UI, ElectricPaths,
+    ForceModel, ForceViz, FlemingLab, Guided, PhysicsLink, Stage3UI};
+}
+}
+</script>
+<!-- ras-brand: school identity -->
+<style id="ras-brand-style">
+.ras-brand{display:inline-flex!important;align-items:center;gap:10px;flex:none;margin:0 0 10px;padding:0;text-decoration:none;color:inherit;line-height:1.15;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;text-align:left;vertical-align:middle;position:relative;z-index:2}
+.ras-brand img{height:42px;width:auto;flex:none;display:block;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
+.ras-brand .ras-t{display:flex;flex-direction:column;gap:2px;white-space:nowrap}
+.ras-brand b{font-size:14px;font-weight:800;letter-spacing:.01em}
+.ras-brand small{font-size:10.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;opacity:.72}
+.ras-brand.ras-inline{margin:0 6px 0 0}
+.ras-brand.ras-inline img{height:36px}
+.ras-brand.ras-inline b{font-size:13px}
+.ras-brand.ras-inline::after{content:"";width:1px;align-self:stretch;margin-left:6px;background:currentColor;opacity:.18}
+.ras-brand.ras-fixed{position:fixed;z-index:2147483000;margin:0;padding:6px 12px 6px 6px;border-radius:14px;background:rgba(10,16,32,.72);color:#eef2ff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.12);box-shadow:0 10px 26px -12px rgba(0,0,0,.6);pointer-events:none}
+.ras-brand.ras-fixed img{height:34px}
+.ras-brand.ras-fixed b{font-size:12.5px}
+.ras-brand.ras-fixed small{font-size:9.5px}
+.ras-brand.ras-fixed.ras-tl{left:12px;top:12px}.ras-brand.ras-fixed.ras-tr{right:12px;top:12px}
+.ras-brand.ras-fixed.ras-bl{left:12px;bottom:12px}.ras-brand.ras-fixed.ras-br{right:12px;bottom:12px}
+@media (max-width:600px){.ras-brand.ras-fixed .ras-t{display:none}.ras-brand.ras-fixed{padding:4px;border-radius:12px}.ras-brand.ras-fixed img{height:30px}}
+@media (max-width:600px){.ras-brand.ras-inline img{height:28px}.ras-brand.ras-inline b{font-size:11.5px}.ras-brand.ras-inline small{display:none}.ras-brand.ras-inline::after{margin-left:4px}}
+@media (max-width:600px){.app > header:has(> .ras-brand){flex-wrap:wrap}.app > header > .ras-brand{flex-basis:100%}.app > header > .ras-brand::after{display:none}}
+#controls > .ras-brand{display:none!important}
+@media (max-width:760px){#controls > .ras-brand{display:flex!important;margin:0 0 6px}#controls > .ras-brand img{height:28px}}
+html.app-port .ras-brand{margin:0 0 2px;width:auto;flex:0 0 100%;max-width:100%}
+html.app-port :has(> .ras-brand){flex-wrap:wrap}
+html.app-port .ras-brand img{height:30px}
+html.app-port .ras-brand .ras-t{flex-direction:row;align-items:baseline;gap:8px}
+html.app-port .ras-brand b{font-size:13px}
+html.app-port .ras-brand small{font-size:10px}
+html.app-port .ras-brand.ras-inline::after{display:none}
+html.app-lock.app-land.app-narrow .ras-brand~.kicker,html.app-lock.app-land.app-narrow .ras-brand~div .kicker{display:none!important}
+.ras-brand.ras-fixed.ras-plain{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0}
+body.ras-hydro header.sticky.top-0{padding-left:238px!important}
+@media (max-width:760px){body.ras-hydro header.sticky.top-0{padding-left:56px!important}}
+@media print{.ras-brand.ras-fixed{position:absolute}}
+</style>
+<script id="ras-brand">
+(() => {
+  const PLACE = "auto";
+  const LOGO = "data:image/webp;base64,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";
+  function make(cls) {
+    const el = document.createElement('div'); el.className = 'ras-brand ' + cls;
+    el.setAttribute('role', 'img'); el.setAttribute('aria-label', 'Rakesh Academy School, Pilani');
+    el.innerHTML = '<img alt="" src="' + LOGO + '"><span class="ras-t"><b>Rakesh Academy School</b><small>Pilani &middot; Rajasthan</small></span>';
+    return el;
+  }
+  function fixed(corner) { if (document.querySelector('.ras-brand')) return true; document.body.appendChild(make('ras-fixed ras-' + corner)); return true; }
+  function put(spec) {
+    let host = null, before = null;
+    if (spec.startsWith('sel:')) { const t = document.querySelector(spec.slice(4)); if (!t) return false; if (t.querySelector(':scope > .ras-brand')) return true; host = t; before = t.firstChild; }
+    else if (spec.startsWith('before:')) { const t = document.querySelector(spec.slice(7)); if (!t) return false; if (t.previousElementSibling && t.previousElementSibling.classList.contains('ras-brand')) return true; host = t.parentNode; before = t; }
+    else {
+      if (document.querySelector('.ras-brand')) return true;
+      const h = [...document.querySelectorAll('h1')].find(x => x.getClientRects().length) || document.querySelector('h1');
+      if (!h) return false;
+      host = h.parentNode; before = host.firstChild;
+    }
+    const cs = getComputedStyle(host), row = cs.display.includes('flex') && !cs.flexDirection.startsWith('column') || cs.display.includes('grid');
+    const el = make(row ? 'ras-inline' : 'ras-block');
+    host.insertBefore(el, before);
+    if (!row) { el.style.setProperty('display', 'flex', 'important'); el.style.width = 'max-content'; }
+    return true;
+  }
+  function place() {
+    if (PLACE === 'hydro') { document.body.classList.add('ras-hydro'); if (!document.querySelector('.ras-brand')) { const el = make('ras-fixed ras-plain ras-tl'); el.style.top = '10px'; el.style.left = '14px'; document.body.appendChild(el); } return true; }
+    if (PLACE.startsWith('fixed-')) return fixed(PLACE.slice(6));
+    if (PLACE.startsWith('multi:')) { PLACE.slice(6).split('|').forEach(put); return false; }
+    return put(PLACE);
+  }
+  function go() {
+    if (PLACE.startsWith('multi:')) { place(); setInterval(place, 1200); return; }
+    if (place()) return;
+    const mo = new MutationObserver(() => { if (place()) mo.disconnect(); });
+    mo.observe(document.body, { childList: true, subtree: true });
+    setTimeout(() => { mo.disconnect(); if (!document.querySelector('.ras-brand')) fixed('tl'); }, 8000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();
+</script>
+<!-- /ras-brand -->
+</body>
+</html>

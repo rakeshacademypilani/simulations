@@ -1,0 +1,1527 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Data Structure Lab</title>
+<style>
+/* Layout: graph-paper notebook. Header, sticky tab strip, then a two-column lab bench (stage + notes) that stacks on phones. Each stage can go full screen on its own. */
+:root{
+  --paper:#F6F8FC; --grid:rgba(36,87,214,.07); --surface:#FFFFFF; --ink:#18233F; --muted:#5A6684; --line:#C9D2E6;
+  --blue:#2457D6; --blue-soft:#E3EAFB; --hi:#FFD84D; --on-hi:#18233F; --ok:#1E9E62; --ok-soft:#DDF3E8; --bad:#D93B3B; --bad-soft:#FBE3E3;
+  --display:"Familjen Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --paper:#0E1422; --grid:rgba(126,162,255,.06); --surface:#161F33; --ink:#E5EBF8; --muted:#97A3C0; --line:#2D3A57;
+  --blue:#7EA2FF; --blue-soft:#1F2C4D; --hi:#F5C84B; --on-hi:#18233F; --ok:#4CC98D; --ok-soft:#173528; --bad:#FF7272; --bad-soft:#3A1E24; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#0E1422; --grid:rgba(126,162,255,.06); --surface:#161F33; --ink:#E5EBF8; --muted:#97A3C0; --line:#2D3A57;
+  --blue:#7EA2FF; --blue-soft:#1F2C4D; --hi:#F5C84B; --on-hi:#18233F; --ok:#4CC98D; --ok-soft:#173528; --bad:#FF7272; --bad-soft:#3A1E24; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--paper); color:var(--ink); font:16px/1.55 var(--body);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px; padding:0 16px; min-height:100%}
+.wrap{max-width:1180px; margin:0 auto}
+h1,h2,h3{font-family:var(--display); text-wrap:balance; margin:0; line-height:1.15}
+code,.mono{font-family:var(--mono)}
+
+header.top{padding-block:32px 20px; display:flex; flex-wrap:wrap; gap:16px 32px; align-items:flex-end; justify-content:space-between}
+.eyebrow{font-size:.78rem; letter-spacing:.12em; text-transform:uppercase; color:var(--blue); font-weight:700}
+h1{font-size:clamp(2rem,5vw,3.1rem); font-weight:700; letter-spacing:-.02em; margin-top:6px}
+h1 .brace{color:var(--blue); font-family:var(--mono); font-weight:400}
+.lede{color:var(--muted); max-width:58ch; margin:8px 0 0}
+.speed{display:flex; align-items:center; gap:10px; background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:8px 14px}
+.speed label{font-size:.85rem; color:var(--muted)}
+.speed input{accent-color:var(--blue); width:130px}
+.speed output{font-family:var(--mono); font-size:.85rem; min-width:9ch}
+
+nav.tabs{position:sticky; top:env(safe-area-inset-top,0px); z-index:5; background:var(--paper); border-bottom:2px solid var(--ink);
+  display:flex; gap:4px; overflow-x:auto; padding-top:8px; scrollbar-width:thin}
+.tab{font:600 1rem var(--display); border:2px solid transparent; border-bottom:none; background:none; color:var(--muted);
+  padding:10px 16px; border-radius:10px 10px 0 0; cursor:pointer; white-space:nowrap; margin-bottom:-2px}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{background:var(--surface); color:var(--ink); border-color:var(--ink); border-bottom:2px solid var(--surface)}
+.tab .k{font-family:var(--mono); font-size:.75rem; color:var(--blue); margin-left:6px; font-weight:400}
+
+.bench{display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:20px; padding-block:22px 40px}
+@media (max-width:900px){ .bench{grid-template-columns:minmax(0,1fr)} }
+.stage{background:var(--surface); border:2px solid var(--ink); border-radius:14px; padding:20px; min-width:0; display:flex; flex-direction:column; gap:16px}
+.stage-head{display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; justify-content:space-between}
+.stage-head h2{font-size:1.6rem}
+.head-right{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+.rule{font-family:var(--mono); font-size:.85rem; background:var(--blue-soft); color:var(--blue); padding:3px 10px; border-radius:999px}
+.controls{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+.controls input[type=text], .controls input[type=number], .controls select{font:16px var(--mono); padding:9px 12px; border:2px solid var(--line); border-radius:9px;
+  background:var(--paper); color:var(--ink); width:9.5rem}
+.controls input.wide{width:min(16rem,100%)}
+.controls input:focus, .controls select:focus{outline:none; border-color:var(--blue)}
+button.btn{font:700 .95rem var(--body); padding:9px 14px; border-radius:9px; border:2px solid var(--ink); background:var(--surface); color:var(--ink); cursor:pointer;
+  transition:transform .08s, background .15s}
+button.btn:hover:not(:disabled){background:var(--blue-soft)}
+button.btn:active:not(:disabled){transform:translateY(1px)}
+button.btn.primary{background:var(--ink); color:var(--surface)}
+button.btn.primary:hover:not(:disabled){background:var(--blue); border-color:var(--blue)}
+button.btn.ghost{border-color:var(--line); color:var(--muted)}
+button.fs{display:inline-flex; align-items:center; gap:7px; padding:6px 12px; font-size:.88rem; border-color:var(--line)}
+button:disabled, input:disabled, select:disabled{opacity:.45; cursor:not-allowed}
+button:focus-visible, .tab:focus-visible, input:focus-visible, select:focus-visible{outline:3px solid var(--hi); outline-offset:2px}
+.meta{font-family:var(--mono); font-size:.85rem; color:var(--muted)}
+.canvas{border:1px dashed var(--line); border-radius:12px; padding:1.25em; min-height:260px; overflow-x:auto; display:flex; align-items:center; justify-content:center; position:relative; font-size:16px;
+  background:radial-gradient(circle at 50% 40%, var(--blue-soft), transparent 70%)}
+.canvas.flash{animation:flash .7s ease-out}
+@keyframes flash{30%{border-color:var(--bad); box-shadow:inset 0 0 0 3px var(--bad-soft)}}
+
+/* live caption: the step log's latest line, shown on the stage itself */
+.caption{display:flex; gap:12px; align-items:baseline; padding:10px 14px; border-radius:10px; background:var(--paper); border:1px solid var(--line); border-left:4px solid var(--line); min-height:46px}
+.caption .now{font:700 .7rem var(--mono); letter-spacing:.1em; text-transform:uppercase; color:var(--muted); flex:none}
+.caption.ok{border-left-color:var(--ok)} .caption.warn{border-left-color:var(--bad)} .caption.step{border-left-color:var(--hi)}
+.caption b{font-family:var(--mono)}
+
+/* generic cell (sizes in em so full screen can scale the whole canvas) */
+.cell{font:600 1.05em var(--mono); min-width:3.6em; height:2.6em; padding:0 .6em; display:flex; align-items:center; justify-content:center;
+  border:2px solid var(--ink); border-radius:.5em; background:var(--surface); color:var(--ink); box-shadow:3px 3px 0 var(--line)}
+.cell.empty{border:2px dashed var(--line); background:transparent; box-shadow:none}
+.is-active{background:var(--hi)!important; color:var(--on-hi)!important; border-color:var(--on-hi)!important; animation:ring 1.1s ease-out infinite}
+.is-found{background:var(--ok-soft)!important; border-color:var(--ok)!important}
+.is-bad{background:var(--bad-soft)!important; border-color:var(--bad)!important; color:var(--bad)!important}
+@keyframes ring{0%{box-shadow:0 0 0 0 color-mix(in srgb, var(--hi) 85%, transparent)}100%{box-shadow:0 0 0 .7em color-mix(in srgb, var(--hi) 0%, transparent)}}
+
+/* stack */
+.stack-well{display:flex; flex-direction:column-reverse; gap:.4em; border:3px solid var(--ink); border-top:none; border-radius:0 0 .8em .8em; padding:.5em .6em .6em}
+.slot{display:grid; grid-template-columns:1.4em 7.4em 4.6em; align-items:center; gap:.6em}
+.slot .cell{width:100%}
+.idx{font:.75em var(--mono); color:var(--muted); text-align:right}
+.ptr{font:700 .8em var(--mono); color:var(--blue); white-space:nowrap}
+
+/* queue */
+.row{display:flex; align-items:center; gap:.4em; padding:.5em .25em}
+.qcol{display:flex; flex-direction:column; align-items:center; gap:.35em}
+.tagline{font:700 .72em var(--mono); color:var(--blue); height:1.3em; letter-spacing:.04em; white-space:nowrap}
+.qcol .idx{text-align:center}
+.pipe{display:flex; gap:.4em; border-block:3px solid var(--ink); padding:.5em .4em}
+.dir{font:.8em var(--mono); color:var(--muted); padding:0 .4em; white-space:nowrap}
+
+/* linked list */
+.lrow{display:flex; align-items:flex-end; gap:.25em; padding:.5em .25em; flex-wrap:nowrap}
+.lunit{display:flex; align-items:flex-end; gap:.25em}
+.lcol{display:flex; flex-direction:column; align-items:center; gap:.3em}
+.lnode{display:flex; border:2px solid var(--ink); border-radius:.5em; overflow:hidden; background:var(--surface); box-shadow:3px 3px 0 var(--line)}
+.lnode .data{font:600 1.05em var(--mono); padding:.55em .8em; min-width:3em; text-align:center}
+.lnode .next{font:.85em var(--mono); padding:.7em .55em; border-left:2px solid currentColor; color:var(--muted); background:var(--blue-soft)}
+.arrow{font:1.3em var(--mono); color:var(--blue); padding:0 .1em; line-height:2.1}
+.tagpill{font:700 .75em var(--mono); background:var(--ink); color:var(--surface); padding:.35em .6em; border-radius:.4em; margin-bottom:.75em}
+.null{font:700 .85em var(--mono); color:var(--muted); border:2px dashed var(--line); padding:.6em .7em; border-radius:.5em}
+
+/* bst */
+#bst-svg{display:block; margin:0 auto; max-width:none}
+#bst-svg line{stroke:var(--line); stroke-width:2.5}
+#bst-svg line.is-path{stroke:var(--blue); stroke-width:3.5}
+#bst-svg circle.n{fill:var(--surface); stroke:var(--ink); stroke-width:2.5}
+#bst-svg circle.sh{fill:var(--line)}
+#bst-svg circle.ring{fill:none; stroke:var(--hi); stroke-width:3; transform-box:fill-box; transform-origin:center; animation:sring 1.1s ease-out infinite}
+@keyframes sring{from{transform:scale(1); opacity:.95}to{transform:scale(1.8); opacity:0}}
+#bst-svg text{fill:var(--ink); font:600 14px var(--mono); text-anchor:middle; dominant-baseline:central}
+#bst-svg g.is-active circle.n{fill:var(--hi); stroke:var(--on-hi)}
+#bst-svg g.is-active text{fill:var(--on-hi)}
+#bst-svg g.is-path circle.n{fill:var(--blue-soft); stroke:var(--blue)}
+#bst-svg g.is-found circle.n{fill:var(--ok-soft); stroke:var(--ok)}
+#bst-svg g.is-bad circle.n{fill:var(--bad-soft); stroke:var(--bad)}
+#bst-svg text.empty{fill:var(--muted); font:14px var(--body)}
+.out{display:flex; flex-wrap:wrap; gap:6px; align-items:center; min-height:34px}
+.out .chip{font:600 .9rem var(--mono); background:var(--ok-soft); border:1.5px solid var(--ok); border-radius:6px; padding:3px 9px}
+.out .lbl{font-size:.85rem; color:var(--muted); margin-right:4px}
+
+/* sorting */
+.bars{display:flex; align-items:flex-end; gap:.4em; height:15em; width:100%; padding-top:1.4em}
+.bar{flex:1; min-width:1.1em; background:var(--blue-soft); border:2px solid var(--blue); border-radius:.4em .4em .15em .15em; position:relative}
+.bar span{position:absolute; top:-1.4em; left:50%; transform:translateX(-50%); font:600 .8em var(--mono); color:var(--ink)}
+.bar.cmp{background:var(--hi); border-color:var(--on-hi)}
+.bar.swap{background:var(--bad-soft); border-color:var(--bad)}
+.bar.done{background:var(--ok-soft); border-color:var(--ok)}
+.bar.key{background:var(--blue); border-color:var(--blue)}
+.legend{display:flex; flex-wrap:wrap; gap:6px 16px; font-size:.85rem; color:var(--muted)}
+.legend i{display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:6px; vertical-align:-1px; border:2px solid}
+.counters{display:flex; gap:20px; flex-wrap:wrap}
+.counter{font-family:var(--mono)}
+.counter b{font-size:1.4rem; font-variant-numeric:tabular-nums}
+.counter small{display:block; color:var(--muted); font-family:var(--body)}
+
+/* one simulator in full screen */
+.stage:fullscreen{border:none; border-radius:0; padding:24px clamp(16px,4vw,48px); overflow-y:auto; background:var(--surface)}
+.stage:fullscreen .canvas{flex:1; font-size:clamp(18px, 2.6vh, 30px); min-height:50vh}
+.stage:fullscreen .caption{font-size:1.2rem; min-height:58px}
+.stage:fullscreen .stage-head h2{font-size:2rem}
+.stage:fullscreen .bars{height:55vh}
+.stage:fullscreen #bst-svg{width:100%; height:100%; max-height:62vh}
+.stage::backdrop{background:var(--surface)}
+
+/* notes column */
+.notes{display:flex; flex-direction:column; gap:16px; min-width:0}
+.card{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:16px 18px; min-width:0}
+.card h3{font-size:1.05rem; margin-bottom:8px}
+.card p{margin:0 0 8px}
+.card ul{margin:0; padding-left:1.1em}
+.card li{margin-bottom:4px}
+table.cx{width:100%; border-collapse:collapse; font-size:.9rem}
+table.cx th, table.cx td{text-align:left; padding:6px 4px; border-bottom:1px solid var(--line)}
+table.cx th{font-size:.72rem; text-transform:uppercase; letter-spacing:.08em; color:var(--muted)}
+table.cx td.o{font-family:var(--mono); white-space:nowrap}
+pre.snip{font:.82rem/1.5 var(--mono); background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin:8px 0 0; overflow-x:auto}
+.log{list-style:none; margin:0; padding:0; max-height:260px; overflow-y:auto; font-size:.9rem}
+.log li{padding:7px 0 7px 12px; border-left:3px solid var(--line); margin-bottom:4px}
+.log li.ok{border-color:var(--ok)}
+.log li.warn{border-color:var(--bad); color:var(--bad)}
+.log li.step{border-color:var(--hi)}
+.log li b{font-family:var(--mono)}
+
+/* linked list: singly/doubly switch + memory view */
+.canvas{justify-content:safe center}
+#list-canvas{font-size:14px; padding-inline:.6em}
+.seg{display:inline-flex; border:2px solid var(--ink); border-radius:10px; overflow:hidden}
+.seg .btn{border:none; border-radius:0}
+.seg .btn.on{background:var(--ink); color:var(--surface)}
+.lnode .prev{font:.8em var(--mono); padding:.7em .5em; border-right:2px solid currentColor; color:var(--muted); background:var(--blue-soft)}
+.lnode .next{font-size:.8em}
+.addr{font:.72em var(--mono); color:var(--muted); height:1.4em; white-space:nowrap}
+.tagpill small{display:block; font-weight:400; opacity:.85; margin-top:2px}
+.memwrap{border:1px solid var(--line); border-radius:12px; padding:12px; background:var(--paper)}
+.memhead{display:flex; flex-wrap:wrap; gap:4px 12px; align-items:baseline; margin-bottom:10px}
+.memhead h3{font-size:1rem}
+.mem{display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:6px}
+.mc{border:1.5px solid var(--line); border-radius:8px; padding:5px 6px; min-height:64px; font:.72rem var(--mono); background:var(--surface); display:flex; flex-direction:column; gap:1px; position:relative; min-width:0}
+.mc .ad{color:var(--muted); font-size:.68rem}
+.mc .v{font-size:1rem; font-weight:700; color:var(--ink)}
+.mc .p{color:var(--blue); font-size:.64rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.mc.free{color:var(--muted); border-style:dashed; background:transparent}
+.mc.other{background:repeating-linear-gradient(45deg,var(--paper),var(--paper) 5px,var(--line) 5px,var(--line) 6px); color:var(--muted)}
+.mc.node{border:2px solid var(--blue)}
+.mc .badge{position:absolute; top:-9px; right:4px; font:700 .6rem var(--mono); background:var(--ink); color:var(--surface); padding:1px 5px; border-radius:4px}
+@media (max-width:640px){ .mem{grid-template-columns:repeat(4,minmax(0,1fr))} }
+
+/* graphs + recursion tree (shared SVG look) */
+#g-svg, #rec-svg{display:block; width:100%; height:auto; max-height:460px}
+.gsvg line{stroke:var(--line); stroke-width:3}
+.gsvg line.tree{stroke:var(--blue); stroke-width:4}
+.gsvg line.path{stroke:var(--ok); stroke-width:7}
+.gsvg .n{fill:var(--surface); stroke:var(--ink); stroke-width:2.5}
+.gsvg .sh{fill:var(--line)}
+.gsvg text{fill:var(--ink); font:700 16px var(--mono); text-anchor:middle; dominant-baseline:central}
+.gsvg g.node{cursor:pointer}
+.gsvg g.node:focus{outline:none}
+.gsvg g.node:focus-visible .n{stroke:var(--hi); stroke-width:4}
+.gsvg g.frontier .n{fill:var(--blue-soft); stroke:var(--blue)}
+.gsvg g.done .n{fill:var(--ok-soft); stroke:var(--ok)}
+.gsvg g.cur .n{fill:var(--hi); stroke:var(--on-hi)}
+.gsvg g.cur text{fill:var(--on-hi)}
+.gsvg g.bad .n{fill:var(--bad-soft); stroke:var(--bad)}
+.gsvg g.sel .n{stroke:var(--bad); stroke-width:4; stroke-dasharray:6 4}
+.gsvg text.tagS{font:700 11px var(--mono); fill:var(--blue)}
+.gsvg text.tagT{font:700 11px var(--mono); fill:var(--bad)}
+.gsvg text.lbl{font:600 13px var(--mono)}
+.gsvg text.val{font:700 13px var(--mono); fill:var(--ok); paint-order:stroke; stroke:var(--surface); stroke-width:5px}
+.gsvg text.empty{fill:var(--muted); font:15px var(--body)}
+.gsvg .hbase, .gsvg .hpeg{fill:var(--muted)}
+.gsvg .disk{stroke:var(--ink); stroke-width:2}
+.gsvg .disk.moved{stroke:var(--on-hi); stroke-width:3.5}
+.gsvg .d1{fill:#F5C84B} .gsvg .d2{fill:#4CC98D} .gsvg .d3{fill:#7EA2FF} .gsvg .d4{fill:#FF8A8A}
+.gsvg text.dl{fill:#18233F; font:700 12px var(--mono)}
+.dsrow{display:flex; flex-wrap:wrap; align-items:center; gap:8px; min-height:2.6em}
+.dsrow .lbl{font:700 .8rem var(--mono); color:var(--blue); min-width:11em}
+.dsrow .cell{min-width:2.6em; height:2.2em}
+.adj{font:.9rem/1.75 var(--mono)}
+.adj div{padding:0 6px; border-radius:5px}
+.adj div.cur{background:var(--hi); color:var(--on-hi)}
+.chk2{display:inline-flex; gap:7px; align-items:center; font-size:.92rem; color:var(--muted); cursor:pointer}
+.chk2 input{width:17px; height:17px; accent-color:var(--bad)}
+.recgrid{display:grid; grid-template-columns:minmax(190px,260px) minmax(0,1fr); gap:18px; width:100%; align-items:start}
+#rec-canvas{container-type:inline-size}
+@container (max-width:720px){ .recgrid{grid-template-columns:1fr} }
+.recgrid h4{margin:0 0 8px; font:700 .72rem var(--mono); letter-spacing:.1em; text-transform:uppercase; color:var(--muted)}
+.cstack{display:flex; flex-direction:column-reverse; gap:.35em; border:3px solid var(--ink); border-top:none; border-radius:0 0 .8em .8em; padding:.5em; min-height:9em}
+.frame{border:2px solid var(--ink); border-radius:.5em; background:var(--surface); padding:.35em .6em; box-shadow:3px 3px 0 var(--line)}
+.frame b{font:700 .92em var(--mono); display:block}
+.frame small{display:block; font-size:.76em; color:var(--muted); line-height:1.35}
+.frame.wait{background:var(--blue-soft); border-color:var(--blue)}
+.frame.is-active small, .frame.is-found small, .frame.is-bad small{color:inherit}
+.stage:fullscreen #g-svg, .stage:fullscreen #rec-svg{max-height:60vh}
+
+@media (prefers-reduced-motion: reduce){ *{animation:none!important; transition:none!important} }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow">Computer Science</div>
+      <h1><span class="brace">{</span> Data Structure Lab <span class="brace">}</span></h1>
+      <p class="lede">Push, pop, insert and search, then watch each data structure change one step at a time. Use the full screen button on any simulator to present it in class.</p>
+    </div>
+    <div id="speed-home">
+      <div class="speed" id="speed-box">
+        <label for="speed">Speed</label>
+        <input id="speed" type="range" min="1" max="5" value="3" data-keep="1">
+        <output id="speed-out">Medium</output>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Data structures">
+    <button class="tab" role="tab" data-tab="stack" id="tab-stack">Stack<span class="k">LIFO</span></button>
+    <button class="tab" role="tab" data-tab="queue" id="tab-queue">Queue<span class="k">FIFO</span></button>
+    <button class="tab" role="tab" data-tab="list" id="tab-list">Linked List<span class="k">nodes</span></button>
+    <button class="tab" role="tab" data-tab="bst" id="tab-bst">Binary Search Tree<span class="k">BST</span></button>
+    <button class="tab" role="tab" data-tab="sort" id="tab-sort">Sorting<span class="k">O(n²)</span></button>
+    <button class="tab" role="tab" data-tab="graph" id="tab-graph">Graphs<span class="k">BFS·DFS</span></button>
+    <button class="tab" role="tab" data-tab="rec" id="tab-rec">Recursion<span class="k">call stack</span></button>
+  </nav>
+
+  <!-- STACK -->
+  <section class="bench" id="panel-stack" role="tabpanel" aria-labelledby="tab-stack">
+    <div class="stage">
+      <div class="stage-head"><h2>Stack</h2><div class="head-right"><span class="rule">Last In, First Out</span><span class="speed-slot"></span><button class="btn fs" data-keep="1" type="button"></button></div></div>
+      <div class="controls">
+        <input id="stack-in" type="number" placeholder="Value" aria-label="Value to push">
+        <button class="btn primary" id="stack-push">Push</button>
+        <button class="btn" id="stack-pop">Pop</button>
+        <button class="btn" id="stack-peek">Peek</button>
+        <button class="btn ghost" id="stack-clear">Clear</button>
+      </div>
+      <div class="canvas" id="stack-canvas"><div class="stack-well" id="stack-well" data-enter="drop"></div></div>
+      <div class="caption" id="cap-stack" aria-live="polite"></div>
+      <div class="meta" id="stack-meta"></div>
+    </div>
+    <aside class="notes">
+      <div class="card"><h3>Step log</h3><ul class="log" id="log-stack"></ul></div>
+      <div class="card">
+        <h3>What is a stack?</h3>
+        <p>A linear structure where items are added and removed from one end only, called the <b>top</b>. The last item pushed is the first one popped.</p>
+        <ul><li>A pile of plates in the school canteen</li><li>The Undo button in a text editor</li><li>The browser's Back button</li></ul>
+      </div>
+      <div class="card">
+        <h3>Time complexity</h3>
+        <table class="cx"><tr><th>Operation</th><th>Cost</th></tr>
+          <tr><td>Push</td><td class="o">O(1)</td></tr><tr><td>Pop</td><td class="o">O(1)</td></tr><tr><td>Peek</td><td class="o">O(1)</td></tr></table>
+        <p style="margin-top:10px"><b>Overflow</b>: pushing onto a full stack. <b>Underflow</b>: popping an empty stack. This stack holds 8 items so you can try both.</p>
+        <pre class="snip">stack = []
+stack.append(25)   # push
+top = stack[-1]    # peek
+stack.pop()        # pop</pre>
+      </div>
+    </aside>
+  </section>
+
+  <!-- QUEUE -->
+  <section class="bench" id="panel-queue" role="tabpanel" aria-labelledby="tab-queue" hidden>
+    <div class="stage">
+      <div class="stage-head"><h2>Queue</h2><div class="head-right"><span class="rule">First In, First Out</span><span class="speed-slot"></span><button class="btn fs" data-keep="1" type="button"></button></div></div>
+      <div class="controls">
+        <input id="queue-in" type="number" placeholder="Value" aria-label="Value to enqueue">
+        <button class="btn primary" id="queue-enq">Enqueue</button>
+        <button class="btn" id="queue-deq">Dequeue</button>
+        <button class="btn" id="queue-peek">Peek front</button>
+        <button class="btn ghost" id="queue-clear">Clear</button>
+      </div>
+      <div class="canvas" id="queue-canvas"><div class="row" id="queue-row" data-enter="right"></div></div>
+      <div class="caption" id="cap-queue" aria-live="polite"></div>
+      <div class="meta" id="queue-meta"></div>
+    </div>
+    <aside class="notes">
+      <div class="card"><h3>Step log</h3><ul class="log" id="log-queue"></ul></div>
+      <div class="card">
+        <h3>What is a queue?</h3>
+        <p>Items join at the <b>rear</b> and leave from the <b>front</b>, so the first item in is the first one served.</p>
+        <ul><li>Students lining up at the fee counter</li><li>Print jobs waiting for the lab printer</li><li>Keystrokes waiting to be processed</li></ul>
+      </div>
+      <div class="card">
+        <h3>Time complexity</h3>
+        <table class="cx"><tr><th>Operation</th><th>Cost</th></tr>
+          <tr><td>Enqueue</td><td class="o">O(1)</td></tr><tr><td>Dequeue</td><td class="o">O(1)*</td></tr><tr><td>Peek</td><td class="o">O(1)</td></tr></table>
+        <p style="margin-top:10px">*With <code>collections.deque</code>. Using <code>list.pop(0)</code> costs O(n) because every item shifts forward, as you can see in the animation.</p>
+        <pre class="snip">from collections import deque
+q = deque()
+q.append(5)      # enqueue
+q.popleft()      # dequeue</pre>
+      </div>
+    </aside>
+  </section>
+
+  <!-- LINKED LIST -->
+  <section class="bench" id="panel-list" role="tabpanel" aria-labelledby="tab-list" hidden>
+    <div class="stage">
+      <div class="stage-head"><h2 id="list-title">Singly Linked List</h2><div class="head-right"><span class="rule" id="list-rule">data | next →</span><span class="speed-slot"></span><button class="btn fs" data-keep="1" type="button"></button></div></div>
+      <div class="controls">
+        <div class="seg" role="group" aria-label="Type of linked list"><button class="btn segb on" data-kind="single" aria-pressed="true">Singly linked</button><button class="btn segb" data-kind="double" aria-pressed="false">Doubly linked</button></div>
+      </div>
+      <div class="controls">
+        <input id="list-in" type="number" placeholder="Value" aria-label="Linked list value">
+        <button class="btn primary" id="list-head">Insert at head</button>
+        <button class="btn" id="list-tail">Insert at tail</button>
+        <button class="btn" id="list-search">Search</button>
+        <button class="btn" id="list-del">Delete</button>
+        <button class="btn" id="list-rev">Reverse</button>
+        <button class="btn" id="list-back" hidden>Traverse backward</button>
+        <button class="btn ghost" id="list-clear">Clear</button>
+      </div>
+      <div class="canvas" id="list-canvas"><div class="lrow" id="list-row" data-enter="drop"></div></div>
+      <div class="caption" id="cap-list" aria-live="polite"></div>
+      <div class="memwrap">
+        <div class="memhead"><h3>Inside the memory (RAM)</h3><span class="meta">32 memory blocks, 16 bytes apart. Striped blocks hold other programs' data, so each new node goes wherever a block happens to be free. In each node: → is the next address, ← the prev address.</span></div>
+        <div class="mem" id="list-mem"></div>
+      </div>
+      <div class="meta" id="list-meta"></div>
+    </div>
+    <aside class="notes">
+      <div class="card"><h3>Step log</h3><ul class="log" id="log-list"></ul></div>
+      <div class="card">
+        <h3>What is a linked list?</h3>
+        <p>A chain of <b>nodes</b>. Each node stores its data and the <b>memory address</b> of the next node (a pointer). HEAD holds the address of the first node, and the last node's next is <code>NULL</code>, meaning "no address".</p>
+        <p>Unlike an array, the nodes are not stored side by side. Each one sits wherever memory was free, so the only way through the list is to follow the addresses one by one. Compare the chain above with the memory below.</p>
+      </div>
+      <div class="card">
+        <h3>Singly vs doubly</h3>
+        <p>A <b>doubly</b> linked list also stores <b>prev</b>, the address of the node before it, plus a <b>TAIL</b> pointer to the last node. It costs one more address per node, but it can be walked in both directions and adding at the end is instant.</p>
+        <ul><li>Browser Back and Forward buttons</li><li>Previous and next song in a playlist</li></ul>
+      </div>
+      <div class="card">
+        <h3>Time complexity</h3>
+        <table class="cx"><tr><th>Operation</th><th>Singly</th><th>Doubly</th></tr>
+          <tr><td>Insert at head</td><td class="o">O(1)</td><td class="o">O(1)</td></tr>
+          <tr><td>Insert at tail</td><td class="o">O(n)</td><td class="o">O(1)</td></tr>
+          <tr><td>Search</td><td class="o">O(n)</td><td class="o">O(n)</td></tr>
+          <tr><td>Delete by value</td><td class="o">O(n)</td><td class="o">O(n)</td></tr>
+          <tr><td>Walk backward</td><td>not possible</td><td class="o">O(n)</td></tr>
+          <tr><td>Addresses per node</td><td class="o">1</td><td class="o">2</td></tr></table>
+        <p style="margin-top:10px">This singly list keeps no tail pointer, so adding at the tail walks the whole list. Watch the <code>cur</code> marker move.</p>
+      </div>
+    </aside>
+  </section>
+
+  <!-- BST -->
+  <section class="bench" id="panel-bst" role="tabpanel" aria-labelledby="tab-bst" hidden>
+    <div class="stage">
+      <div class="stage-head"><h2>Binary Search Tree</h2><div class="head-right"><span class="rule">left &lt; node &lt; right</span><span class="speed-slot"></span><button class="btn fs" data-keep="1" type="button"></button></div></div>
+      <div class="controls">
+        <input id="bst-in" type="number" placeholder="Value" aria-label="Tree value">
+        <button class="btn primary" id="bst-ins">Insert</button>
+        <button class="btn" id="bst-find">Search</button>
+        <button class="btn" id="bst-del">Delete</button>
+        <button class="btn ghost" id="bst-rand">Random tree</button>
+        <button class="btn ghost" id="bst-clear">Clear</button>
+      </div>
+      <div class="controls">
+        <span class="meta">Traverse:</span>
+        <button class="btn" data-trav="in">Inorder</button>
+        <button class="btn" data-trav="pre">Preorder</button>
+        <button class="btn" data-trav="post">Postorder</button>
+        <button class="btn" data-trav="level">Level order</button>
+      </div>
+      <div class="canvas" id="bst-canvas"><svg id="bst-svg" role="img" aria-label="Binary search tree diagram"></svg></div>
+      <div class="caption" id="cap-bst" aria-live="polite"></div>
+      <div class="out" id="bst-out"><span class="lbl">Traversal output appears here.</span></div>
+      <div class="meta" id="bst-meta"></div>
+    </div>
+    <aside class="notes">
+      <div class="card"><h3>Step log</h3><ul class="log" id="log-bst"></ul></div>
+      <div class="card">
+        <h3>What is a BST?</h3>
+        <p>A binary tree where every value in a node's left subtree is smaller, and every value in its right subtree is larger. Each comparison discards half of the remaining tree.</p>
+        <ul><li><b>Inorder</b> (L, N, R) prints values in sorted order</li><li><b>Preorder</b> (N, L, R) copies a tree</li><li><b>Postorder</b> (L, R, N) deletes a tree safely</li></ul>
+      </div>
+      <div class="card">
+        <h3>Time complexity</h3>
+        <table class="cx"><tr><th>Operation</th><th>Average</th><th>Worst</th></tr>
+          <tr><td>Search</td><td class="o">O(log n)</td><td class="o">O(n)</td></tr><tr><td>Insert</td><td class="o">O(log n)</td><td class="o">O(n)</td></tr>
+          <tr><td>Delete</td><td class="o">O(log n)</td><td class="o">O(n)</td></tr></table>
+        <p style="margin-top:10px">Worst case happens when values arrive already sorted. Try inserting 10, 20, 30, 40 into an empty tree to see it turn into a line.</p>
+      </div>
+    </aside>
+  </section>
+
+  <!-- SORTING -->
+  <section class="bench" id="panel-sort" role="tabpanel" aria-labelledby="tab-sort" hidden>
+    <div class="stage">
+      <div class="stage-head"><h2>Sorting an Array</h2><div class="head-right"><span class="rule" id="sort-rule">Bubble sort</span><span class="speed-slot"></span><button class="btn fs" data-keep="1" type="button"></button></div></div>
+      <div class="controls">
+        <select id="sort-algo" aria-label="Sorting algorithm">
+          <option value="bubble">Bubble sort</option><option value="selection">Selection sort</option><option value="insertion">Insertion sort</option>
+        </select>
+        <button class="btn primary" id="sort-run">Sort</button>
+        <button class="btn" id="sort-stop" data-keep="1" disabled>Stop</button>
+        <button class="btn ghost" id="sort-shuffle">New random array</button>
+      </div>
+      <div class="controls">
+        <input id="sort-in" class="wide" type="text" placeholder="e.g. 42, 7, 19, 3, 88" aria-label="Custom array values">
+        <button class="btn" id="sort-load">Load values</button>
+      </div>
+      <div class="canvas" style="align-items:flex-end"><div class="bars" id="bars"></div></div>
+      <div class="caption" id="cap-sort" aria-live="polite"></div>
+      <div class="legend"><span><i style="background:var(--hi);border-color:var(--on-hi)"></i>Comparing</span><span><i style="background:var(--bad-soft);border-color:var(--bad)"></i>Swapping / shifting</span><span><i style="background:var(--blue);border-color:var(--blue)"></i>Key / minimum</span><span><i style="background:var(--ok-soft);border-color:var(--ok)"></i>In final place</span></div>
+      <div class="counters"><div class="counter"><b id="c-cmp">0</b><small>comparisons</small></div><div class="counter"><b id="c-swp">0</b><small>swaps / shifts</small></div><div class="counter"><b id="c-pass">0</b><small>passes</small></div></div>
+    </div>
+    <aside class="notes">
+      <div class="card"><h3>Step log</h3><ul class="log" id="log-sort"></ul></div>
+      <div class="card">
+        <h3>How each algorithm works</h3>
+        <ul><li><b>Bubble</b>: compare neighbours and swap if out of order. The largest value bubbles to the end each pass.</li>
+          <li><b>Selection</b>: find the smallest remaining value and swap it into the next position.</li>
+          <li><b>Insertion</b>: take the next value and shift larger values right until it fits, like sorting playing cards in your hand.</li></ul>
+      </div>
+      <div class="card">
+        <h3>Time complexity</h3>
+        <table class="cx"><tr><th>Algorithm</th><th>Best</th><th>Worst</th><th>Stable</th></tr>
+          <tr><td>Bubble</td><td class="o">O(n)</td><td class="o">O(n²)</td><td>Yes</td></tr>
+          <tr><td>Selection</td><td class="o">O(n²)</td><td class="o">O(n²)</td><td>No</td></tr>
+          <tr><td>Insertion</td><td class="o">O(n)</td><td class="o">O(n²)</td><td>Yes</td></tr></table>
+        <p style="margin-top:10px">Run all three on the same array and compare the counters.</p>
+      </div>
+    </aside>
+  </section>
+
+  <!-- GRAPHS -->
+  <section class="bench" id="panel-graph" role="tabpanel" aria-labelledby="tab-graph" hidden>
+    <div class="stage">
+      <div class="stage-head"><h2>Graph</h2><div class="head-right"><span class="rule">vertices + edges</span><span class="speed-slot"></span><button class="btn fs" data-keep="1" type="button"></button></div></div>
+      <div class="controls">
+        <select id="g-preset" aria-label="Example graph"><option value="city">Town map</option><option value="tree">Tree shape</option><option value="islands">Two islands</option></select>
+        <label class="meta" for="g-start">Start</label><select id="g-start" style="width:5.5rem"></select>
+        <label class="meta" for="g-target">Target</label><select id="g-target" style="width:5.5rem"></select>
+      </div>
+      <div class="controls">
+        <button class="btn primary" id="g-bfs">BFS</button>
+        <button class="btn primary" id="g-dfs">DFS</button>
+        <button class="btn" id="g-path">Shortest path</button>
+        <button class="btn" id="g-edit" aria-pressed="false">Edit edges</button>
+        <button class="btn ghost" id="g-reset">Reset colours</button>
+      </div>
+      <div class="canvas" id="g-canvas"><svg id="g-svg" class="gsvg" viewBox="0 0 640 380" role="img" aria-label="Graph of vertices joined by edges"></svg></div>
+      <div class="caption" id="cap-graph" aria-live="polite"></div>
+      <div class="dsrow" id="g-ds"></div>
+      <div class="out" id="g-out"></div>
+      <div class="legend"><span><i style="background:var(--hi);border-color:var(--on-hi)"></i>Visiting now</span><span><i style="background:var(--blue-soft);border-color:var(--blue)"></i>Waiting in queue / stack</span><span><i style="background:var(--ok-soft);border-color:var(--ok)"></i>Visited</span><span><i style="background:var(--blue);border-color:var(--blue)"></i>Edge used to reach a vertex</span><span><i style="background:var(--ok);border-color:var(--ok)"></i>Shortest path</span></div>
+      <div class="meta" id="g-meta"></div>
+    </div>
+    <aside class="notes">
+      <div class="card"><h3>Step log</h3><ul class="log" id="log-graph"></ul></div>
+      <div class="card">
+        <h3>Adjacency list</h3>
+        <p class="meta">How the computer stores this graph: every vertex keeps a list of its neighbours.</p>
+        <div class="adj" id="g-adj"></div>
+      </div>
+      <div class="card">
+        <h3>What is a graph?</h3>
+        <p>A set of <b>vertices</b> (points) joined by <b>edges</b> (links). Unlike a tree, a graph can contain loops, and some parts may not be connected at all.</p>
+        <ul><li>Roads between towns</li><li>Friends on a social network</li><li>Web pages linking to each other</li></ul>
+        <p style="margin-top:8px">Click a vertex to make it the start. Turn on <b>Edit edges</b>, then click two vertices to add or remove the road between them.</p>
+      </div>
+      <div class="card">
+        <h3>BFS vs DFS</h3>
+        <ul><li><b>BFS</b> (breadth-first) uses a <b>queue</b>. It visits every vertex 1 edge away, then 2 edges away, and so on, which is why it finds the route with the fewest edges.</li>
+          <li><b>DFS</b> (depth-first) uses a <b>stack</b>. It follows one path as deep as it can, then backtracks.</li></ul>
+        <table class="cx" style="margin-top:8px"><tr><th>Algorithm</th><th>Time</th></tr><tr><td>BFS</td><td class="o">O(V + E)</td></tr><tr><td>DFS</td><td class="o">O(V + E)</td></tr></table>
+        <p style="margin-top:10px">V is the number of vertices and E the number of edges. Map apps use variations of Dijkstra's algorithm, a cousin of BFS that also adds up road lengths.</p>
+      </div>
+    </aside>
+  </section>
+
+  <!-- RECURSION -->
+  <section class="bench" id="panel-rec" role="tabpanel" aria-labelledby="tab-rec" hidden>
+    <div class="stage">
+      <div class="stage-head"><h2>Recursion</h2><div class="head-right"><span class="rule">a function that calls itself</span><span class="speed-slot"></span><button class="btn fs" data-keep="1" type="button"></button></div></div>
+      <div class="controls">
+        <select id="rec-fn" aria-label="Recursive function" style="width:13rem"><option value="fact">Factorial: fact(n)</option><option value="fib">Fibonacci: fib(n)</option><option value="hanoi">Tower of Hanoi</option></select>
+        <label class="meta" for="rec-n">n =</label><input id="rec-n" type="number" min="1" max="8" value="4" style="width:5rem">
+        <button class="btn primary" id="rec-run">Run</button>
+        <button class="btn" id="rec-stop" data-keep="1" disabled>Stop</button>
+        <label class="chk2" id="rec-nobase-box"><input type="checkbox" id="rec-nobase"> Forget the base case</label>
+      </div>
+      <div class="canvas" id="rec-canvas" style="align-items:flex-start">
+        <div class="recgrid">
+          <div><h4>Call stack</h4><div class="cstack" id="rec-stack" data-enter="drop"></div></div>
+          <div><h4 id="rec-view-title">Every call made (recursion tree)</h4><svg id="rec-svg" class="gsvg" role="img" aria-label="Recursion diagram"></svg></div>
+        </div>
+      </div>
+      <div class="caption" id="cap-rec" aria-live="polite"></div>
+      <div class="counters"><div class="counter"><b id="r-calls">0</b><small>calls made</small></div><div class="counter"><b id="r-depth">0</b><small>frames on the stack now</small></div><div class="counter"><b id="r-max">0</b><small>deepest the stack got</small></div><div class="counter" id="r-moves-box" hidden><b id="r-moves">0</b><small>disk moves</small></div></div>
+    </div>
+    <aside class="notes">
+      <div class="card"><h3>Step log</h3><ul class="log" id="log-rec"></ul></div>
+      <div class="card">
+        <h3>What is recursion?</h3>
+        <p>A recursive function solves a problem by calling <b>itself</b> on a smaller version of the same problem. It needs two parts:</p>
+        <ul><li><b>Base case</b>: a small problem it answers directly, which stops the calls.</li><li><b>Recursive case</b>: a call to itself that moves closer to the base case.</li></ul>
+        <p style="margin-top:8px">Every call gets its own <b>frame</b> on the <b>call stack</b>, holding its own copy of n. When a call returns, its frame is popped. It is the same Last In, First Out stack as in the Stack tab.</p>
+      </div>
+      <div class="card"><h3>The code</h3><pre class="snip" id="rec-code"></pre></div>
+      <div class="card"><h3>How much work?</h3><div id="rec-cost"></div></div>
+    </aside>
+  </section>
+</div>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const DELAYS = [1300, 900, 600, 380, 200];
+const SPEED_NAMES = ['Very slow', 'Slow', 'Medium', 'Fast', 'Very fast'];
+const speedEl = $('#speed');
+speedEl.addEventListener('input', () => $('#speed-out').textContent = SPEED_NAMES[speedEl.value - 1]);
+const delay = () => DELAYS[speedEl.value - 1];
+const wait = (mult = 1) => new Promise(r => setTimeout(r, delay() * mult));
+const dur = () => Math.round(Math.min(560, Math.max(180, delay() * 0.6)));
+
+/* ---------- Motion helpers ---------- */
+let uid = 0;
+const item = v => ({ id: ++uid, v });
+const ENTER = {
+  drop: [{ transform: 'translateY(-2.5em) scale(.85)', opacity: 0 }, { transform: 'none', opacity: 1 }],
+  right: [{ transform: 'translateX(3em) scale(.85)', opacity: 0 }, { transform: 'none', opacity: 1 }],
+  pop: [{ transform: 'scale(.4)', opacity: 0 }, { transform: 'none', opacity: 1 }]
+};
+const EXIT = {
+  up: [{ transform: 'none', opacity: 1 }, { transform: 'translateY(-3em) scale(.9)', opacity: 0 }],
+  left: [{ transform: 'none', opacity: 1 }, { transform: 'translateX(-3em) scale(.9)', opacity: 0 }],
+  down: [{ transform: 'none', opacity: 1 }, { transform: 'translateY(2.5em) scale(.8)', opacity: 0 }]
+};
+// FLIP: remember where keyed elements were, re-render, then glide each one from its old spot to its new one.
+function flip(container, render) {
+  const before = new Map();
+  container.querySelectorAll('[data-k]').forEach(el => before.set(el.dataset.k, el.getBoundingClientRect()));
+  render();
+  if (REDUCE) return;
+  const enter = ENTER[container.dataset.enter || 'pop'];
+  container.querySelectorAll('[data-k]').forEach(el => {
+    const b = before.get(el.dataset.k);
+    if (!b) { el.animate(enter, { duration: dur() + 120, easing: 'cubic-bezier(.34,1.45,.64,1)' }); return; }
+    const a = el.getBoundingClientRect();
+    const dx = b.left - a.left, dy = b.top - a.top;
+    if (Math.abs(dx) > .5 || Math.abs(dy) > .5)
+      el.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: dur(), easing: 'cubic-bezier(.22,.9,.3,1)' });
+  });
+}
+function exitEl(el, dir) {
+  if (!el || REDUCE) return Promise.resolve();
+  return el.animate(EXIT[dir], { duration: dur(), easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' }).finished;
+}
+function flash(el) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+
+/* ---------- Log + live caption ---------- */
+function log(id, msg, kind = '') {
+  const ul = $('#log-' + id);
+  const li = document.createElement('li');
+  li.className = kind; li.innerHTML = msg;
+  ul.prepend(li);
+  while (ul.children.length > 40) ul.lastChild.remove();
+  const cap = $('#cap-' + id);
+  cap.className = 'caption ' + kind;
+  cap.innerHTML = `<span class="now">Now</span><span>${msg}</span>`;
+  if (!REDUCE) cap.lastChild.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' });
+}
+function readNum(inputId, logId) {
+  const el = $('#' + inputId), raw = el.value.trim();
+  if (raw === '') { log(logId, 'Type a number in the box first.', 'warn'); el.focus(); return null; }
+  const n = Number(raw);
+  if (!Number.isInteger(n) || n < -999 || n > 999) { log(logId, 'Use a whole number between −999 and 999.', 'warn'); return null; }
+  el.value = ''; el.focus(); return n;
+}
+function lock(panelId, on) {
+  document.querySelectorAll('#panel-' + panelId + ' button, #panel-' + panelId + ' input, #panel-' + panelId + ' select')
+    .forEach(b => { if (!b.dataset.keep) b.disabled = on; });
+}
+function busy(panelId, fn) {
+  return async () => { lock(panelId, true); try { await fn(); } finally { lock(panelId, false); } };
+}
+function onEnter(inputId, btnId) { $('#' + inputId).addEventListener('keydown', e => { if (e.key === 'Enter') $('#' + btnId).click(); }); }
+
+/* ---------- Tabs ---------- */
+const TABS = ['stack', 'queue', 'list', 'bst', 'sort', 'graph', 'rec'];
+let currentTab = 'stack';
+function showTab(name) {
+  if (!TABS.includes(name)) name = 'stack';
+  currentTab = name;
+  TABS.forEach(t => {
+    $('#panel-' + t).hidden = t !== name;
+    $('#tab-' + t).setAttribute('aria-selected', t === name);
+  });
+  try { localStorage.setItem('dslab-tab', name); } catch (e) {}
+}
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => { showTab(b.dataset.tab); history.replaceState(null, '', '#' + b.dataset.tab); }));
+let startTab = location.hash.slice(1);
+if (!TABS.includes(startTab)) { try { startTab = localStorage.getItem('dslab-tab') || 'stack'; } catch (e) { startTab = 'stack'; } }
+showTab(startTab);
+
+/* ---------- Full screen (one simulator at a time) ---------- */
+const FS_OPEN = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Full screen</span>';
+const FS_CLOSE = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Exit full screen</span>';
+const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+async function toggleStageFs(stage) {
+  try {
+    if (fsEl()) { await (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+    const req = stage.requestFullscreen || stage.webkitRequestFullscreen;
+    if (!req) throw new Error('unsupported');
+    await req.call(stage);
+  } catch (e) {
+    const id = stage.closest('.bench').id.replace('panel-', '');
+    log(id, 'Full screen is not available in this browser view. Try the page in a computer browser.', 'warn');
+  }
+}
+function syncFs() {
+  const on = fsEl();
+  document.querySelectorAll('button.fs').forEach(b => {
+    const mine = on && on.contains(b);
+    b.innerHTML = mine ? FS_CLOSE : FS_OPEN;
+    b.title = mine ? 'Exit full screen (Esc)' : 'Show this simulator full screen (F)';
+  });
+  // carry the speed control into the full screen simulator, and back again afterwards
+  const slot = on && on.querySelector('.speed-slot');
+  (slot || $('#speed-home')).appendChild($('#speed-box'));
+  setTimeout(renderBST, 60);
+}
+document.querySelectorAll('button.fs').forEach(b => b.addEventListener('click', () => toggleStageFs(b.closest('.stage'))));
+document.addEventListener('fullscreenchange', syncFs);
+document.addEventListener('webkitfullscreenchange', syncFs);
+document.addEventListener('keydown', e => {
+  if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))
+    toggleStageFs($('#panel-' + currentTab + ' .stage'));
+});
+syncFs();
+
+/* ---------- Stack ---------- */
+const STACK_CAP = 8;
+let stack = [12, 7, 25].map(item);
+const topEl = () => stack.length && $(`#stack-well [data-k="${stack.at(-1).id}"]`);
+function renderStack(hi = {}) {
+  flip($('#stack-well'), () => {
+    let h = '';
+    for (let i = 0; i < STACK_CAP; i++) {
+      const it = stack[i];
+      h += `<div class="slot"><span class="idx">${i}</span>` +
+        (it ? `<div class="cell ${hi[i] || ''}" data-k="${it.id}">${it.v}</div>` : '<div class="cell empty"></div>') +
+        `<span class="ptr">${i === stack.length - 1 ? '← TOP' : ''}</span></div>`;
+    }
+    $('#stack-well').innerHTML = h;
+  });
+  $('#stack-meta').textContent = `size = ${stack.length} / ${STACK_CAP}   ·   top index = ${stack.length - 1}` + (stack.length ? `   ·   stack[top] = ${stack.at(-1).v}` : '   (empty)');
+}
+$('#stack-push').onclick = busy('stack', async () => {
+  const v = readNum('stack-in', 'stack'); if (v === null) return;
+  if (stack.length >= STACK_CAP) { flash($('#stack-canvas')); log('stack', `<b>Stack Overflow!</b> The stack is full (${STACK_CAP} items), so ${v} cannot be pushed.`, 'warn'); return; }
+  stack.push(item(v)); renderStack({ [stack.length - 1]: 'is-active' });
+  log('stack', `Pushed <b>${v}</b>. Top moves up to index ${stack.length - 1}.`, 'ok');
+  await wait(); renderStack();
+});
+$('#stack-pop').onclick = busy('stack', async () => {
+  if (!stack.length) { flash($('#stack-canvas')); log('stack', '<b>Stack Underflow!</b> There is nothing to pop.', 'warn'); return; }
+  renderStack({ [stack.length - 1]: 'is-bad' });
+  log('stack', `Popping <b>${stack.at(-1).v}</b> from the top…`, 'step');
+  await wait(0.6); await exitEl(topEl(), 'up');
+  const it = stack.pop(); renderStack();
+  log('stack', `Popped <b>${it.v}</b>. Top is now index ${stack.length - 1}.`, 'ok');
+});
+$('#stack-peek').onclick = busy('stack', async () => {
+  if (!stack.length) { log('stack', 'The stack is empty, so there is no top to peek at.', 'warn'); return; }
+  renderStack({ [stack.length - 1]: 'is-active' });
+  log('stack', `Peek: the top item is <b>${stack.at(-1).v}</b>. Nothing is removed.`, 'step');
+  await wait(1.5); renderStack();
+});
+$('#stack-clear').onclick = busy('stack', async () => {
+  for (let i = stack.length - 1; i >= 0; i--) { const el = $(`#stack-well [data-k="${stack[i].id}"]`); exitEl(el, 'up'); await new Promise(r => setTimeout(r, 70)); }
+  await new Promise(r => setTimeout(r, dur()));
+  stack = []; renderStack(); log('stack', 'Cleared the stack.');
+});
+onEnter('stack-in', 'stack-push');
+
+/* ---------- Queue ---------- */
+const QUEUE_CAP = 8;
+let queue = [5, 18, 9].map(item);
+function renderQueue(hi = {}) {
+  flip($('#queue-row'), () => {
+    let cols = '';
+    queue.forEach((it, i) => {
+      const tag = queue.length === 1 ? 'FRONT·REAR' : i === 0 ? 'FRONT' : i === queue.length - 1 ? 'REAR' : '';
+      cols += `<div class="qcol" data-k="${it.id}"><span class="tagline">${tag}</span><div class="cell ${hi[i] || ''}">${it.v}</div><span class="idx">${i}</span></div>`;
+    });
+    for (let i = queue.length; i < QUEUE_CAP; i++) cols += `<div class="qcol"><span class="tagline"></span><div class="cell empty"></div><span class="idx">${i}</span></div>`;
+    $('#queue-row').innerHTML = `<span class="dir">out ←</span><div class="pipe">${cols}</div><span class="dir">← in</span>`;
+  });
+  $('#queue-meta').textContent = `size = ${queue.length} / ${QUEUE_CAP}` + (queue.length ? `   ·   front = ${queue[0].v}   ·   rear = ${queue.at(-1).v}` : '   (empty)');
+}
+$('#queue-enq').onclick = busy('queue', async () => {
+  const v = readNum('queue-in', 'queue'); if (v === null) return;
+  if (queue.length >= QUEUE_CAP) { flash($('#queue-canvas')); log('queue', `<b>Queue Overflow!</b> The queue is full, so ${v} must wait.`, 'warn'); return; }
+  queue.push(item(v)); renderQueue({ [queue.length - 1]: 'is-active' });
+  log('queue', `Enqueued <b>${v}</b> at the rear.`, 'ok');
+  await wait(); renderQueue();
+});
+$('#queue-deq').onclick = busy('queue', async () => {
+  if (!queue.length) { flash($('#queue-canvas')); log('queue', '<b>Queue Underflow!</b> No one is waiting in the queue.', 'warn'); return; }
+  renderQueue({ 0: 'is-bad' });
+  log('queue', `Serving <b>${queue[0].v}</b> at the front…`, 'step');
+  await wait(0.6); await exitEl($(`#queue-row [data-k="${queue[0].id}"]`), 'left');
+  const it = queue.shift(); renderQueue();
+  log('queue', `Dequeued <b>${it.v}</b>. Every remaining item moves one place forward.`, 'ok');
+});
+$('#queue-peek').onclick = busy('queue', async () => {
+  if (!queue.length) { log('queue', 'The queue is empty, so there is no front item.', 'warn'); return; }
+  renderQueue({ 0: 'is-active' }); log('queue', `Peek: the front item is <b>${queue[0].v}</b>.`, 'step');
+  await wait(1.5); renderQueue();
+});
+$('#queue-clear').onclick = busy('queue', async () => {
+  for (const it of queue) { exitEl($(`#queue-row [data-k="${it.id}"]`), 'left'); await new Promise(r => setTimeout(r, 70)); }
+  await new Promise(r => setTimeout(r, dur()));
+  queue = []; renderQueue(); log('queue', 'Cleared the queue.');
+});
+onEnter('queue-in', 'queue-enq');
+
+/* ---------- Linked list (singly or doubly) with a memory view ---------- */
+const LIST_CAP = 8, MEM_N = 32, MEM_BASE = 0x2000, MEM_STEP = 0x10;
+const addrOf = s => '0x' + (MEM_BASE + s * MEM_STEP).toString(16).toUpperCase();
+const memOther = new Set();            // blocks already used by other programs
+while (memOther.size < 9) memOther.add(Math.floor(Math.random() * MEM_N));
+const memNode = new Map();             // block -> node stored there
+function newNode(v) {
+  const it = item(v), free = [];
+  for (let s = 0; s < MEM_N; s++) if (!memOther.has(s) && !memNode.has(s)) free.push(s);
+  it.s = free[Math.floor(Math.random() * free.length)]; memNode.set(it.s, it); return it;
+}
+const freeNode = it => memNode.delete(it.s);
+const A = it => it ? addrOf(it.s) : 'NULL';
+let listKind = 'single';
+const dbl = () => listKind === 'double';
+let list = [3, 14, 27, 8].map(newNode);
+function renderList(hi = {}, cur = -1) {
+  const n = list.length, d = dbl();
+  flip($('#list-row'), () => {
+    let h = `<span class="tagpill">HEAD<small>${A(list[0])}</small></span><span class="arrow">→</span>`;
+    list.forEach((it, i) => {
+      const mark = [i === cur ? 'cur' : '', d && i === n - 1 ? 'TAIL' : ''].filter(Boolean).join(' · ');
+      h += `<div class="lunit" data-k="${it.id}"><div class="lcol"><span class="tagline">${mark ? mark + ' ↓' : ''}</span><span class="addr">@ ${A(it)}</span>` +
+        `<div class="lnode ${hi[i] || ''}">${d ? `<span class="prev">${A(list[i - 1])}</span>` : ''}<span class="data">${it.v}</span><span class="next">${A(list[i + 1])}</span></div></div>` +
+        `<span class="arrow">${d && i < n - 1 ? '⇄' : '→'}</span></div>`;
+    });
+    $('#list-row').innerHTML = h + '<span class="null">NULL</span>';
+  });
+  renderMem(hi);
+  $('#list-meta').textContent = `length = ${n}   ·   HEAD = ${A(list[0])}` + (d ? `   ·   TAIL = ${A(list.at(-1))}` : '') + `   ·   memory used by the list = ${n} block(s)`;
+}
+function renderMem(hi = {}) {
+  const at = new Map(list.map((it, i) => [it.s, i])), d = dbl();
+  let h = '';
+  for (let s = 0; s < MEM_N; s++) {
+    const ad = `<span class="ad">${addrOf(s)}</span>`;
+    if (memOther.has(s)) { h += `<div class="mc other">${ad}<span>other data</span></div>`; continue; }
+    if (!at.has(s)) { h += `<div class="mc free">${ad}<span>free</span></div>`; continue; }
+    const i = at.get(s), it = list[i];
+    const badge = [i === 0 ? 'HEAD' : '', d && i === list.length - 1 ? 'TAIL' : ''].filter(Boolean).join('·');
+    h += `<div class="mc node ${hi[i] || ''}">${badge ? `<span class="badge">${badge}</span>` : ''}${ad}<span class="v">${it.v}</span>` +
+      (d ? `<span class="p" title="prev">← ${A(list[i - 1])}</span>` : '') + `<span class="p" title="next">→ ${A(list[i + 1])}</span></div>`;
+  }
+  $('#list-mem').innerHTML = h;
+}
+async function walk(stopAt, test, back = false) {
+  for (let k = 0; k < list.length; k++) {
+    const i = back ? list.length - 1 - k : k;
+    renderList({ [i]: 'is-active' }, i);
+    const nxt = back ? list[i - 1] : list[i + 1];
+    log('list', `cur = <b>${A(list[i])}</b>: this block holds <b>${list[i].v}</b>, and its ${back ? 'prev' : 'next'} pointer says ${nxt ? 'go to ' : ''}<b>${A(nxt)}</b>.`, 'step');
+    const stop = test(i);
+    await wait(0.9);
+    if (stop || i === stopAt) return i;
+  }
+  return -1;
+}
+$('#list-head').onclick = busy('list', async () => {
+  const v = readNum('list-in', 'list'); if (v === null) return;
+  if (list.length >= LIST_CAP) { log('list', `This demo keeps up to ${LIST_CAP} nodes. Delete one first.`, 'warn'); return; }
+  const old = list[0], it = newNode(v);
+  list.unshift(it); renderList({ 0: 'is-found' });
+  log('list', `New node <b>${v}</b> gets a free block at <b>${A(it)}</b>. Its next = ${A(old)} (the old head)` +
+    (dbl() && old ? `, and the old head's prev = ${A(it)}` : '') + `. HEAD = ${A(it)}. No walking needed.`, 'ok');
+  await wait(); renderList();
+});
+$('#list-tail').onclick = busy('list', async () => {
+  const v = readNum('list-in', 'list'); if (v === null) return;
+  if (list.length >= LIST_CAP) { log('list', `This demo keeps up to ${LIST_CAP} nodes. Delete one first.`, 'warn'); return; }
+  const last = list.at(-1);
+  if (last && dbl()) { renderList({ [list.length - 1]: 'is-active' }); log('list', `TAIL already holds the address of the last node (<b>${A(last)}</b>), so there is no need to walk the list.`, 'step'); await wait(); }
+  else if (last) { log('list', `No tail pointer, so walk from HEAD to the last node to attach <b>${v}</b>…`, 'step'); await wait(0.6); await walk(list.length - 1, () => false); }
+  const it = newNode(v); list.push(it); renderList({ [list.length - 1]: 'is-found' });
+  log('list', `New node <b>${v}</b> is stored at <b>${A(it)}</b>. ` + (last ? `The old last node's next = ${A(it)}` + (dbl() ? `, the new node's prev = ${A(last)}` : '') + '. ' : 'HEAD = ' + A(it) + '. ') +
+    `Its next = NULL.` + (dbl() ? ` TAIL = ${A(it)}.` : ''), 'ok');
+  await wait(); renderList();
+});
+$('#list-search').onclick = busy('list', async () => {
+  const v = readNum('list-in', 'list'); if (v === null) return;
+  let steps = 0;
+  const at = await walk(-1, i => { steps++; return list[i].v === v; });
+  if (at >= 0) { renderList({ [at]: 'is-found' }, at); log('list', `Found <b>${v}</b> at address <b>${A(list[at])}</b> (position ${at}) after checking ${steps} node(s).`, 'ok'); await wait(1.5); }
+  else log('list', `<b>${v}</b> is not in the list. Checked all ${steps} node(s) and reached NULL.`, 'warn');
+  renderList();
+});
+$('#list-del').onclick = busy('list', async () => {
+  const v = readNum('list-in', 'list'); if (v === null) return;
+  const at = await walk(-1, i => list[i].v === v);
+  if (at < 0) { renderList(); log('list', `Cannot delete <b>${v}</b> because it is not in the list.`, 'warn'); return; }
+  const it = list[at], pv = list[at - 1], nx = list[at + 1];
+  renderList({ [at]: 'is-bad' }, at);
+  log('list', (pv ? `The node at ${A(pv)} changes its next from ${A(it)} to <b>${A(nx)}</b>` : `HEAD changes from ${A(it)} to <b>${A(nx)}</b>`) +
+    (dbl() ? (nx ? `, and the node at ${A(nx)} changes its prev to <b>${A(pv)}</b>` : `, and TAIL becomes <b>${A(pv)}</b>`) : '') + '.', 'step');
+  await wait(1.1);
+  await exitEl($(`#list-row [data-k="${it.id}"]`), 'down');
+  freeNode(it); list.splice(at, 1); renderList();
+  log('list', `Deleted <b>${v}</b>. Block <b>${A(it)}</b> is free again and can be reused by the next new node.`, 'ok');
+});
+$('#list-back').onclick = busy('list', async () => {
+  if (!list.length) { log('list', 'The list is empty.', 'warn'); return; }
+  const seen = [];
+  await walk(-1, i => { seen.push(list[i].v); return false; }, true);
+  renderList(); log('list', `Walked backward from TAIL using the prev addresses: <b>${seen.join(' → ')}</b>. A singly linked list cannot do this.`, 'ok');
+});
+document.querySelectorAll('.segb').forEach(b => b.addEventListener('click', () => {
+  if (listKind === b.dataset.kind) return;
+  listKind = b.dataset.kind;
+  document.querySelectorAll('.segb').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+  $('#list-title').textContent = dbl() ? 'Doubly Linked List' : 'Singly Linked List';
+  $('#list-rule').textContent = dbl() ? '← prev | data | next →' : 'data | next →';
+  $('#list-back').hidden = !dbl();
+  renderList();
+  log('list', dbl() ? 'Doubly linked list: every node now also stores <b>prev</b>, the address of the node before it, and TAIL remembers the last node. Each node needs one more address.'
+    : 'Singly linked list: each node stores only <b>next</b>, the address of the node after it.', 'ok');
+}));
+$('#list-rev').onclick = busy('list', async () => {
+  if (list.length < 2) { log('list', 'Add at least two nodes to see a reversal.', 'warn'); return; }
+  log('list', dbl() ? 'Reversing: in every node, swap prev and next. Then swap HEAD and TAIL. The nodes stay at the same addresses.'
+    : 'Reversing: each node\'s next pointer is turned to point backwards. The nodes stay at the same addresses; only the pointers change.', 'step');
+  const orig = list.slice();
+  for (let i = 1; i <= orig.length; i++) {
+    list = orig.slice(0, i).reverse().concat(orig.slice(i));
+    const hi = {}; for (let k = 0; k < i; k++) hi[k] = 'is-found'; hi[0] = 'is-active';
+    renderList(hi, 0); await wait(0.9);
+  }
+  renderList(); log('list', `Reversed. The new head is <b>${list[0].v}</b>.`, 'ok');
+});
+$('#list-clear').onclick = busy('list', async () => {
+  for (const it of list) { exitEl($(`#list-row [data-k="${it.id}"]`), 'down'); await new Promise(r => setTimeout(r, 70)); }
+  await new Promise(r => setTimeout(r, dur()));
+  list.forEach(freeNode); list = []; renderList(); log('list', 'Cleared the list. Every block is freed and HEAD = NULL.');
+});
+onEnter('list-in', 'list-head');
+
+/* ---------- BST ---------- */
+let root = null;
+const bstHi = new Map();
+const mk = v => ({ v, l: null, r: null });
+function insertQuiet(v) {
+  if (!root) { root = mk(v); return; }
+  let c = root;
+  while (true) { if (v === c.v) return; const d = v < c.v ? 'l' : 'r'; if (!c[d]) { c[d] = mk(v); return; } c = c[d]; }
+}
+function height(n) { return n ? 1 + Math.max(height(n.l), height(n.r)) : 0; }
+function count(n) { return n ? 1 + count(n.l) + count(n.r) : 0; }
+let prevPos = new Map(), prevW = 320, prevH = 120, tweenId = 0;
+function bstLayout() {
+  const P = new Map(), parent = new Map(); let i = 0, maxD = 0;
+  (function lay(n, d, p) { if (!n) return; parent.set(n, p); lay(n.l, d + 1, n); P.set(n, { x: i++, d }); maxD = Math.max(maxD, d); lay(n.r, d + 1, n); })(root, 0, null);
+  const SX = 52, SY = 72, PADX = 40, PADY = 34;
+  const W = Math.max(i * SX + PADX * 2, 320), H = root ? (maxD + 1) * SY + PADY : 120;
+  const off = (W - i * SX) / 2 + SX / 2;
+  P.forEach(p => { p.x = off + p.x * SX; p.y = PADY + p.d * SY; });
+  return { P, parent, W, H };
+}
+function drawBST(P, W, H, alpha) {
+  const svg = $('#bst-svg');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('width', W); svg.setAttribute('height', H);
+  if (!root) { svg.innerHTML = `<text class="empty" x="${W / 2}" y="60">Empty tree. Insert a value to plant the root.</text>`; return; }
+  let edges = '', nodes = '';
+  P.forEach((p, n) => {
+    for (const c of [n.l, n.r]) if (c && P.has(c)) {
+      const q = P.get(c), cls = bstHi.has(n) && bstHi.has(c) ? 'is-path' : '';
+      edges += `<line class="${cls}" x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" opacity="${Math.min(alpha.get(n) ?? 1, alpha.get(c) ?? 1)}"/>`;
+    }
+    const cls = bstHi.get(n) || '';
+    nodes += `<g class="${cls}" opacity="${alpha.get(n) ?? 1}"><circle class="sh" cx="${p.x + 2.5}" cy="${p.y + 2.5}" r="19"/>` +
+      (cls === 'is-active' ? `<circle class="ring" cx="${p.x}" cy="${p.y}" r="19"/>` : '') +
+      `<circle class="n" cx="${p.x}" cy="${p.y}" r="19"/><text x="${p.x}" y="${p.y}">${n.v}</text></g>`;
+  });
+  svg.innerHTML = edges + nodes;
+}
+// Glide nodes from their previous spots to the new layout (new nodes grow out of their parent).
+function renderBST() {
+  const { P, parent, W, H } = bstLayout();
+  $('#bst-meta').textContent = `nodes = ${count(root)}   ·   height = ${height(root)}` + (root ? `   ·   root = ${root.v}` : '');
+  const from = new Map(); let moving = false;
+  P.forEach((p, n) => {
+    let f = prevPos.get(n);
+    if (!f) { const par = parent.get(n); f = par ? (prevPos.get(par) || P.get(par)) : p; f = { ...f, fresh: true }; moving = true; }
+    else if (f.x !== p.x || f.y !== p.y) moving = true;
+    from.set(n, f);
+  });
+  const oldW = prevW, oldH = prevH;
+  prevPos = new Map([...P].map(([n, p]) => [n, { x: p.x, y: p.y }])); prevW = W; prevH = H;
+  const id = ++tweenId;
+  if (!moving || REDUCE || !root) { drawBST(P, W, H, new Map()); return; }
+  const t0 = performance.now(), D = dur() + 160, FW = Math.max(W, oldW), FH = Math.max(H, oldH);
+  const frame = now => {
+    if (id !== tweenId) return;
+    const t = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - t, 3);
+    const cur = new Map(), alpha = new Map();
+    P.forEach((p, n) => { const f = from.get(n); cur.set(n, { x: f.x + (p.x - f.x) * e, y: f.y + (p.y - f.y) * e }); if (f.fresh) alpha.set(n, e); });
+    if (t < 1) { drawBST(cur, FW, FH, alpha); requestAnimationFrame(frame); } else drawBST(P, W, H, new Map());
+  };
+  requestAnimationFrame(frame);
+}
+async function descend(v, verb) {
+  let c = root, parent = null, depth = 0;
+  while (c) {
+    bstHi.set(c, 'is-active'); renderBST();
+    if (v === c.v) return { node: c, parent, depth };
+    const dir = v < c.v ? 'left' : 'right';
+    log('bst', `${verb} <b>${v}</b>: compare with <b>${c.v}</b>. ${v} ${v < c.v ? '<' : '>'} ${c.v}, so go ${dir}.`, 'step');
+    await wait();
+    bstHi.set(c, 'is-path');
+    parent = c; c = v < c.v ? c.l : c.r; depth++;
+  }
+  return { node: null, parent, depth };
+}
+const MAX_NODES = 15;
+$('#bst-ins').onclick = busy('bst', async () => {
+  const v = readNum('bst-in', 'bst'); if (v === null) return;
+  if (count(root) >= MAX_NODES) { log('bst', `This demo keeps up to ${MAX_NODES} nodes so the tree fits on screen.`, 'warn'); return; }
+  bstHi.clear();
+  if (!root) { root = mk(v); bstHi.set(root, 'is-found'); renderBST(); log('bst', `The tree was empty, so <b>${v}</b> becomes the root.`, 'ok'); await wait(); bstHi.clear(); renderBST(); return; }
+  const { node, parent } = await descend(v, 'Insert');
+  if (node) { bstHi.set(node, 'is-bad'); renderBST(); log('bst', `<b>${v}</b> is already in the tree. A BST does not store duplicates.`, 'warn'); await wait(); }
+  else {
+    const side = v < parent.v ? 'l' : 'r'; parent[side] = mk(v);
+    bstHi.set(parent[side], 'is-found'); renderBST();
+    log('bst', `Reached an empty spot. Inserted <b>${v}</b> as the ${side === 'l' ? 'left' : 'right'} child of ${parent.v}.`, 'ok');
+    await wait(1.3);
+  }
+  bstHi.clear(); renderBST();
+});
+$('#bst-find').onclick = busy('bst', async () => {
+  const v = readNum('bst-in', 'bst'); if (v === null) return;
+  bstHi.clear();
+  const { node, depth } = await descend(v, 'Search');
+  if (node) { bstHi.set(node, 'is-found'); renderBST(); log('bst', `Found <b>${v}</b> at depth ${depth} after ${depth + 1} comparison(s).`, 'ok'); }
+  else log('bst', `Reached an empty link. <b>${v}</b> is not in the tree.`, 'warn');
+  await wait(1.5); bstHi.clear(); renderBST();
+});
+function removeNode(n, v) {
+  if (!n) return null;
+  if (v < n.v) n.l = removeNode(n.l, v);
+  else if (v > n.v) n.r = removeNode(n.r, v);
+  else {
+    if (!n.l) return n.r;
+    if (!n.r) return n.l;
+    let s = n.r; while (s.l) s = s.l;
+    n.v = s.v; n.r = removeNode(n.r, s.v);
+  }
+  return n;
+}
+$('#bst-del').onclick = busy('bst', async () => {
+  const v = readNum('bst-in', 'bst'); if (v === null) return;
+  bstHi.clear();
+  const { node } = await descend(v, 'Delete');
+  if (!node) { log('bst', `<b>${v}</b> is not in the tree, so nothing was deleted.`, 'warn'); await wait(); bstHi.clear(); renderBST(); return; }
+  bstHi.set(node, 'is-bad'); renderBST();
+  if (!node.l && !node.r) log('bst', `Case 1: <b>${v}</b> is a leaf. Remove it directly.`, 'step');
+  else if (!node.l || !node.r) log('bst', `Case 2: <b>${v}</b> has one child. Its child moves up to take its place.`, 'step');
+  else {
+    log('bst', `Case 3: <b>${v}</b> has two children. Find its inorder successor (smallest value in the right subtree).`, 'step');
+    await wait();
+    let s = node.r;
+    while (true) { bstHi.set(s, 'is-active'); renderBST(); await wait(0.8); if (!s.l) break; bstHi.set(s, 'is-path'); s = s.l; }
+    bstHi.set(s, 'is-found'); renderBST();
+    log('bst', `Successor is <b>${s.v}</b>. Copy it into the deleted node, then remove the old ${s.v}.`, 'step');
+  }
+  await wait();
+  root = removeNode(root, v); bstHi.clear(); renderBST();
+  log('bst', `Deleted <b>${v}</b>. The tree still follows left &lt; node &lt; right.`, 'ok');
+});
+document.querySelectorAll('[data-trav]').forEach(b => b.onclick = busy('bst', async () => {
+  if (!root) { log('bst', 'The tree is empty. Insert some values first.', 'warn'); return; }
+  const kind = b.dataset.trav, seq = [];
+  const go = n => { if (!n) return; if (kind === 'pre') seq.push(n); go(n.l); if (kind === 'in') seq.push(n); go(n.r); if (kind === 'post') seq.push(n); };
+  if (kind === 'level') { const q = [root]; while (q.length) { const n = q.shift(); seq.push(n); if (n.l) q.push(n.l); if (n.r) q.push(n.r); } } else go(root);
+  const names = { in: 'Inorder (Left, Node, Right)', pre: 'Preorder (Node, Left, Right)', post: 'Postorder (Left, Right, Node)', level: 'Level order (row by row)' };
+  const out = $('#bst-out'); out.innerHTML = `<span class="lbl">${names[kind]}:</span>`;
+  bstHi.clear();
+  log('bst', `Running ${names[kind]}…`, 'step');
+  for (const n of seq) {
+    bstHi.forEach((_, k) => bstHi.set(k, 'is-found'));
+    bstHi.set(n, 'is-active'); renderBST();
+    out.insertAdjacentHTML('beforeend', `<span class="chip">${n.v}</span>`);
+    if (!REDUCE) out.lastChild.animate(ENTER.pop, { duration: 280, easing: 'cubic-bezier(.34,1.45,.64,1)' });
+    await wait(0.8);
+  }
+  bstHi.forEach((_, k) => bstHi.set(k, 'is-found')); renderBST();
+  log('bst', `${names[kind]}: <b>${seq.map(n => n.v).join(', ')}</b>` + (kind === 'in' ? '. Notice it is sorted.' : ''), 'ok');
+  await wait(); bstHi.clear(); renderBST();
+}));
+$('#bst-rand').onclick = () => {
+  root = null; bstHi.clear(); prevPos = new Map(); const used = new Set();
+  while (used.size < 9) used.add(1 + Math.floor(Math.random() * 99));
+  used.forEach(insertQuiet); renderBST();
+  $('#bst-out').innerHTML = '<span class="lbl">Traversal output appears here.</span>';
+  log('bst', `Built a random tree from: <b>${[...used].join(', ')}</b>`, 'ok');
+};
+$('#bst-clear').onclick = () => { root = null; bstHi.clear(); renderBST(); $('#bst-out').innerHTML = '<span class="lbl">Traversal output appears here.</span>'; log('bst', 'Cleared the tree.'); };
+onEnter('bst-in', 'bst-ins');
+
+/* ---------- Sorting ---------- */
+let arr = [], sorted = new Set(), stopReq = false;
+let cmp = 0, swp = 0, pass = 0;
+function renderBars(st = {}) {
+  const max = Math.max(...arr.map(a => Math.abs(a.v)), 1);
+  flip($('#bars'), () => {
+    $('#bars').innerHTML = arr.map((a, i) => `<div class="bar ${st[i] || (sorted.has(i) ? 'done' : '')}" data-k="${a.id}" style="height:${Math.max(6, Math.abs(a.v) / max * 100)}%"><span>${a.v}</span></div>`).join('');
+  });
+  $('#c-cmp').textContent = cmp; $('#c-swp').textContent = swp; $('#c-pass').textContent = pass;
+}
+function resetCounts() { cmp = swp = pass = 0; sorted = new Set(); }
+function randomArr() { arr = Array.from({ length: 10 }, () => item(5 + Math.floor(Math.random() * 95))); resetCounts(); renderBars(); }
+async function step(st, mult = 1) { if (stopReq) throw 'stop'; renderBars(st); await wait(mult); if (stopReq) throw 'stop'; }
+const swap = (i, j) => { [arr[i], arr[j]] = [arr[j], arr[i]]; swp++; };
+const algos = {
+  async bubble() {
+    const n = arr.length;
+    for (let i = 0; i < n - 1; i++) {
+      pass++; let swapped = false;
+      for (let j = 0; j < n - 1 - i; j++) {
+        cmp++; log('sort', `Compare <b>${arr[j].v}</b> and <b>${arr[j + 1].v}</b>.`, 'step');
+        await step({ [j]: 'cmp', [j + 1]: 'cmp' }, 0.7);
+        if (arr[j].v > arr[j + 1].v) { swap(j, j + 1); swapped = true; log('sort', `${arr[j + 1].v} &gt; ${arr[j].v}, so swap them.`, 'step'); await step({ [j]: 'swap', [j + 1]: 'swap' }, 0.8); }
+      }
+      sorted.add(n - 1 - i);
+      log('sort', `Pass ${pass} done: <b>${arr[n - 1 - i].v}</b> has bubbled to its final place.`, 'ok');
+      if (!swapped) { log('sort', 'No swaps in this pass, so the array is already sorted. Stop early.', 'ok'); break; }
+    }
+  },
+  async selection() {
+    const n = arr.length;
+    for (let i = 0; i < n - 1; i++) {
+      pass++; let m = i;
+      log('sort', `Pass ${pass}: look for the smallest value from index ${i} onwards.`, 'step');
+      for (let j = i + 1; j < n; j++) { cmp++; await step({ [m]: 'key', [j]: 'cmp' }, 0.55); if (arr[j].v < arr[m].v) { m = j; log('sort', `New minimum found: <b>${arr[m].v}</b>.`, 'step'); } }
+      if (m !== i) { swap(i, m); log('sort', `Swap <b>${arr[i].v}</b> into index ${i}.`, 'step'); await step({ [i]: 'swap', [m]: 'swap' }, 0.9); }
+      sorted.add(i);
+      log('sort', `Pass ${pass} done: <b>${arr[i].v}</b> is in its final place.`, 'ok');
+    }
+  },
+  async insertion() {
+    const n = arr.length; sorted.add(0);
+    for (let i = 1; i < n; i++) {
+      pass++; let j = i;
+      log('sort', `Pass ${pass}: pick <b>${arr[i].v}</b> and slide it left into place.`, 'step');
+      await step({ [i]: 'key' }, 0.6);
+      while (j > 0) {
+        cmp++; await step({ [j - 1]: 'cmp', [j]: 'key' }, 0.55);
+        if (arr[j - 1].v <= arr[j].v) break;
+        swap(j - 1, j); await step({ [j - 1]: 'key', [j]: 'swap' }, 0.6); j--;
+      }
+      for (let k = 0; k <= i; k++) sorted.add(k);
+      log('sort', `Pass ${pass} done: the first ${i + 1} values are sorted.`, 'ok');
+    }
+  }
+};
+$('#sort-algo').onchange = e => $('#sort-rule').textContent = e.target.selectedOptions[0].text;
+$('#sort-run').onclick = async () => {
+  const name = $('#sort-algo').value;
+  resetCounts(); stopReq = false; lock('sort', true); $('#sort-stop').disabled = false;
+  log('sort', `Starting ${$('#sort-algo').selectedOptions[0].text} on [${arr.map(a => a.v).join(', ')}]`);
+  try {
+    await algos[name]();
+    arr.forEach((_, i) => sorted.add(i)); renderBars();
+    log('sort', `Sorted: <b>[${arr.map(a => a.v).join(', ')}]</b> with ${cmp} comparisons and ${swp} swaps/shifts.`, 'ok');
+  } catch (e) { sorted = new Set(); renderBars(); log('sort', 'Stopped. The array is left partly sorted.', 'warn'); }
+  lock('sort', false); $('#sort-stop').disabled = true;
+};
+$('#sort-stop').onclick = () => { stopReq = true; };
+$('#sort-shuffle').onclick = () => { randomArr(); log('sort', `New random array: [${arr.map(a => a.v).join(', ')}]`); };
+$('#sort-load').onclick = () => {
+  const parts = $('#sort-in').value.split(/[\s,]+/).filter(Boolean).map(Number);
+  if (parts.length < 2 || parts.length > 16 || parts.some(n => !Number.isInteger(n) || n < -999 || n > 999)) {
+    log('sort', 'Enter 2 to 16 whole numbers separated by commas, for example: 42, 7, 19, 3', 'warn'); return;
+  }
+  arr = parts.map(item); resetCounts(); renderBars(); log('sort', `Loaded your array: [${parts.join(', ')}]`, 'ok');
+};
+onEnter('sort-in', 'sort-load');
+
+/* ---------- Graphs: BFS, DFS, shortest path ---------- */
+const GRAPHS = {
+  city: { pos: { A: [70, 190], B: [190, 80], C: [190, 300], D: [330, 180], E: [340, 320], F: [470, 90], G: [480, 300], H: [590, 200] },
+    edges: ['AB', 'AC', 'BD', 'CD', 'CE', 'DF', 'DE', 'EG', 'FH', 'GH'] },
+  tree: { pos: { A: [320, 50], B: [180, 140], C: [460, 140], D: [100, 240], E: [250, 240], F: [390, 240], G: [530, 240], H: [250, 335] },
+    edges: ['AB', 'AC', 'BD', 'BE', 'CF', 'CG', 'EH'] },
+  islands: { pos: { A: [90, 90], B: [230, 70], C: [170, 210], D: [90, 320], E: [250, 320], F: [410, 90], G: [560, 170], H: [440, 290] },
+    edges: ['AB', 'BC', 'AC', 'CD', 'DE', 'FG', 'GH', 'FH'] }
+};
+let gPos = {}, gEdges = new Set(), gEdit = false, gBusy = false;
+const gs = { cur: null, frontier: new Set(), done: new Set(), tree: new Set(), path: new Set(), sel: null, bad: null };
+const ek = (a, b) => a < b ? a + b : b + a;
+const gNodes = () => Object.keys(gPos);
+const adj = u => gNodes().filter(v => v !== u && gEdges.has(ek(u, v))).sort();
+function setDS(label, arr) {
+  $('#g-ds').innerHTML = label ? `<span class="lbl">${label}</span>` + (arr.length ? arr.map(x => `<div class="cell">${x}</div>`).join('') : '<span class="meta">(empty)</span>') : '';
+}
+function resetG() {
+  gs.cur = null; gs.bad = null; ['frontier', 'done', 'tree', 'path'].forEach(k => gs[k].clear());
+  setDS('', []); $('#g-out').innerHTML = '<span class="lbl">Visit order appears here.</span>';
+}
+function addOut(v) {
+  const out = $('#g-out'); if (out.querySelector('.lbl') && !out.querySelector('.chip')) out.innerHTML = '<span class="lbl">Visit order:</span>';
+  out.insertAdjacentHTML('beforeend', `<span class="chip">${v}</span>`);
+  if (!REDUCE) out.lastChild.animate(ENTER.pop, { duration: 280, easing: 'cubic-bezier(.34,1.45,.64,1)' });
+}
+function renderGraph() {
+  const S = $('#g-start').value, T = $('#g-target').value;
+  let e = '', n = '';
+  gEdges.forEach(k => {
+    const p = gPos[k[0]], q = gPos[k[1]];
+    e += `<line class="${gs.path.has(k) ? 'path' : gs.tree.has(k) ? 'tree' : ''}" x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"/>`;
+  });
+  for (const id of gNodes()) {
+    const [x, y] = gPos[id];
+    const cls = id === gs.cur ? 'cur' : id === gs.bad ? 'bad' : gs.done.has(id) ? 'done' : gs.frontier.has(id) ? 'frontier' : '';
+    n += `<g class="node ${cls} ${gs.sel === id ? 'sel' : ''}" data-n="${id}" tabindex="0" role="button" aria-label="Vertex ${id}">` +
+      `<circle class="sh" cx="${x + 2.5}" cy="${y + 2.5}" r="22"/><circle class="n" cx="${x}" cy="${y}" r="22"/><text x="${x}" y="${y}">${id}</text>` +
+      (id === S ? `<text class="tagS" x="${x}" y="${y - 33}">START</text>` : '') + (id === T && T !== S ? `<text class="tagT" x="${x}" y="${y + 35}">TARGET</text>` : '') + '</g>';
+  }
+  $('#g-svg').innerHTML = e + n;
+  $('#g-adj').innerHTML = gNodes().map(u => `<div class="${u === gs.cur ? 'cur' : ''}">${u}: [ ${adj(u).join(', ') || ''} ]</div>`).join('');
+  $('#g-meta').textContent = `vertices V = ${gNodes().length}   ·   edges E = ${gEdges.size}` + (gEdit ? '   ·   editing edges' : '');
+}
+function loadGraph(key) {
+  const g = GRAPHS[key]; gPos = JSON.parse(JSON.stringify(g.pos)); gEdges = new Set(g.edges.map(s => ek(s[0], s[1])));
+  const opts = gNodes().map(v => `<option>${v}</option>`).join('');
+  $('#g-start').innerHTML = opts; $('#g-target').innerHTML = opts; $('#g-start').value = 'A'; $('#g-target').value = 'H';
+  gs.sel = null; resetG(); renderGraph();
+}
+const gRun = fn => busy('graph', async () => { gBusy = true; try { resetG(); renderGraph(); await fn(); } finally { gBusy = false; } });
+async function bfs(target) {
+  const s = $('#g-start').value, seen = new Set([s]), parent = {}, q = [s];
+  const QL = 'Queue (front → rear)';
+  gs.frontier.add(s); setDS(QL, q); renderGraph();
+  log('graph', `BFS from <b>${s}</b>: put ${s} in the queue and mark it as seen.`, 'step'); await wait();
+  while (q.length) {
+    const u = q.shift(); gs.frontier.delete(u); gs.cur = u; setDS(QL, q); addOut(u); renderGraph();
+    log('graph', `Dequeue <b>${u}</b> from the front and visit it. Its neighbours: ${adj(u).join(', ') || 'none'}.`, 'step'); await wait();
+    if (target && u === target) { gs.done.add(u); gs.cur = null; renderGraph(); break; }
+    const added = [];
+    for (const v of adj(u)) if (!seen.has(v)) {
+      seen.add(v); parent[v] = u; q.push(v); added.push(v); gs.frontier.add(v); gs.tree.add(ek(u, v)); setDS(QL, q); renderGraph(); await wait(0.5);
+    }
+    log('graph', added.length ? `Added unseen neighbour${added.length > 1 ? 's' : ''} <b>${added.join(', ')}</b> to the rear of the queue.` : `Every neighbour of ${u} has already been seen, so nothing is added.`, 'step');
+    await wait(0.6);
+    gs.done.add(u); gs.cur = null; renderGraph();
+  }
+  return { s, seen, parent };
+}
+$('#g-bfs').onclick = gRun(async () => {
+  const { seen } = await bfs(null);
+  const miss = gNodes().filter(v => !seen.has(v));
+  log('graph', `BFS finished. Visited <b>${seen.size}</b> vertices, nearest first.` + (miss.length ? ` <b>${miss.join(', ')}</b> cannot be reached: no edges lead there.` : ''), miss.length ? 'warn' : 'ok');
+});
+$('#g-dfs').onclick = gRun(async () => {
+  const s = $('#g-start').value, st = [s], vis = new Set(), parent = {};
+  const SL = 'Stack (bottom → top)';
+  gs.frontier.add(s); setDS(SL, st); renderGraph();
+  log('graph', `DFS from <b>${s}</b>: push ${s} onto the stack.`, 'step'); await wait();
+  while (st.length) {
+    const u = st.pop(); setDS(SL, st);
+    if (vis.has(u)) { log('graph', `Pop <b>${u}</b>: already visited, so skip it.`, 'step'); renderGraph(); await wait(0.6); continue; }
+    vis.add(u); if (parent[u]) gs.tree.add(ek(parent[u], u));
+    gs.cur = u; gs.frontier = new Set(st.filter(x => !vis.has(x))); addOut(u); renderGraph();
+    log('graph', `Pop <b>${u}</b> from the top and visit it.`, 'step'); await wait();
+    const nb = adj(u).filter(v => !vis.has(v));
+    [...nb].reverse().forEach(v => { st.push(v); parent[v] = u; });
+    gs.frontier = new Set(st.filter(x => !vis.has(x))); setDS(SL, st); renderGraph();
+    log('graph', nb.length ? `Push unvisited neighbour${nb.length > 1 ? 's' : ''} <b>${nb.join(', ')}</b> (in reverse, so <b>${nb[0]}</b> is on top and goes next: deeper first).` : `<b>${u}</b> has no unvisited neighbours, so DFS backtracks.`, 'step');
+    await wait();
+    gs.done.add(u); gs.cur = null; renderGraph();
+  }
+  const miss = gNodes().filter(v => !vis.has(v));
+  log('graph', `DFS finished. Visited <b>${vis.size}</b> vertices, one deep path at a time.` + (miss.length ? ` <b>${miss.join(', ')}</b> cannot be reached from ${s}.` : ''), miss.length ? 'warn' : 'ok');
+});
+$('#g-path').onclick = gRun(async () => {
+  const T = $('#g-target').value, S0 = $('#g-start').value;
+  if (T === S0) { log('graph', 'Choose a target that is different from the start.', 'warn'); return; }
+  const { s, seen, parent } = await bfs(T);
+  if (!seen.has(T)) { gs.bad = T; renderGraph(); log('graph', `There is no route from <b>${s}</b> to <b>${T}</b>: they are in separate parts of the graph.`, 'warn'); return; }
+  const route = [T]; while (route[0] !== s) route.unshift(parent[route[0]]);
+  for (let i = 1; i < route.length; i++) gs.path.add(ek(route[i - 1], route[i]));
+  route.forEach(v => gs.done.add(v)); renderGraph();
+  log('graph', `Shortest route: <b>${route.join(' → ')}</b>, using ${route.length - 1} edge${route.length > 2 ? 's' : ''}. BFS reached ${T} through the fewest edges because it explores in rings: 1 edge away, then 2, then 3.`, 'ok');
+});
+$('#g-reset').onclick = () => { resetG(); renderGraph(); log('graph', 'Colours cleared.'); };
+$('#g-preset').onchange = e => { loadGraph(e.target.value); log('graph', `Loaded "${e.target.selectedOptions[0].text}". Pick a start vertex and run BFS or DFS.`, 'ok'); };
+$('#g-start').onchange = $('#g-target').onchange = () => renderGraph();
+$('#g-edit').onclick = () => {
+  gEdit = !gEdit; gs.sel = null; $('#g-edit').setAttribute('aria-pressed', gEdit); $('#g-edit').classList.toggle('primary', gEdit);
+  $('#g-edit').textContent = gEdit ? 'Done editing' : 'Edit edges'; renderGraph();
+  log('graph', gEdit ? 'Edit mode: click one vertex, then another, to add or remove the edge between them.' : 'Edit mode off. Click a vertex to make it the start.', 'step');
+};
+function gClick(id) {
+  if (gBusy) return;
+  if (!gEdit) { $('#g-start').value = id; resetG(); renderGraph(); log('graph', `Start vertex set to <b>${id}</b>.`); return; }
+  if (!gs.sel) { gs.sel = id; renderGraph(); log('graph', `Selected <b>${id}</b>. Now click the vertex to connect it to (or disconnect it from).`, 'step'); return; }
+  if (gs.sel === id) { gs.sel = null; renderGraph(); return; }
+  const k = ek(gs.sel, id), had = gEdges.has(k);
+  had ? gEdges.delete(k) : gEdges.add(k);
+  log('graph', had ? `Removed the edge <b>${gs.sel} – ${id}</b>.` : `Added an edge <b>${gs.sel} – ${id}</b>. Both adjacency lists now include it.`, 'ok');
+  gs.sel = null; resetG(); renderGraph();
+}
+$('#g-svg').addEventListener('click', e => { const g = e.target.closest('g.node'); if (g) gClick(g.dataset.n); });
+$('#g-svg').addEventListener('keydown', e => { const g = e.target.closest('g.node'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); gClick(g.dataset.n); } });
+
+/* ---------- Recursion: call stack + recursion tree / Tower of Hanoi ---------- */
+const REC_LIMIT = 10, REC_MAX = { fact: 8, fib: 6, hanoi: 4 };
+let recStop = false, rCalls = 0, rMax = 0, rMoves = 0, rFrames = [], rTree = [], rIdx = 0, rfid = 0, pegs = null;
+const REC_CODE = {
+  fact: `def fact(n):
+    if n <= 1:              # base case
+        return 1
+    return n * fact(n - 1)  # recursive case`,
+  factNo: `def fact(n):
+    # base case forgotten!
+    return n * fact(n - 1)  # never stops`,
+  fib: `def fib(n):
+    if n <= 1:              # base case
+        return n
+    return fib(n - 1) + fib(n - 2)`,
+  hanoi: `def hanoi(n, src, dst, via):
+    if n == 1:              # base case
+        move(src, dst)
+        return
+    hanoi(n - 1, src, via, dst)
+    move(src, dst)
+    hanoi(n - 1, via, dst, src)`
+};
+const REC_COST = {
+  fact: `<table class="cx"><tr><th>fact(n)</th><th>Cost</th></tr><tr><td>Calls</td><td class="o">n</td></tr><tr><td>Time</td><td class="o">O(n)</td></tr><tr><td>Stack space</td><td class="o">O(n)</td></tr></table><p style="margin-top:10px">Every call waits on the stack until the base case answers, so the stack grows as deep as n.</p>`,
+  fib: `<table class="cx"><tr><th>fib(n)</th><th>Cost</th></tr><tr><td>Calls</td><td class="o">about 2ⁿ</td></tr><tr><td>Time</td><td class="o">O(2ⁿ)</td></tr><tr><td>Stack space</td><td class="o">O(n)</td></tr></table><p style="margin-top:10px">The same small values are worked out again and again. Saving each answer the first time (memoisation) cuts the time to O(n).</p>`,
+  hanoi: `<table class="cx"><tr><th>hanoi(n)</th><th>Cost</th></tr><tr><td>Moves</td><td class="o">2ⁿ − 1</td></tr><tr><td>Time</td><td class="o">O(2ⁿ)</td></tr><tr><td>Stack space</td><td class="o">O(n)</td></tr></table><p style="margin-top:10px">Each extra disk doubles the work. With 64 disks and one move per second it would take about 585 billion years.</p>`
+};
+function buildRecTree(fn, n, noBase) {
+  const nodes = [];
+  const add = (label, p, d) => { const x = { label, kids: [], d, p, st: '', val: null }; nodes.push(x); if (p) p.kids.push(x); return x; };
+  if (fn === 'fact') (function f(k, p, d) { const nd = add(`fact(${k})`, p, d); if (d >= REC_LIMIT) return; if (k <= 1 && !noBase) return; f(k - 1, nd, d + 1); })(n, null, 0);
+  if (fn === 'fib') (function f(k, p, d) { const nd = add(`fib(${k})`, p, d); if (k <= 1) return; f(k - 1, nd, d + 1); f(k - 2, nd, d + 1); })(n, null, 0);
+  let leaf = 0;
+  (function lay(x) { if (!x.kids.length) x.x = leaf++; else { x.kids.forEach(lay); x.x = (x.kids[0].x + x.kids.at(-1).x) / 2; } })(nodes[0]);
+  if (fn === 'fact') nodes.forEach(x => x.x = x.d * 0.75);
+  return nodes;
+}
+function renderRecView() {
+  const svg = $('#rec-svg'), fn = $('#rec-fn').value;
+  if (fn === 'hanoi') {
+    const n = pegs.n, base = 230, cols = { A: 110, B: 300, C: 490 };
+    let s = `<rect class="hbase" x="20" y="${base}" width="560" height="10" rx="4"/>`;
+    for (const k of 'ABC') {
+      s += `<rect class="hpeg" x="${cols[k] - 4}" y="60" width="8" height="${base - 60}" rx="4"/><text x="${cols[k]}" y="${base + 30}">${k}</text>`;
+      pegs.P[k].forEach((d, i) => { const w = 44 + d * 30, y = base - 27 * (i + 1);
+        s += `<rect class="disk d${d} ${pegs.last === d ? 'moved' : ''}" x="${cols[k] - w / 2}" y="${y}" width="${w}" height="23" rx="8"/><text class="dl" x="${cols[k]}" y="${y + 12}">${d}</text>`; });
+    }
+    svg.setAttribute('viewBox', '0 0 600 270'); svg.innerHTML = s; return;
+  }
+  if (!rTree.length || !rTree[0].st) { svg.setAttribute('viewBox', '0 0 420 120'); svg.innerHTML = '<text class="empty" x="210" y="60">Press Run to watch the calls appear.</text>'; return; }
+  const SX = 76, SY = 66, PAD = 46;
+  const maxX = Math.max(...rTree.map(t => t.x)), maxD = Math.max(...rTree.map(t => t.d));
+  const W = Math.max(420, maxX * SX + PAD * 2), H = maxD * SY + PAD * 2;
+  const X = t => (W - maxX * SX) / 2 + t.x * SX, Y = t => PAD + t.d * SY;
+  let e = '', g = '';
+  rTree.forEach(t => {
+    if (!t.st) return;
+    if (t.p) e += `<line class="${t.st === 'done' ? 'tree' : ''}" x1="${X(t.p)}" y1="${Y(t.p)}" x2="${X(t)}" y2="${Y(t)}"/>`;
+    const cls = { cur: 'cur', wait: 'frontier', done: 'done', bad: 'bad' }[t.st];
+    g += `<g class="${cls}"><rect class="sh" x="${X(t) - 32}" y="${Y(t) - 14}" width="68" height="31" rx="8"/><rect class="n" x="${X(t) - 34}" y="${Y(t) - 16}" width="68" height="31" rx="8"/>` +
+      `<text class="lbl" x="${X(t)}" y="${Y(t)}">${t.label}</text>` + (t.val !== null ? `<text class="val" x="${X(t)}" y="${Y(t) + 29}">= ${t.val}</text>` : '') + '</g>';
+  });
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = e + g;
+}
+function renderFrames() {
+  flip($('#rec-stack'), () => {
+    $('#rec-stack').innerHTML = rFrames.length ? rFrames.map((f, i) => `<div class="frame ${f.cls || (i === rFrames.length - 1 ? 'is-active' : 'wait')}" data-k="f${f.id}"><b>${f.label}</b><small>${f.note}</small></div>`).join('')
+      : '<span class="meta" style="text-align:center;padding:1.2em 0">(empty)</span>';
+  });
+  $('#r-calls').textContent = rCalls; $('#r-depth').textContent = rFrames.length; $('#r-max').textContent = rMax; $('#r-moves').textContent = rMoves;
+}
+async function rstep(m = 1) { if (recStop) throw 'stop'; renderFrames(); renderRecView(); await wait(m); if (recStop) throw 'stop'; }
+async function enter(label, note) {
+  const node = rTree[rIdx++], top = rFrames.at(-1);
+  if (top && top.node) top.node.st = 'wait';
+  const f = { id: ++rfid, label, note, node }; rFrames.push(f);
+  rCalls++; rMax = Math.max(rMax, rFrames.length);
+  if (node) node.st = 'cur';
+  if (rFrames.length > REC_LIMIT) { f.cls = 'is-bad'; if (node) node.st = 'bad'; renderFrames(); renderRecView(); throw 'overflow'; }
+  log('rec', `Call <b>${label}</b>: a new frame is pushed on top of the call stack.`, 'step');
+  await rstep(0.7);
+  return f;
+}
+async function leave(f, val) {
+  f.cls = 'is-found'; if (f.node) { f.node.st = 'done'; f.node.val = val; }
+  log('rec', val === undefined ? `<b>${f.label}</b> is finished, so its frame is popped.` : `<b>${f.label}</b> returns <b>${val}</b>. Its frame is popped and the caller carries on.`, 'ok');
+  await rstep(0.7);
+  await exitEl($(`#rec-stack [data-k="f${f.id}"]`), 'up');
+  rFrames.pop();
+  const top = rFrames.at(-1); if (top && top.node) top.node.st = 'cur';
+  renderFrames(); renderRecView();
+}
+async function rFact(n, noBase) {
+  const f = await enter(`fact(${n})`, `n = ${n}`);
+  if (n <= 1 && !noBase) { f.note = `n = ${n}: base case, answer is 1`; log('rec', `Base case reached: <b>fact(${n}) = 1</b>, so no more calls are made.`, 'ok'); await rstep(); await leave(f, 1); return 1; }
+  f.note = `n = ${n}: waiting for fact(${n - 1})`;
+  log('rec', `fact(${n}) = ${n} × fact(${n - 1}), but it does not know fact(${n - 1}) yet, so it pauses and calls it.`, 'step'); await rstep(0.8);
+  const r = await rFact(n - 1, noBase), v = n * r;
+  f.note = `n = ${n}: ${n} × ${r} = ${v}`; log('rec', `Back in fact(${n}): ${n} × ${r} = <b>${v}</b>.`, 'step'); await rstep();
+  await leave(f, v); return v;
+}
+async function rFib(n) {
+  const f = await enter(`fib(${n})`, `n = ${n}`);
+  if (n <= 1) { f.note = `n = ${n}: base case, answer is ${n}`; log('rec', `Base case: <b>fib(${n}) = ${n}</b>.`, 'ok'); await rstep(0.8); await leave(f, n); return n; }
+  f.note = `waiting for fib(${n - 1})`; log('rec', `fib(${n}) = fib(${n - 1}) + fib(${n - 2}). First it calls fib(${n - 1}).`, 'step'); await rstep(0.6);
+  const a = await rFib(n - 1);
+  f.note = `fib(${n - 1}) = ${a}; waiting for fib(${n - 2})`; log('rec', `Back in fib(${n}) with fib(${n - 1}) = ${a}. Now it calls fib(${n - 2}).`, 'step'); await rstep(0.6);
+  const b = await rFib(n - 2), v = a + b;
+  f.note = `${a} + ${b} = ${v}`; log('rec', `fib(${n}) = ${a} + ${b} = <b>${v}</b>.`, 'step'); await rstep(0.8);
+  await leave(f, v); return v;
+}
+async function moveDisk(a, c) {
+  const d = pegs.P[a].pop(); pegs.P[c].push(d); pegs.last = d; rMoves++;
+  log('rec', `Move <b>disk ${d}</b> from ${a} to ${c}. (Move ${rMoves} of ${2 ** pegs.n - 1})`, 'ok'); await rstep();
+}
+async function rHanoi(n, a, c, b) {
+  const f = await enter(`hanoi(${n}, ${a}→${c})`, `move ${n} disk${n > 1 ? 's' : ''} from ${a} to ${c} using ${b}`);
+  if (n === 1) { f.note = `base case: move disk 1 from ${a} to ${c}`; await moveDisk(a, c); await leave(f); return; }
+  f.note = `step 1 of 3: move ${n - 1} disk${n > 2 ? 's' : ''} out of the way to ${b}`;
+  log('rec', `To move ${n} disks from ${a} to ${c}, first move the top ${n - 1} onto ${b}: the same problem, one disk smaller.`, 'step'); await rstep(0.7);
+  await rHanoi(n - 1, a, b, c);
+  f.note = `step 2 of 3: move disk ${n} from ${a} to ${c}`; await moveDisk(a, c);
+  f.note = `step 3 of 3: move ${n - 1} disk${n > 2 ? 's' : ''} from ${b} onto ${c}`;
+  log('rec', `Now move the ${n - 1} smaller disk${n > 2 ? 's' : ''} from ${b} on top of disk ${n}.`, 'step'); await rstep(0.7);
+  await rHanoi(n - 1, b, c, a);
+  await leave(f);
+}
+function recReset() {
+  const fn = $('#rec-fn').value, noBase = fn === 'fact' && $('#rec-nobase').checked;
+  let n = Math.round(Number($('#rec-n').value)) || 1; n = Math.min(REC_MAX[fn], Math.max(1, n)); $('#rec-n').value = n; $('#rec-n').max = REC_MAX[fn];
+  rCalls = rMax = rMoves = 0; rFrames = []; rIdx = 0;
+  rTree = fn === 'hanoi' ? [] : buildRecTree(fn, n, noBase);
+  pegs = fn === 'hanoi' ? { n, P: { A: Array.from({ length: n }, (_, i) => n - i), B: [], C: [] }, last: 0 } : null;
+  $('#rec-nobase-box').hidden = fn !== 'fact'; $('#r-moves-box').hidden = fn !== 'hanoi';
+  $('#rec-view-title').textContent = fn === 'hanoi' ? 'The three pegs' : 'Every call made (recursion tree)';
+  $('#rec-code').textContent = REC_CODE[noBase ? 'factNo' : fn]; $('#rec-cost').innerHTML = REC_COST[fn];
+  renderFrames(); renderRecView();
+  return { fn, n, noBase };
+}
+$('#rec-fn').onchange = () => { const { fn } = recReset(); log('rec', fn === 'hanoi' ? 'Tower of Hanoi: move every disk from A to C, one at a time, never putting a bigger disk on a smaller one.' : `Chose ${$('#rec-fn').selectedOptions[0].text}. Pick n and press Run.`); };
+$('#rec-n').onchange = $('#rec-nobase').onchange = () => recReset();
+onEnter('rec-n', 'rec-run');
+$('#rec-run').onclick = async () => {
+  const { fn, n, noBase } = recReset();
+  recStop = false; lock('rec', true); $('#rec-stop').disabled = false;
+  log('rec', `Running ${fn === 'hanoi' ? `hanoi(${n}, A→C)` : `${fn}(${n})`}…`);
+  try {
+    if (fn === 'fact') { const r = await rFact(n, noBase); log('rec', `fact(${n}) = <b>${r}</b>. It took ${rCalls} calls, and the stack was ${rMax} frames deep at most.`, 'ok'); }
+    else if (fn === 'fib') {
+      const r = await rFib(n), cnt = {}; rTree.forEach(t => cnt[t.label] = (cnt[t.label] || 0) + 1);
+      log('rec', `fib(${n}) = <b>${r}</b> after ${rCalls} calls.` + (n >= 4 ? ` Notice the repeated work: fib(2) was worked out ${cnt['fib(2)']} times and fib(1) ${cnt['fib(1)']} times.` : ''), 'ok');
+    } else { await rHanoi(n, 'A', 'C', 'B'); log('rec', `Solved in <b>${rMoves}</b> moves, which is 2<sup>${n}</sup> − 1.`, 'ok'); }
+  } catch (e) {
+    if (e === 'overflow') { flash($('#rec-canvas')); log('rec', `<b>Stack overflow!</b> With no base case, fact keeps calling itself with n = 0, −1, −2… and never stops. The call stack filled up after ${REC_LIMIT} frames. (Real Python gives up after about 1,000.)`, 'warn'); }
+    else { log('rec', 'Stopped.', 'warn'); }
+  }
+  lock('rec', false); $('#rec-stop').disabled = true;
+};
+$('#rec-stop').onclick = () => { recStop = true; };
+
+/* ---------- Initial state ---------- */
+[50, 30, 70, 20, 40, 60, 80].forEach(insertQuiet);
+renderStack(); renderQueue(); renderList(); renderBST(); randomArr();
+loadGraph('city'); recReset();
+log('stack', 'Example stack loaded: 12, 7, 25 (25 is on top). Try Push and Pop.');
+log('queue', 'Example queue loaded: 5 at the front, 9 at the rear.');
+log('list', 'Example list loaded: 3 → 14 → 27 → 8 → NULL. Each node sits at a different address in memory, shown under the chain.');
+log('graph', 'A town map with 8 places (vertices) and the roads between them (edges). Pick a start and press BFS or DFS.');
+log('rec', 'Pick a function and n, then press Run to watch the call stack grow and shrink.');
+log('bst', 'Example tree loaded from 50, 30, 70, 20, 40, 60, 80. Try a traversal.');
+log('sort', 'A random array of 10 values is ready. Pick an algorithm and press Sort.');
+</script>
+
+<!-- ras-brand: school identity -->
+<style id="ras-brand-style">
+.ras-brand{display:inline-flex!important;align-items:center;gap:10px;flex:none;margin:0 0 10px;padding:0;text-decoration:none;color:inherit;line-height:1.15;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;text-align:left;vertical-align:middle;position:relative;z-index:2}
+.ras-brand img{height:42px;width:auto;flex:none;display:block;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
+.ras-brand .ras-t{display:flex;flex-direction:column;gap:2px;white-space:nowrap}
+.ras-brand b{font-size:14px;font-weight:800;letter-spacing:.01em}
+.ras-brand small{font-size:10.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;opacity:.72}
+.ras-brand.ras-inline{margin:0 6px 0 0}
+.ras-brand.ras-inline img{height:36px}
+.ras-brand.ras-inline b{font-size:13px}
+.ras-brand.ras-inline::after{content:"";width:1px;align-self:stretch;margin-left:6px;background:currentColor;opacity:.18}
+.ras-brand.ras-fixed{position:fixed;z-index:2147483000;margin:0;padding:6px 12px 6px 6px;border-radius:14px;background:rgba(10,16,32,.72);color:#eef2ff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.12);box-shadow:0 10px 26px -12px rgba(0,0,0,.6);pointer-events:none}
+.ras-brand.ras-fixed img{height:34px}
+.ras-brand.ras-fixed b{font-size:12.5px}
+.ras-brand.ras-fixed small{font-size:9.5px}
+.ras-brand.ras-fixed.ras-tl{left:12px;top:12px}.ras-brand.ras-fixed.ras-tr{right:12px;top:12px}
+.ras-brand.ras-fixed.ras-bl{left:12px;bottom:12px}.ras-brand.ras-fixed.ras-br{right:12px;bottom:12px}
+@media (max-width:600px){.ras-brand.ras-fixed .ras-t{display:none}.ras-brand.ras-fixed{padding:4px;border-radius:12px}.ras-brand.ras-fixed img{height:30px}}
+@media (max-width:600px){.ras-brand.ras-inline img{height:28px}.ras-brand.ras-inline b{font-size:11.5px}.ras-brand.ras-inline small{display:none}.ras-brand.ras-inline::after{margin-left:4px}}
+@media (max-width:600px){.app > header:has(> .ras-brand){flex-wrap:wrap}.app > header > .ras-brand{flex-basis:100%}.app > header > .ras-brand::after{display:none}}
+#controls > .ras-brand{display:none!important}
+@media (max-width:760px){#controls > .ras-brand{display:flex!important;margin:0 0 6px}#controls > .ras-brand img{height:28px}}
+html.app-port .ras-brand{margin:0 0 2px;width:auto;flex:0 0 100%;max-width:100%}
+html.app-port :has(> .ras-brand){flex-wrap:wrap}
+html.app-port .ras-brand img{height:30px}
+html.app-port .ras-brand .ras-t{flex-direction:row;align-items:baseline;gap:8px}
+html.app-port .ras-brand b{font-size:13px}
+html.app-port .ras-brand small{font-size:10px}
+html.app-port .ras-brand.ras-inline::after{display:none}
+html.app-lock.app-land.app-narrow .ras-brand~.kicker,html.app-lock.app-land.app-narrow .ras-brand~div .kicker{display:none!important}
+.ras-brand.ras-fixed.ras-plain{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0}
+body.ras-hydro header.sticky.top-0{padding-left:238px!important}
+@media (max-width:760px){body.ras-hydro header.sticky.top-0{padding-left:56px!important}}
+@media print{.ras-brand.ras-fixed{position:absolute}}
+</style>
+<script id="ras-brand">
+(() => {
+  const PLACE = "auto";
+  const LOGO = "data:image/webp;base64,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";
+  function make(cls) {
+    const el = document.createElement('div'); el.className = 'ras-brand ' + cls;
+    el.setAttribute('role', 'img'); el.setAttribute('aria-label', 'Rakesh Academy School, Pilani');
+    el.innerHTML = '<img alt="" src="' + LOGO + '"><span class="ras-t"><b>Rakesh Academy School</b><small>Pilani &middot; Rajasthan</small></span>';
+    return el;
+  }
+  function fixed(corner) { if (document.querySelector('.ras-brand')) return true; document.body.appendChild(make('ras-fixed ras-' + corner)); return true; }
+  function put(spec) {
+    let host = null, before = null;
+    if (spec.startsWith('sel:')) { const t = document.querySelector(spec.slice(4)); if (!t) return false; if (t.querySelector(':scope > .ras-brand')) return true; host = t; before = t.firstChild; }
+    else if (spec.startsWith('before:')) { const t = document.querySelector(spec.slice(7)); if (!t) return false; if (t.previousElementSibling && t.previousElementSibling.classList.contains('ras-brand')) return true; host = t.parentNode; before = t; }
+    else {
+      if (document.querySelector('.ras-brand')) return true;
+      const h = [...document.querySelectorAll('h1')].find(x => x.getClientRects().length) || document.querySelector('h1');
+      if (!h) return false;
+      host = h.parentNode; before = host.firstChild;
+    }
+    const cs = getComputedStyle(host), row = cs.display.includes('flex') && !cs.flexDirection.startsWith('column') || cs.display.includes('grid');
+    const el = make(row ? 'ras-inline' : 'ras-block');
+    host.insertBefore(el, before);
+    if (!row) { el.style.setProperty('display', 'flex', 'important'); el.style.width = 'max-content'; }
+    return true;
+  }
+  function place() {
+    if (PLACE === 'hydro') { document.body.classList.add('ras-hydro'); if (!document.querySelector('.ras-brand')) { const el = make('ras-fixed ras-plain ras-tl'); el.style.top = '10px'; el.style.left = '14px'; document.body.appendChild(el); } return true; }
+    if (PLACE.startsWith('fixed-')) return fixed(PLACE.slice(6));
+    if (PLACE.startsWith('multi:')) { PLACE.slice(6).split('|').forEach(put); return false; }
+    return put(PLACE);
+  }
+  function go() {
+    if (PLACE.startsWith('multi:')) { place(); setInterval(place, 1200); return; }
+    if (place()) return;
+    const mo = new MutationObserver(() => { if (place()) mo.disconnect(); });
+    mo.observe(document.body, { childList: true, subtree: true });
+    setTimeout(() => { mo.disconnect(); if (!document.querySelector('.ras-brand')) fixed('tl'); }, 8000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();
+</script>
+<!-- /ras-brand -->
+</body></html>

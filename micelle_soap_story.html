@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Soap Story – Micelle Formation & Washing of Clothes</title>
+<style>
+  :root{
+    --bg:#0b1428; --panel:#16264a; --panel2:#1b2f5a; --accent:#ffcf4a; --pink:#ff5e7e;
+    --text:#eef3ff; --muted:#a9b8d8; --green:#2ecc71; --violet:#a46bff;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+    background:radial-gradient(circle at 15% 0%,#21407a 0%,#0b1428 65%); color:var(--text); min-height:100vh;
+  }
+  header{max-width:1100px;margin:0 auto;padding:14px 14px 6px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .logo{font-size:38px;filter:drop-shadow(0 4px 10px #0008)}
+  h1{margin:0;font-size:clamp(20px,2.6vw,30px);letter-spacing:.3px}
+  h1 span{color:var(--accent)}
+  .sub{color:var(--muted);font-size:14px;margin-top:2px}
+  main{max-width:1100px;margin:0 auto;padding:6px 14px 30px}
+
+  .stage{position:relative;border-radius:20px;overflow:hidden;box-shadow:0 14px 45px #000a, 0 0 0 3px #ffffff14;background:#000}
+  canvas{display:block;width:100%;aspect-ratio:5/3;height:auto}
+  .corner{
+    position:absolute;top:12px;right:12px;z-index:5;
+    background:linear-gradient(135deg,#ffcf4a,#ff9f43);color:#3a2300;border:none;font-weight:800;
+    padding:10px 16px;border-radius:999px;font-size:15px;cursor:pointer;box-shadow:0 6px 18px #0007;
+    animation:pulse 2.4s infinite;
+  }
+  .corner:hover{transform:scale(1.05)}
+  @keyframes pulse{0%,100%{box-shadow:0 6px 18px #0007,0 0 0 0 #ffcf4a88}50%{box-shadow:0 6px 18px #0007,0 0 0 10px #ffcf4a00}}
+
+  .start{
+    position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:radial-gradient(circle,#1d4b8fdd,#0b1428f2);text-align:center;padding:20px;
+  }
+  .start .big{font-size:clamp(50px,9vw,90px);animation:bob 2s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(-12px) rotate(-4deg)}}
+  .start h2{margin:6px 0;font-size:clamp(26px,4vw,44px);color:var(--accent)}
+  .start p{max-width:560px;color:#d8e4ff;font-size:clamp(14px,1.8vw,18px);line-height:1.5}
+  .start button{margin-top:12px;font-size:20px;padding:14px 30px}
+
+  .story{display:flex;gap:14px;align-items:flex-start;background:linear-gradient(135deg,var(--panel),var(--panel2));
+    border-radius:16px;padding:14px 18px;margin-top:12px;border:1px solid #ffffff14;min-height:132px}
+  .avatar{font-size:44px;line-height:1;flex:none;animation:bob 3s ease-in-out infinite}
+  .chap{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--pink);font-weight:800}
+  .story h2{margin:2px 0 6px;font-size:21px;color:var(--accent)}
+  .story p{margin:0;line-height:1.6;font-size:16.5px}
+  .key{display:inline-block;margin-top:9px;background:#ffcf4a1f;border:1px solid #ffcf4a66;color:var(--accent);
+    padding:5px 12px;border-radius:999px;font-size:14px;font-weight:600}
+
+  .controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+  button{font-family:inherit}
+  .btn{background:#24396b;color:#fff;border:1px solid #ffffff22;padding:9px 14px;border-radius:12px;font-size:15px;
+    cursor:pointer;font-weight:600;transition:.15s}
+  .btn:hover{background:#2f4a8a}
+  .btn.primary{background:linear-gradient(135deg,var(--pink),#ff8a5b);border:none;color:#fff;font-weight:800;border-radius:999px;cursor:pointer}
+  .btn.on{background:#1f6b45;border-color:#2ecc7188}
+  .dots{display:flex;gap:6px;flex-wrap:wrap}
+  .dot{width:13px;height:13px;border-radius:50%;background:#ffffff33;cursor:pointer;border:none;padding:0;transition:.2s}
+  .dot.done{background:#ffcf4a77}
+  .dot.active{background:var(--accent);transform:scale(1.35);box-shadow:0 0 8px var(--accent)}
+  .progress{height:7px;background:#ffffff1f;border-radius:5px;overflow:hidden;flex:1;min-width:120px}
+  .bar{height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--accent))}
+  .hint{color:var(--muted);font-size:13px;margin-top:8px}
+
+  /* side panel */
+  .panel{position:fixed;top:0;right:0;height:100%;width:min(460px,100%);background:#0f1c3a;transform:translateX(105%);
+    transition:transform .35s ease;z-index:30;overflow-y:auto;box-shadow:-12px 0 40px #000b;border-left:2px solid #ffcf4a55}
+  .panel.open{transform:none}
+  .phead{position:sticky;top:0;background:#0f1c3a;padding:16px 18px 10px;z-index:2;border-bottom:1px solid #ffffff14}
+  .phead h2{margin:0 0 10px;font-size:20px;color:var(--accent);display:flex;justify-content:space-between;align-items:center}
+  .close{background:#ffffff1a;border:none;color:#fff;font-size:18px;width:34px;height:34px;border-radius:50%;cursor:pointer}
+  .tabs{display:flex;gap:6px}
+  .tab{flex:1;background:#1b2f5a;border:none;color:#cfe;padding:8px;border-radius:10px;cursor:pointer;font-weight:700;font-size:14px}
+  .tab.active{background:var(--accent);color:#3a2300}
+  .pbody{padding:14px 18px 30px}
+  .card{background:#1a2c55;border-radius:12px;padding:12px 14px;margin-bottom:10px;border-left:4px solid var(--accent)}
+  .card:nth-child(3n+2){border-left-color:var(--pink)}
+  .card:nth-child(3n){border-left-color:#5ec4ff}
+  .card h3{margin:0 0 5px;font-size:16px}
+  .card p{margin:0;font-size:14.5px;line-height:1.55;color:#d8e2ff}
+  .eq{font-family:Consolas,monospace;background:#0009;padding:7px 9px;border-radius:7px;display:block;margin-top:7px;font-size:13.5px;color:#9ff;white-space:normal}
+  .legend{display:flex;align-items:center;gap:12px;background:#1a2c55;border-radius:12px;padding:10px 12px;margin-bottom:9px}
+  .legend svg{flex:none}
+  .legend b{display:block;font-size:15px}
+  .legend span{font-size:13.5px;color:#cfdaf7}
+  .q{background:#1a2c55;border-radius:12px;padding:12px 14px;margin-bottom:12px}
+  .q h4{margin:0 0 8px;font-size:15.5px}
+  .opt{display:block;width:100%;text-align:left;background:#24396b;border:1px solid #ffffff1f;color:#fff;padding:8px 10px;border-radius:9px;
+    margin:5px 0;cursor:pointer;font-size:14.5px}
+  .opt:hover{background:#2f4a8a}
+  .opt.right{background:#1f6b45;border-color:#2ecc71}
+  .opt.wrong{background:#7a2335;border-color:#ff5e7e}
+  .exp{font-size:13.5px;color:var(--accent);margin-top:6px;display:none}
+  .score{font-size:18px;font-weight:800;text-align:center;padding:10px;background:#ffcf4a22;border-radius:12px;color:var(--accent)}
+  .backdrop{position:fixed;inset:0;background:#0007;z-index:25;display:none}
+  .backdrop.show{display:block}
+  @media (max-width:640px){ .story{flex-direction:column} .corner{font-size:12px;padding:7px 11px} }
+</style>
+
+<style id="micelle-fix">
+header .logo{display:none}
+.start .big{display:none}
+.avatar{display:none}
+h2, .card h3, .card b, .lbl{text-indent:0}
+@media (max-width:640px){
+  .start{padding:10px 14px;justify-content:center}
+  .start h2{font-size:20px;margin:0 0 4px}
+  .start p{font-size:12.5px;line-height:1.38;margin:0}
+  .start button{margin-top:8px;font-size:15px;padding:9px 20px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"></div>
+  <div>
+    <h1>The Soap Story: <span>How Micelles Wash Your Clothes</span></h1>
+    <div class="sub">Chemistry · Carbon & its Compounds · Soaps, Detergents & Micelle Formation</div>
+  </div>
+</header>
+
+<main>
+  <div class="stage" id="stage">
+    <canvas id="cv"></canvas>
+    <button class="corner" id="conceptBtn"> Concepts & Laws</button>
+    <div class="start" id="startScr">
+      <div class="big"></div>
+      <h2>The Soap Story</h2>
+      <p>Riya has an oily stain on her school shirt. Plain water can't remove it… but soap can!
+        Shrink down to the size of a molecule and watch how <b>micelles</b> clean clothes.</p>
+      <button class="btn primary" id="startBtn">▶ Start the Story</button>
+    </div>
+  </div>
+
+  <div class="story">
+    <div class="avatar" id="avatar"></div>
+    <div>
+      <div class="chap" id="chap">Chapter 1 of 10</div>
+      <h2 id="title">Title</h2>
+      <p id="text">…</p>
+      <div class="key" id="key"> Key idea</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="btn" id="prevBtn">⏮ Prev</button>
+    <button class="btn primary" id="playBtn">⏸ Pause</button>
+    <button class="btn" id="nextBtn">Next ⏭</button>
+    <div class="progress"><div class="bar" id="bar"></div></div>
+    <div class="dots" id="dots"></div>
+    <button class="btn on" id="labelBtn"> Labels: ON</button>
+    <button class="btn" id="voiceBtn"> Read aloud: OFF</button>
+  </div>
+  <div class="hint">Tip: use ← → arrow keys to change chapter, Space to pause. Click the dots to jump to any chapter.</div>
+</main>
+
+<div class="backdrop" id="backdrop"></div>
+<aside class="panel" id="panel">
+  <div class="phead">
+    <h2> Concepts, Laws & Labels <button class="close" id="closeBtn">✕</button></h2>
+    <div class="tabs">
+      <button class="tab active" data-tab="concepts">Concepts</button>
+      <button class="tab" data-tab="key">Colour Key</button>
+      <button class="tab" data-tab="quiz">Quick Quiz</button>
+    </div>
+  </div>
+  <div class="pbody" id="tab-concepts"></div>
+  <div class="pbody" id="tab-key" style="display:none"></div>
+  <div class="pbody" id="tab-quiz" style="display:none"></div>
+</aside>
+
+<script>
+/* =========================================================
+   BASIC SETUP
+   ========================================================= */
+const $ = id => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d');
+const W = 1000, H = 600, SURF = 110, CLOTH = 515, TAU = Math.PI * 2, PI = Math.PI;
+const rand = (a, b) => a + Math.random() * (b - a);
+const clamp01 = v => Math.max(0, Math.min(1, v));
+const range = (a, b) => Array.from({length: b - a}, (_, i) => a + i);
+const FONT = '"Segoe UI",system-ui,sans-serif';
+
+function resize(){
+  const r = cv.getBoundingClientRect();
+  const d = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = Math.max(300, Math.round(r.width * d));
+  cv.height = Math.round(cv.width * 0.6);
+}
+window.addEventListener('resize', resize);
+resize();
+
+const S = { idx: 0, st: 0, playing: false, started: false, labels: true, voice: false };
+let time = 0, last = performance.now(), fade = 0;
+let flowX = 0, shake = 0, conc = 0, concT = 0, concA = 0, concAT = 0, scumA = 0, scumT = 0;
+let groups = [], F = {};
+
+const waveY = x => SURF + Math.sin(x * 0.02 + time * 1.5) * 3;
+
+/* =========================================================
+   WORLD OBJECTS
+   ========================================================= */
+const waters = Array.from({length: 110}, () => ({
+  x: rand(0, W), y: rand(SURF + 12, CLOTH - 10), vx: rand(-15, 15), vy: rand(-15, 15), a: rand(0, TAU)
+}));
+
+const N = 64;
+const mols = Array.from({length: N}, () => ({
+  x: rand(0, W), y: -60, a: rand(0, TAU), tx: 0, ty: 0, ta: 0, al: 0, tal: 0,
+  ph: rand(0, TAU), k: rand(2.2, 3.4), role: {t: 'hide'}
+}));
+
+const OIL_HOME = [{x: 330, y: CLOTH - 30, r: 52}, {x: 690, y: CLOTH - 26, r: 44}];
+const oils = OIL_HOME.map(o => ({x: o.x, y: o.y, r: o.r, tx: o.x, ty: o.y, tr: o.r, al: 1, tal: 1}));
+const nas = Array.from({length: 22}, () => ({x: 0, y: 0, vx: 0, vy: 0, al: 0, tal: 0}));
+const cas = Array.from({length: 12}, () => ({x: 0, y: 0, bx: 0, by: 0, ph: rand(0, TAU), al: 0, tal: 0, wander: 1}));
+const CLUMPS = [{x: 300, y: SURF + 32}, {x: 650, y: SURF + 36}, {x: 480, y: CLOTH - 18}];
+
+function resetMicro(){
+  groups = []; flowX = 0; shake = 0; concT = 0; concAT = 0; scumT = 0;
+  oils.forEach((o, i) => { o.tx = OIL_HOME[i].x; o.ty = OIL_HOME[i].y; o.tr = OIL_HOME[i].r; o.tal = 1; });
+  nas.forEach(n => n.tal = 0);
+  cas.forEach(c => c.tal = 0);
+  mols.forEach(m => m.role = {t: 'hide'});
+}
+function free(m, top){
+  if (top || m.al < 0.1){ m.x = rand(40, W - 40); m.y = rand(-240, -30); m.al = 0; }
+  m.role = {t: 'free', bx: rand(60, W - 60), by: rand(SURF + 50, CLOTH - 70)};
+}
+function surf(m, i, n){ m.role = {t: 'surf', x: 40 + i * (W - 80) / (n - 1)}; }
+function showNa(){
+  nas.forEach(n => {
+    if (n.al < 0.1){ n.x = rand(30, W - 30); n.y = rand(SURF + 30, CLOTH - 30); n.vx = rand(-30, 30); n.vy = rand(-30, 30); }
+    n.tal = 1;
+  });
+}
+function makeGroup(x, y, oilIdx, members, arc){
+  if (oilIdx != null){ x = oils[oilIdx].x; y = oils[oilIdx].y; }
+  const g = {x, y, tx: x, ty: y, oil: oilIdx, rot: 0, spin: arc ? 0 : 0.25,
+             span: arc || TAU, tspan: arc || TAU, c: -PI / 2, n: members.length};
+  groups.push(g);
+  const gi = groups.length - 1;
+  members.forEach((mi, s) => {
+    const m = mols[mi];
+    if (m.al < 0.1){ m.x = x + rand(-160, 160); m.y = clampY(y + rand(-120, 120)); }
+    m.role = {t: 'grp', g: gi, s};
+  });
+  return g;
+}
+const clampY = y => Math.max(SURF + 30, Math.min(CLOTH - 30, y));
+
+function setupOilGroups(){
+  resetMicro();
+  for (let i = 0; i < 20; i++) surf(mols[i], i, 20);
+  showNa();
+  const arc = PI - 0.3;
+  makeGroup(0, 0, 0, range(20, 38), arc);
+  makeGroup(0, 0, 1, range(38, 54), arc);
+  makeGroup(500, 230, null, range(54, 64));
+}
+
+/* =========================================================
+   DRAWING HELPERS
+   ========================================================= */
+function rr(x, y, w, h, r){
+  r = Math.max(0, Math.min(r, w / 2, h / 2));
+  ctx.beginPath(); ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function bigText(t, x, y, size, col, a){
+  if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha = Math.min(1, a);
+  ctx.font = `800 ${size}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.lineWidth = size / 5; ctx.strokeStyle = 'rgba(10,20,50,.85)'; ctx.lineJoin = 'round';
+  ctx.strokeText(t, x, y); ctx.fillStyle = col; ctx.fillText(t, x, y); ctx.restore();
+}
+function label(txt, bx, by, px, py, a, force, col = '#ffcf4a'){
+  if ((!S.labels && !force) || a <= 0) return;
+  ctx.save(); ctx.globalAlpha = Math.min(1, a);
+  ctx.font = `600 15px ${FONT}`;
+  const w = ctx.measureText(txt).width + 22, h = 30;
+  bx = Math.max(w / 2 + 6, Math.min(W - w / 2 - 6, bx));
+  ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+  ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(px, py); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = col; ctx.beginPath(); ctx.arc(px, py, 4.5, 0, TAU); ctx.fill();
+  rr(bx - w / 2, by - h / 2, w, h, 15); ctx.fillStyle = 'rgba(12,22,48,.9)'; ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, bx, by + 1);
+  ctx.restore();
+}
+const la = t0 => clamp01((S.st - t0) * 2);
+const win = (t0, t1) => clamp01((S.st - t0) * 2) * clamp01((t1 - S.st) * 2);
+
+/* soap molecule: (x,y) = head, a = direction tail→head */
+function drawSoap(x, y, a, al, ph, sc = 1){
+  if (al < 0.02) return;
+  ctx.save(); ctx.globalAlpha = al;
+  const L = 34 * sc, segs = 8, dx = -Math.cos(a), dy = -Math.sin(a), px = -dy, py = dx;
+  ctx.beginPath(); ctx.moveTo(x, y);
+  for (let i = 1; i <= segs; i++){
+    const d = i / segs * L, z = (i % 2 ? 1 : -1) * 3 * sc;
+    const w = Math.sin(time * 4 + ph + i * 0.8) * 1.6 * sc * (i / segs);
+    ctx.lineTo(x + dx * d + px * (z + w), y + dy * d + py * (z + w));
+  }
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.strokeStyle = '#6b3d00'; ctx.lineWidth = 4.2 * sc; ctx.stroke();
+  ctx.strokeStyle = '#ffd84d'; ctx.lineWidth = 2.3 * sc; ctx.stroke();
+  ctx.beginPath(); ctx.arc(x, y, 6.3 * sc, 0, TAU);
+  ctx.fillStyle = '#e8456b'; ctx.fill();
+  ctx.lineWidth = 1.2 * sc; ctx.strokeStyle = '#7d0f2c'; ctx.stroke();
+  ctx.fillStyle = '#ff9db3'; ctx.beginPath(); ctx.arc(x - 2 * sc, y - 2 * sc, 2 * sc, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.fillRect(x - 2.6 * sc, y - 0.75 * sc, 5.2 * sc, 1.5 * sc);
+  ctx.restore();
+}
+function drawWaterMol(x, y, a, sc, strong){
+  ctx.fillStyle = strong ? '#ff5a5f' : 'rgba(225,244,255,.75)';
+  ctx.beginPath(); ctx.arc(x, y, 3.3 * sc, 0, TAU); ctx.fill();
+  ctx.fillStyle = strong ? '#ffffff' : 'rgba(255,255,255,.85)';
+  for (const s of [-0.9, 0.9]){
+    ctx.beginPath(); ctx.arc(x + Math.cos(a + s) * 4.3 * sc, y + Math.sin(a + s) * 4.3 * sc, 1.9 * sc, 0, TAU); ctx.fill();
+  }
+}
+function drawOil(o){
+  if (o.al < 0.02) return;
+  ctx.save(); ctx.globalAlpha = o.al; ctx.beginPath();
+  for (let i = 0; i <= 30; i++){
+    const a = i / 30 * TAU;
+    const r = o.r * (1 + 0.04 * Math.sin(a * 3 + time * 2) + 0.03 * Math.sin(a * 5 - time * 1.3));
+    const px = o.x + Math.cos(a) * r, py = o.y + Math.sin(a) * r;
+    i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+  }
+  ctx.closePath();
+  const g = ctx.createRadialGradient(o.x - o.r * .3, o.y - o.r * .35, o.r * .1, o.x, o.y, o.r * 1.05);
+  g.addColorStop(0, '#fff0b5'); g.addColorStop(.45, '#e2a23a'); g.addColorStop(1, '#9c5a15');
+  ctx.fillStyle = g; ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.45)';
+  ctx.beginPath(); ctx.ellipse(o.x - o.r * .35, o.y - o.r * .4, o.r * .22, o.r * .12, -0.6, 0, TAU); ctx.fill();
+  ctx.restore();
+}
+function drawNa(n){
+  if (n.al < 0.02) return;
+  ctx.save(); ctx.globalAlpha = n.al;
+  ctx.beginPath(); ctx.arc(n.x, n.y, 6.5, 0, TAU); ctx.fillStyle = '#a46bff'; ctx.fill();
+  ctx.strokeStyle = '#4b2491'; ctx.lineWidth = 1.2; ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.font = `800 10px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('+', n.x, n.y + 0.5); ctx.restore();
+}
+function drawCa(c){
+  if (c.al < 0.02) return;
+  ctx.save(); ctx.globalAlpha = c.al;
+  ctx.beginPath(); ctx.arc(c.x, c.y, 9, 0, TAU); ctx.fillStyle = '#2ecc71'; ctx.fill();
+  ctx.strokeStyle = '#0d5f31'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.fillStyle = '#05351a'; ctx.font = `800 9px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('2+', c.x, c.y + 0.5); ctx.restore();
+}
+
+/* micro-world background */
+function drawMicroBG(){
+  let g = ctx.createLinearGradient(0, 0, 0, SURF);
+  g.addColorStop(0, '#d7efff'); g.addColorStop(1, '#f4fbff');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, SURF + 10);
+  g = ctx.createLinearGradient(0, SURF, 0, H);
+  g.addColorStop(0, '#5ec4ff'); g.addColorStop(1, '#1d63c4');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(0, waveY(0));
+  for (let x = 0; x <= W; x += 20) ctx.lineTo(x, waveY(x));
+  ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+  // light rays
+  ctx.save(); ctx.globalAlpha = 0.07; ctx.fillStyle = '#fff';
+  for (let i = 0; i < 5; i++){
+    const x = 100 + i * 210 + Math.sin(time * 0.3 + i) * 30;
+    ctx.beginPath(); ctx.moveTo(x, SURF); ctx.lineTo(x + 60, SURF); ctx.lineTo(x - 40, CLOTH); ctx.lineTo(x - 140, CLOTH); ctx.fill();
+  }
+  ctx.restore();
+  // surface shine
+  ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 2; ctx.beginPath();
+  for (let x = 0; x <= W; x += 20) x ? ctx.lineTo(x, waveY(x)) : ctx.moveTo(x, waveY(x));
+  ctx.stroke();
+}
+function drawCloth(){
+  ctx.fillStyle = '#e4ebfb'; ctx.fillRect(-20, CLOTH, W + 40, H - CLOTH);
+  for (let row = 0; row < 5; row++){
+    const y = CLOTH + 6 + row * 19;
+    for (let x = -60 + (row % 2) * 32; x < W + 40; x += 64){
+      rr(x, y, 58, 15, 7.5);
+      ctx.fillStyle = row % 2 ? '#c9d5f4' : '#dce4fb'; ctx.fill();
+      ctx.strokeStyle = '#9fb0de'; ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.beginPath(); ctx.moveTo(x + 8, y + 4); ctx.lineTo(x + 50, y + 4); ctx.stroke();
+    }
+  }
+  // fuzzy fibres on top
+  ctx.strokeStyle = '#b9c7ee'; ctx.lineWidth = 1.4;
+  for (let x = 0; x < W; x += 13){
+    ctx.beginPath(); ctx.moveTo(x, CLOTH + 2);
+    ctx.quadraticCurveTo(x + 4, CLOTH - 8 - (x % 5), x + 8 + Math.sin(time + x) * 2, CLOTH - 4); ctx.stroke();
+  }
+  ctx.fillStyle = 'rgba(20,40,90,.65)'; ctx.font = `600 13px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.fillText(' Zoomed-in view of cloth in soapy water (not to scale)', 14, H - 10);
+}
+function drawScum(){
+  if (scumA < 0.02) return;
+  ctx.save();
+  CLUMPS.forEach((c, k) => {
+    ctx.globalAlpha = 0.6 * scumA; ctx.fillStyle = '#9aa0a8'; ctx.beginPath();
+    for (let i = 0; i <= 24; i++){
+      const a = i / 24 * TAU, r = (52 + 10 * Math.sin(a * 4 + k) + 5 * Math.sin(a * 7 + time)) * scumA;
+      const px = c.x + Math.cos(a) * r * 1.3, py = c.y + Math.sin(a) * r * 0.55;
+      i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+    }
+    ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = 0.8 * scumA; ctx.fillStyle = '#6c7179';
+    for (let i = 0; i < 14; i++){
+      ctx.beginPath(); ctx.arc(c.x + Math.cos(i * 2.4 + k) * 55 * (i % 4 + 1) / 4, c.y + Math.sin(i * 1.7) * 18, 2.5, 0, TAU); ctx.fill();
+    }
+  });
+  ctx.restore();
+}
+function drawMeter(){
+  if (concA < 0.02) return;
+  ctx.save(); ctx.globalAlpha = concA;
+  const x = 24, y = 32, w = 300, h = 16;
+  ctx.font = `700 13px ${FONT}`; ctx.fillStyle = '#16325c'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.fillText(' Soap concentration in water', x, y - 8);
+  rr(x, y, w, h, 8); ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = '#16325c'; ctx.lineWidth = 1.5; ctx.stroke();
+  if (w * conc > 2){
+    const g = ctx.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, '#ff5e7e'); g.addColorStop(1, '#ffcf4a');
+    rr(x, y, w * conc, h, 8); ctx.fillStyle = g; ctx.fill();
+  }
+  const cx = x + w * 0.55;
+  ctx.strokeStyle = '#d11'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(cx, y - 5); ctx.lineTo(cx, y + h + 5); ctx.stroke();
+  ctx.fillStyle = '#d11'; ctx.font = `800 12px ${FONT}`; ctx.textAlign = 'center'; ctx.fillText('CMC', cx, y + h + 18);
+  ctx.textAlign = 'left'; ctx.font = `700 14px ${FONT}`;
+  ctx.fillStyle = conc > 0.55 ? '#0b7a3e' : '#8a4b00';
+  ctx.fillText(conc > 0.55 ? ' Above CMC → micelles form!' : ' Below CMC → no micelles yet', x + w + 14, y + 13);
+  ctx.restore();
+}
+function arrowHead(x, y, ux, uy){
+  ctx.beginPath(); ctx.moveTo(x, y);
+  ctx.lineTo(x - ux * 14 - uy * 8, y - uy * 14 + ux * 8);
+  ctx.lineTo(x - ux * 14 + uy * 8, y - uy * 14 - ux * 8); ctx.closePath(); ctx.fill();
+}
+function dArrow(x1, y1, x2, y2, a){
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
+  const sx = x1 + ux * 75, sy = y1 + uy * 75, ex = x2 - ux * 75, ey = y2 - uy * 75;
+  ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = '#ff6b8b'; ctx.fillStyle = '#ff6b8b'; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
+  arrowHead(ex, ey, ux, uy); arrowHead(sx, sy, -ux, -uy);
+  ctx.restore();
+  bigText('repel!', (sx + ex) / 2, (sy + ey) / 2 - 18, 18, '#ffd1dc', a);
+}
+
+/* ---------- macro (real-size) world ---------- */
+function drawRoom(){
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#ffeccc'); g.addColorStop(1, '#ffc9a0');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#c98d5e'; ctx.fillRect(0, 530, W, 70);
+  ctx.strokeStyle = '#b0774a'; ctx.lineWidth = 2;
+  for (let x = 0; x < W; x += 80){ ctx.beginPath(); ctx.moveTo(x, 530); ctx.lineTo(x - 40, 600); ctx.stroke(); }
+  // window
+  rr(790, 60, 170, 140, 10); ctx.fillStyle = '#bfe6ff'; ctx.fill(); ctx.strokeStyle = '#8a5a3a'; ctx.lineWidth = 6; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(875, 60); ctx.lineTo(875, 200); ctx.moveTo(790, 130); ctx.lineTo(960, 130); ctx.stroke();
+  ctx.fillStyle = '#ffe066'; ctx.beginPath(); ctx.arc(925, 95, 18, 0, TAU); ctx.fill();
+  // bucket
+  ctx.fillStyle = '#3a8dde'; ctx.beginPath(); ctx.moveTo(800, 400); ctx.lineTo(950, 400); ctx.lineTo(930, 540); ctx.lineTo(820, 540); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#7fc8ff'; ctx.beginPath(); ctx.ellipse(875, 402, 76, 14, 0, 0, TAU); ctx.fill();
+  ctx.strokeStyle = '#2a6cb0'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(875, 400, 70, PI, TAU); ctx.stroke();
+}
+function shirtPath(){
+  ctx.beginPath(); ctx.moveTo(430, 140); ctx.lineTo(340, 170); ctx.lineTo(250, 255); ctx.lineTo(305, 315);
+  ctx.lineTo(355, 280); ctx.lineTo(355, 505); ctx.lineTo(645, 505); ctx.lineTo(645, 280); ctx.lineTo(695, 315);
+  ctx.lineTo(750, 255); ctx.lineTo(660, 170); ctx.lineTo(570, 140); ctx.quadraticCurveTo(500, 205, 430, 140); ctx.closePath();
+}
+function drawShirt(){
+  // hanger
+  ctx.strokeStyle = '#6b6f80'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(500, 88, 14, PI, TAU * 0.9); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(500, 102); ctx.lineTo(345, 168); ctx.moveTo(500, 102); ctx.lineTo(655, 168); ctx.stroke();
+  ctx.save(); ctx.translate(0, Math.sin(time * 1.2) * 2);
+  shirtPath(); ctx.fillStyle = '#f5f9ff'; ctx.fill(); ctx.strokeStyle = '#9fb3d9'; ctx.lineWidth = 3; ctx.stroke();
+  // collar
+  ctx.fillStyle = '#e3ecfb'; ctx.beginPath(); ctx.moveTo(430, 140); ctx.lineTo(470, 215); ctx.lineTo(500, 178); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(570, 140); ctx.lineTo(530, 215); ctx.lineTo(500, 178); ctx.closePath(); ctx.fill(); ctx.stroke();
+  // buttons + pocket
+  ctx.fillStyle = '#9fb3d9'; [240, 300, 360, 420, 475].forEach(y => { ctx.beginPath(); ctx.arc(500, y, 5, 0, TAU); ctx.fill(); });
+  ctx.strokeStyle = '#9fb3d9'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(500, 200); ctx.lineTo(500, 505); ctx.stroke();
+  rr(550, 230, 55, 60, 6); ctx.stroke();
+  ctx.restore();
+}
+function drawStain(x, y, r, a){
+  ctx.save(); ctx.globalAlpha = a; ctx.beginPath();
+  for (let i = 0; i <= 20; i++){
+    const t = i / 20 * TAU, rr2 = r * (1 + 0.18 * Math.sin(t * 3 + x) + 0.1 * Math.sin(t * 5));
+    const px = x + Math.cos(t) * rr2, py = y + Math.sin(t) * rr2 * 0.85;
+    i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+  }
+  ctx.closePath(); ctx.fillStyle = 'rgba(160,100,30,.78)'; ctx.fill();
+  ctx.fillStyle = 'rgba(255,240,180,.45)'; ctx.beginPath(); ctx.ellipse(x - r * .3, y - r * .3, r * .3, r * .15, -.5, 0, TAU); ctx.fill();
+  ctx.restore();
+}
+function bubble(x, y, w, h, lines, tx, ty){
+  ctx.save();
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#33415c'; ctx.lineWidth = 3;
+  rr(x, y, w, h, 18); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x + w * .45, y + h - 2); ctx.lineTo(tx, ty); ctx.lineTo(x + w * .6, y + h - 2); ctx.fillStyle = '#fff'; ctx.fill();
+  ctx.beginPath(); ctx.moveTo(x + w * .45, y + h); ctx.lineTo(tx, ty); ctx.lineTo(x + w * .6, y + h); ctx.stroke();
+  ctx.fillStyle = '#1b2440'; ctx.font = `700 17px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  lines.forEach((l, i) => ctx.fillText(l, x + w / 2, y + 26 + i * 24));
+  ctx.restore();
+}
+function drawRiya(mood){
+  ctx.save(); ctx.font = `86px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('', 140, 455 + Math.sin(time * 2) * 4);
+  ctx.font = `40px ${FONT}`; ctx.fillText(mood, 200, 400);
+  ctx.fillStyle = '#5a3216'; ctx.font = `800 18px ${FONT}`; ctx.fillText('Riya', 140, 515);
+  ctx.restore();
+}
+function star(x, y, s, col){
+  ctx.fillStyle = col; ctx.beginPath();
+  for (let i = 0; i < 8; i++){
+    const r = i % 2 ? s * 0.3 : s, a = i * PI / 4;
+    ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
+  }
+  ctx.closePath(); ctx.fill();
+}
+
+/* =========================================================
+   STORY SCENES
+   ========================================================= */
+const SC = [
+ { // 0
+  macro: true, dur: 10, avatar: '',
+  title: 'Oops! An Oily Stain',
+  text: 'Riya was eating hot, crispy pakoras at lunch… and plop! A drop of oil fell on her white school shirt. She rinsed it with plain water, but the greasy stain just would not go away. Why? Let\'s shrink down a few million times and zoom into the shirt to find out!',
+  key: 'Oil stains do NOT wash away with water alone.',
+  enter(){ resetMicro(); },
+  draw(t){
+    drawRoom(); drawShirt();
+    drawStain(450, 360, 40, 1); drawStain(560, 425, 26, 1); drawStain(530, 300, 16, 1);
+    if (t > 1.5 && t < 4.8){
+      ctx.fillStyle = '#4aa8ff';
+      for (let k = 0; k < 9; k++){
+        const y = 110 + ((t - 1.5) * 260 + k * 37) % 250, x = 435 + (k % 3 - 1) * 22;
+        ctx.globalAlpha = clamp01((360 - y) / 60);
+        ctx.beginPath(); ctx.arc(x, y, 5, 0, TAU); ctx.moveTo(x - 5, y); ctx.lineTo(x, y - 12); ctx.lineTo(x + 5, y); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+    drawRiya(t < 4 ? '' : '');
+    bubble(15, 290, 235, 74, t < 4 ? ['Oh no! Oily pakora', 'stain on my shirt!'] : ['Plain water isn\'t', 'working… why??'], 140, 395);
+    if (t > 5.2){
+      const R = Math.min(140, (t - 5.2) * 150), cx = 450, cy = 360;
+      ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.clip();
+      ctx.fillStyle = '#5ec4ff'; ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+      drawOil({x: cx, y: cy + 40, r: 55, al: 1});
+      ctx.fillStyle = '#dce4fb'; ctx.fillRect(cx - R, cy + 80, R * 2, 80);
+      for (let k = 0; k < 26; k++){
+        const rr2 = 25 + (k * 37) % 115, a = k * 2.39 + time * 0.4 * (k % 2 ? 1 : -1);
+        drawWaterMol(cx + Math.cos(a) * rr2, cy - 20 + Math.sin(a) * rr2 * 0.6, a, 1.6, false);
+      }
+      ctx.restore();
+      ctx.strokeStyle = '#2f3447'; ctx.lineWidth = 12; ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, Math.max(1, R - 7), PI * 1.1, PI * 1.5); ctx.stroke();
+      ctx.strokeStyle = '#7a4a22'; ctx.lineWidth = 20; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(cx + R * .72, cy + R * .72); ctx.lineTo(cx + R * .72 + 70, cy + R * .72 + 70); ctx.stroke(); ctx.lineCap = 'butt';
+      bigText('Zooming in… ', cx, Math.min(565, cy + R + 35), 26, '#fff', clamp01((t - 5.5) * 2));
+    }
+  }
+ },
+ { // 1
+  dur: 11, avatar: '',
+  title: 'Water vs Oil: Not Friends!',
+  text: 'Down here, the cloth fibres look like a giant floor. Tiny water molecules zoom around everywhere. Water is POLAR – it has slightly positive and slightly negative ends, so water molecules love holding on to each other. Oil is NON-POLAR, so water just bounces off it. The oil stays stuck!',
+  key: '"Like dissolves like" – polar mixes with polar, non-polar with non-polar.',
+  enter(){ resetMicro(); },
+  overlay(t){
+    let b0 = null;
+    for (let k = 0; k < 6; k++){
+      const oil = oils[k % 2], ang = -PI / 2 + (Math.floor(k / 2) - 1) * 0.85;
+      const d = oil.r + 14 + Math.abs(Math.sin(time * 2.2 + k * 1.3)) * 45;
+      const x = oil.x + Math.cos(ang) * d, y = oil.y + Math.sin(ang) * d;
+      drawWaterMol(x, y, time * 2 + k, 2.4, true);
+      if (!b0) b0 = {x, y};
+      if (d < oil.r + 22) bigText('✗', oil.x + Math.cos(ang) * (oil.r + 4), oil.y + Math.sin(ang) * (oil.r + 4), 20, '#ff4d4d', 1);
+    }
+    label(' Water molecules (polar)', 190, 210, b0.x, b0.y, la(1));
+    label(' Oil / grease (non-polar)', 760, 250, oils[1].x, oils[1].y - oils[1].r, la(2.5));
+    label(' Cloth fibres', 880, 470, 900, CLOTH + 14, la(4));
+    bigText('Water just bounces off the oil! ✗', 500, 165, 28, '#fff', la(5.5));
+  }
+ },
+ { // 2
+  dur: 12, avatar: '',
+  title: 'Meet Sudsy, the Soap Molecule',
+  text: 'Soap is our hero! One soap molecule has two very different ends. The round HEAD (–COO⁻ Na⁺) is ionic and LOVES water – it is hydrophilic. The long TAIL is a chain of carbon atoms that HATES water but LOVES oil – it is hydrophobic. One molecule, two personalities!',
+  key: 'Soap = sodium salt of a long-chain fatty acid (e.g. sodium stearate).',
+  enter(){ resetMicro(); },
+  overlay(t){
+    ctx.fillStyle = 'rgba(6,14,34,.8)'; ctx.fillRect(0, 0, W, H);
+    bigText('Meet Sudsy – a Soap Molecule ', 500, 55, 34, '#ffcf4a', 1);
+    ctx.font = `700 20px ${FONT}`; ctx.fillStyle = '#9fe7ff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('Sodium stearate:   C₁₇H₃₅COO⁻ Na⁺', 500, 98);
+    const hx = 700, hy = 300, pts = [];
+    for (let i = 0; i < 17; i++) pts.push([hx - 62 - i * 25, hy + (i % 2 ? 12 : -12) + Math.sin(time * 3 + i * .6) * 5 * (i / 17)]);
+    const reveal = clamp01(t / 2.5), shown = Math.ceil(reveal * 17);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (const [col, lw] of [['#6b3d00', 10], ['#ffd84d', 5.5]]){
+      ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(hx - 40, hy);
+      for (let i = 0; i < shown; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+      ctx.stroke();
+    }
+    for (let i = 0; i < shown; i++){
+      const [x, y] = pts[i], hs = (i % 2 ? 1 : -1);
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y + hs * 17, 4.5, 0, TAU); ctx.fill();
+      ctx.strokeStyle = '#ddd'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + hs * 13); ctx.stroke();
+      ctx.fillStyle = '#4b4f5c'; ctx.beginPath(); ctx.arc(x, y, 9.5, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = `700 10px ${FONT}`; ctx.fillText('C', x, y + 0.5);
+    }
+    const glow = 14 + Math.sin(time * 3) * 8;
+    ctx.save(); ctx.shadowColor = '#ff5e7e'; ctx.shadowBlur = glow;
+    const g = ctx.createRadialGradient(hx - 14, hy - 14, 5, hx, hy, 48);
+    g.addColorStop(0, '#ff9db3'); g.addColorStop(1, '#d6335a');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(hx, hy, 46, 0, TAU); ctx.fill(); ctx.restore();
+    ctx.fillStyle = '#fff'; ctx.font = `800 22px ${FONT}`; ctx.fillText('COO⁻', hx, hy + 1);
+    const nx = hx + 100 + Math.sin(time * 2) * 8, ny = hy - 75 + Math.cos(time * 1.7) * 6;
+    ctx.fillStyle = '#a46bff'; ctx.beginPath(); ctx.arc(nx, ny, 24, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = `800 17px ${FONT}`; ctx.fillText('Na⁺', nx, ny + 1);
+    label(' HEAD: hydrophilic (water-loving), ionic', hx, hy + 115, hx, hy + 46, la(3), true, '#ff8fa8');
+    label(' TAIL: hydrophobic (water-hating), loves oil', 440, hy - 115, 440, hy - 16, la(5), true, '#ffd84d');
+    label('Na⁺ ion (goes off in water)', 880, 160, nx, ny - 24, la(6.5), true, '#c9a6ff');
+    if (t > 8){
+      ctx.globalAlpha = la(8);
+      ctx.fillStyle = '#fff'; ctx.font = `700 18px ${FONT}`; ctx.textAlign = 'right';
+      ctx.fillText('In our story, each soap molecule looks like this →', 640, 530);
+      drawSoap(720, 530, 0, la(8), 0, 2);
+      ctx.globalAlpha = 1;
+    }
+  }
+ },
+ { // 3
+  dur: 12, avatar: '',
+  title: 'Soap Jumps In!',
+  text: 'Riya adds soap to the water. The soap breaks into ions – Na⁺ ions float away and the soap ions spread out. Many rush to the surface and poke their tails out into the air to escape the water. This lowers the surface tension, so water can soak into the cloth more easily.',
+  key: 'Soap is a SURFACTANT – it lowers the surface tension of water.',
+  enter(){
+    resetMicro(); concT = 0.35; concAT = 1;
+    mols.forEach(m => free(m, false));
+    F.na = nas[0].al > 0.5; if (F.na) showNa();
+  },
+  update(t){
+    if (t > 1.3 && !F.na){
+      F.na = true;
+      nas.forEach((n, i) => { const m = mols[(i * 3) % N]; n.x = m.x; n.y = Math.max(SURF + 30, m.y); n.vx = rand(-40, 40); n.vy = rand(-40, 40); n.al = 0; n.tal = 1; });
+    }
+    if (t > 2.8 && !F.surf){ F.surf = true; for (let i = 0; i < 20; i++) surf(mols[i], i, 20); }
+  },
+  overlay(t){
+    label('Na⁺ ion breaks away (soap ionises)', 200, 235, nas[0].x, nas[0].y, la(4.5));
+    const m = mols[10]; label('Tails poke out of water → surface tension ↓', 560, 190, m.x, m.y - 28, la(6));
+    const q = mols[40]; label('Soap ions spread in the water', 820, 445, q.x, q.y, la(7.5));
+  }
+ },
+ { // 4
+  dur: 12, avatar: '',
+  title: 'Huddle Up! Micelles Form',
+  text: 'As more soap dissolves, the surface gets crowded. Above a special amount called the Critical Micelle Concentration (CMC), soap molecules group into tiny balls called MICELLES. The tails hide together in the centre (away from water) and the heads face outward into the water – like friends standing back-to-back in a circle!',
+  key: 'Micelle = tails inside, heads outside. Forms only above the CMC.',
+  enter(){
+    resetMicro(); concT = 0.85; concAT = 1; showNa();
+    for (let i = 0; i < 20; i++) surf(mols[i], i, 20);
+    makeGroup(240, 330, null, range(20, 32));
+    makeGroup(500, 270, null, range(32, 44));
+    makeGroup(770, 340, null, range(44, 56));
+    for (let i = 56; i < N; i++) free(mols[i]);
+  },
+  overlay(t){
+    const [g0, g1, g2] = groups;
+    label('Micelle ', g0.x - 20, g0.y - 112, g0.x - 10, g0.y - 42, la(3));
+    label('Tails hide inside, away from water', g1.x, g1.y + 122, g1.x, g1.y, la(5));
+    label('Heads face outward into the water', g2.x + 10, g2.y - 112, g2.x + 4, g2.y - 44, la(7));
+  }
+ },
+ { // 5
+  dur: 11, avatar: '',
+  title: 'Attack on the Grease!',
+  text: 'Now the soap molecules spot the oil. Their oil-loving tails dig right into the grease, while their water-loving heads stay outside in the water. Soon the oil drop is covered with soap molecules – like pins stuck in a pincushion!',
+  key: 'Tails dissolve in oil, heads stay in water.',
+  enter(){ setupOilGroups(); },
+  overlay(t){
+    const o0 = oils[0], o1 = oils[1];
+    label('Oil-loving tails dig into the grease', 200, 330, o0.x - o0.r * .55, o0.y - o0.r * .55, la(3.5));
+    label('Water-loving heads stay in water', 520, 350, o0.x + 22, o0.y - o0.r - 14, la(5));
+    label('Grease is still stuck on the cloth', 860, 370, o1.x + o1.r * .8, o1.y + 8, la(6.5));
+  }
+ },
+ { // 6
+  dur: 11, avatar: '',
+  title: 'Scrub, Scrub, Scrub!',
+  text: 'Riya rubs and scrubs the shirt (a washing machine does this by spinning). This shaking pulls the soap-covered oil away from the fibres. The oil gets trapped right in the centre of a micelle! Tiny oil drops now float all through the water – this mixture is called an EMULSION.',
+  key: 'Scrubbing + micelles = emulsification of oily dirt.',
+  enter(){ setupOilGroups(); },
+  update(t){
+    shake = (t > 0.5 && t < 4.6) ? Math.sin(time * 45) * 7 : 0;
+    if (t > 1.8){
+      oils[0].tx = 320; oils[0].ty = 300; oils[0].tr = 44;
+      oils[1].tx = 690; oils[1].ty = 290; oils[1].tr = 38;
+      groups[0].tspan = groups[1].tspan = TAU; groups[0].spin = 0.35; groups[1].spin = -0.3;
+    }
+  },
+  overlay(t){
+    if (t > 0.5 && t < 4.6){
+      bigText('SCRUB! SCRUB!', 500 + Math.sin(time * 10) * 10, 455, 36, '#fff', 1);
+      ctx.font = `54px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('', 500 + Math.sin(time * 12) * 160, CLOTH + 38);
+    }
+    label('Grease trapped inside the micelle!', 330, 160, oils[0].x, oils[0].y, la(5));
+    label('Emulsion: tiny oil drops spread in water', 700, 170, oils[1].x, oils[1].y - oils[1].r - 15, la(6.5));
+    label('Rubbing lifted the grease off the fibres', 500, 470, 520, CLOTH + 6, la(8));
+  }
+ },
+ { // 7
+  dur: 12, avatar: '',
+  title: 'Push Apart & Rinse Away',
+  text: 'Every micelle wears a coat of negative (–) heads. Like charges repel, so the micelles push each other away and the oil drops cannot join back into a big blob. Now Riya rinses with clean water – whoosh! – and the micelles carrying the dirt are washed away.',
+  key: 'Like charges repel → micelles stay spread out (a colloid).',
+  enter(){
+    setupOilGroups();
+    groups[0].span = groups[0].tspan = TAU; groups[1].span = groups[1].tspan = TAU;
+    groups[0].spin = 0.35; groups[1].spin = -0.3;
+    oils[0].tx = 320; oils[0].ty = 300; oils[0].tr = 44;
+    oils[1].tx = 690; oils[1].ty = 290; oils[1].tr = 38;
+  },
+  update(t){
+    if (t > 0.3){
+      oils[0].tx = 210; oils[0].ty = 300; oils[1].tx = 790; oils[1].ty = 330;
+      groups[2].tx = 500; groups[2].ty = 195;
+    }
+    flowX = t > 4 ? Math.pow(t - 4, 2) * 110 : 0;
+  },
+  overlay(t){
+    const a = win(0.6, 4);
+    if (a > 0){
+      dArrow(groups[0].x, groups[0].y, groups[2].x, groups[2].y, a);
+      dArrow(groups[2].x, groups[2].y, groups[1].x, groups[1].y, a);
+      label('All heads are negative (–) → like charges repel!', 500, 445, groups[2].x, groups[2].y + 45, a);
+    }
+    if (t > 3.6){
+      const fa = clamp01((t - 3.6) * 2);
+      ctx.save(); ctx.globalAlpha = 0.35 * fa; ctx.font = `800 46px ${FONT}`; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      for (let k = 0; k < 5; k++) ctx.fillText('➜', ((time * 380 + k * 260) % 1400) - 200, 170 + k * 70);
+      ctx.restore();
+      bigText(' Rinse water', 150, 160, 28, '#fff', fa);
+    }
+    bigText('Fibres are clean! ', 500, 455, 36, '#fff', la(8));
+  }
+ },
+ { // 8
+  macro: true, dur: 10, avatar: '',
+  title: 'Sparkling Clean!',
+  text: 'Back to normal size – Riya\'s shirt is spotless! Soap did not destroy the oil. It surrounded the oil, lifted it off the cloth and carried it away inside micelles. Science saved the school day!',
+  key: 'Soap cleans by forming micelles that trap oily dirt and get rinsed away.',
+  enter(){ resetMicro(); },
+  draw(t){
+    drawRoom(); drawShirt();
+    for (let k = 0; k < 16; k++){
+      const x = 370 + (k * 97) % 270, y = 180 + (k * 61) % 310, s = 6 + 6 * Math.max(0, Math.sin(time * 4 + k));
+      star(x, y, s, k % 2 ? '#ffe066' : '#ffffff');
+    }
+    for (let k = 0; k < 18; k++){
+      const x = (k * 57 + Math.sin(time + k) * 20) % W, y = H - ((time * 45 + k * 70) % (H + 40)), r = 6 + (k % 4) * 4;
+      ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke();
+      ctx.fillStyle = 'rgba(180,230,255,.25)'; ctx.fill();
+    }
+    drawRiya('');
+    bubble(15, 290, 245, 74, ['Yay! Sparkling clean!', 'Thank you, micelles!'], 140, 395);
+    bigText(' Mission Accomplished ', 500, 50, 34, '#ffcf4a', la(1));
+  }
+ },
+ { // 9
+  dur: 13, avatar: '',
+  title: 'Bonus: The Hard-Water Villain',
+  text: 'In some places, water is "hard" – it has calcium (Ca²⁺) and magnesium (Mg²⁺) ions. These ions grab soap heads and form a sticky, insoluble solid called SCUM. Soap gets wasted, there is very little lather, and grey scum sticks to clothes. Detergents do not form scum, so they work well even in hard water!',
+  key: 'Soap + Ca²⁺/Mg²⁺ → insoluble scum. Use detergents in hard water.',
+  enter(){
+    resetMicro();
+    oils.forEach(o => o.tal = 0);
+    cas.forEach(c => { c.x = c.bx = rand(80, 920); c.y = c.by = rand(SURF + 60, CLOTH - 60); c.al = 0; c.tal = 1; c.wander = 1; });
+    for (let i = 0; i < 24; i++) free(mols[i], true);
+  },
+  update(t){
+    if (t > 3 && !F.pair){ F.pair = true; for (let k = 0; k < 12; k++){ mols[2 * k].role = {t: 'pair', ion: k, side: -1}; mols[2 * k + 1].role = {t: 'pair', ion: k, side: 1}; } }
+    if (t > 6 && !F.clump){
+      F.clump = true;
+      cas.forEach((c, i) => { const C = CLUMPS[Math.floor(i / 4)], j = i % 4; c.bx = C.x + (j - 1.5) * 42 + rand(-6, 6); c.by = C.y + (j % 2 ? 8 : -8); c.wander = 0.15; });
+      scumT = 1;
+    }
+  },
+  overlay(t){
+    label('Ca²⁺ / Mg²⁺ ions in hard water', 200, 205, cas[0].x, cas[0].y, win(1, 6));
+    label('Each Ca²⁺ grabs TWO soap heads', 780, 245, cas[5].x, cas[5].y, win(3.5, 6.6));
+    label('SCUM: insoluble – floats & sticks to clothes', 500, 330, CLUMPS[2].x, CLUMPS[2].y - 10, la(7.5));
+    label('Soap wasted → very little lather ', 790, 230, CLUMPS[1].x + 40, CLUMPS[1].y + 10, la(9.5));
+    if (t > 8.5){
+      ctx.save(); ctx.globalAlpha = la(8.5);
+      rr(110, 18, 700, 40, 12); ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.fill(); ctx.strokeStyle = '#2ecc71'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#123'; ctx.font = `700 18px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('2 C₁₇H₃₅COO⁻  +  Ca²⁺  →  (C₁₇H₃₅COO)₂Ca ↓   (scum)', 460, 39);
+      ctx.restore();
+    }
+  }
+ }
+];
+
+/* =========================================================
+   SIMULATION STEP
+   ========================================================= */
+function step(dt){
+  const sc = SC[S.idx];
+  if (!sc.macro){
+    waters.forEach(w => {
+      w.vx += rand(-25, 25) * dt; w.vy += rand(-25, 25) * dt;
+      w.vx = Math.max(-25, Math.min(25, w.vx)); w.vy = Math.max(-25, Math.min(25, w.vy));
+      w.x += w.vx * dt; w.y += w.vy * dt; w.a += dt * 1.5;
+      if (w.x < 0) w.x += W; if (w.x > W) w.x -= W;
+      if (w.y < SURF + 10){ w.y = SURF + 10; w.vy = Math.abs(w.vy); }
+      if (w.y > CLOTH - 6){ w.y = CLOTH - 6; w.vy = -Math.abs(w.vy); }
+    });
+  }
+  const f2 = 1 - Math.exp(-2 * dt), fo = 1 - Math.exp(-1.4 * dt);
+  oils.forEach(o => { o.x += (o.tx - o.x) * fo; o.y += (o.ty - o.y) * fo; o.r += (o.tr - o.r) * fo; o.al += (o.tal - o.al) * Math.min(1, dt * 3); });
+  groups.forEach(g => {
+    if (g.oil != null){ g.x = oils[g.oil].x; g.y = oils[g.oil].y; }
+    else { g.x += (g.tx - g.x) * f2; g.y += (g.ty - g.y) * f2; }
+    g.rot += g.spin * dt; g.span += (g.tspan - g.span) * f2;
+  });
+  cas.forEach(c => {
+    const f = 1 - Math.exp(-2.5 * dt);
+    c.x += (c.bx + Math.sin(time * .8 + c.ph) * 18 * c.wander - c.x) * f;
+    c.y += (c.by + Math.cos(time * .7 + c.ph) * 14 * c.wander - c.y) * f;
+    c.al += (c.tal - c.al) * Math.min(1, dt * 2.5);
+  });
+  mols.forEach(m => {
+    const r = m.role;
+    if (r.t === 'hide') m.tal = 0;
+    else {
+      m.tal = 1;
+      if (r.t === 'free'){
+        m.tx = r.bx + Math.sin(time * .7 + m.ph) * 22; m.ty = r.by + Math.cos(time * .6 + m.ph * 1.3) * 16; m.ta = m.ph + time * .5;
+      } else if (r.t === 'surf'){
+        m.tx = r.x + Math.sin(time + m.ph) * 4; m.ty = waveY(r.x) + 9; m.ta = PI / 2 + Math.sin(time * 1.5 + m.ph) * .12;
+      } else if (r.t === 'grp'){
+        const g = groups[r.g], hr = g.oil != null ? oils[g.oil].r + 15 : 37;
+        const u = g.c + g.rot + g.span * ((r.s + .5) / g.n - .5), br = 1 + Math.sin(time * 2 + r.s) * 0.03;
+        m.tx = g.x + Math.cos(u) * hr * br; m.ty = g.y + Math.sin(u) * hr * br; m.ta = u;
+      } else if (r.t === 'pair'){
+        const c = cas[r.ion]; m.tx = c.x + r.side * 12; m.ty = c.y; m.ta = r.side < 0 ? 0 : PI;
+      }
+    }
+    const k = (r.t === 'grp' || r.t === 'pair') ? 5 : m.k, f = 1 - Math.exp(-k * dt);
+    m.x += (m.tx - m.x) * f; m.y += (m.ty - m.y) * f;
+    let d = m.ta - m.a; d = ((d + PI) % TAU + TAU) % TAU - PI; m.a += d * f;
+    m.al += (m.tal - m.al) * Math.min(1, dt * 2.5);
+  });
+  nas.forEach(n => {
+    n.al += (n.tal - n.al) * Math.min(1, dt * 2.5);
+    if (n.al < 0.01) return;
+    n.vx += rand(-60, 60) * dt; n.vy += rand(-60, 60) * dt;
+    n.vx = Math.max(-35, Math.min(35, n.vx)); n.vy = Math.max(-35, Math.min(35, n.vy));
+    n.x += n.vx * dt; n.y += n.vy * dt;
+    if (n.x < 10 || n.x > W - 10) n.vx *= -1;
+    if (n.y < SURF + 20){ n.y = SURF + 20; n.vy = Math.abs(n.vy); }
+    if (n.y > CLOTH - 15){ n.y = CLOTH - 15; n.vy = -Math.abs(n.vy); }
+  });
+  conc += (concT - conc) * Math.min(1, dt * 0.8);
+  concA += (concAT - concA) * Math.min(1, dt * 3);
+  scumA += (scumT - scumA) * Math.min(1, dt * 0.6);
+  fade = Math.max(0, fade - dt * 2.2);
+}
+
+/* =========================================================
+   RENDER
+   ========================================================= */
+function drawMicro(){
+  const sc = SC[S.idx];
+  drawMicroBG();
+  waters.forEach(w => drawWaterMol(((w.x + flowX * 0.8) % W + W) % W, w.y, w.a, 1, false));
+  ctx.save(); ctx.translate(shake, 0);
+  ctx.save(); ctx.translate(flowX, 0); oils.forEach(drawOil); ctx.restore();
+  drawCloth(); drawScum();
+  ctx.save(); ctx.translate(flowX, 0);
+  mols.forEach(m => drawSoap(m.x, m.y, m.a, m.al, m.ph));
+  nas.forEach(drawNa);
+  ctx.restore();
+  cas.forEach(drawCa);
+  ctx.restore();
+  drawMeter();
+  if (sc.overlay) sc.overlay(S.st);
+}
+function render(){
+  ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  const sc = SC[S.idx];
+  if (sc.macro) sc.draw(S.st); else drawMicro();
+  if (fade > 0){ ctx.fillStyle = `rgba(5,10,25,${fade})`; ctx.fillRect(0, 0, W, H); }
+}
+
+/* =========================================================
+   STORY CONTROL & UI
+   ========================================================= */
+const dotsEl = $('dots');
+SC.forEach((s, i) => {
+  const b = document.createElement('button'); b.className = 'dot'; b.title = `Chapter ${i + 1}: ${s.title}`;
+  b.onclick = () => { if (!S.started) begin(); go(i); };
+  dotsEl.appendChild(b);
+});
+
+function go(i){
+  S.idx = Math.max(0, Math.min(SC.length - 1, i)); S.st = 0; fade = 1; F = {};
+  SC[S.idx].enter();
+  updUI(); speak();
+}
+function updUI(){
+  const s = SC[S.idx];
+  $('chap').textContent = S.idx === SC.length - 1 ? `Bonus chapter · ${S.idx + 1} of ${SC.length}` : `Chapter ${S.idx + 1} of ${SC.length}`;
+  $('title').textContent = s.title; $('text').textContent = s.text; $('key').textContent = s.key; $('avatar').textContent = s.avatar;
+  [...dotsEl.children].forEach((d, k) => { d.classList.toggle('active', k === S.idx); d.classList.toggle('done', k < S.idx); });
+  const ended = !S.playing && S.idx === SC.length - 1 && S.st >= s.dur;
+  $('playBtn').textContent = ended ? '↺ Replay' : (S.playing ? '⏸ Pause' : '▶ Play');
+}
+function speak(){
+  if (!S.voice || !('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(SC[S.idx].title + '. ' + SC[S.idx].text.replace(/[^\x00-\x7F]/g, ' '));
+  u.rate = 0.95; u.lang = 'en-IN'; speechSynthesis.speak(u);
+}
+function begin(){ S.started = true; S.playing = true; $('startScr').style.display = 'none'; }
+
+$('startBtn').onclick = () => { begin(); go(0); };
+$('nextBtn').onclick = () => { if (!S.started) begin(); go(S.idx + 1); };
+$('prevBtn').onclick = () => { if (!S.started) begin(); go(S.idx - 1); };
+$('playBtn').onclick = () => {
+  if (!S.started){ begin(); go(0); return; }
+  const s = SC[S.idx];
+  if (!S.playing && S.idx === SC.length - 1 && S.st >= s.dur){ S.playing = true; go(0); return; }
+  S.playing = !S.playing; updUI();
+  if (!S.playing && 'speechSynthesis' in window) speechSynthesis.pause(); else if ('speechSynthesis' in window) speechSynthesis.resume();
+};
+$('labelBtn').onclick = e => { S.labels = !S.labels; e.target.textContent = ` Labels: ${S.labels ? 'ON' : 'OFF'}`; e.target.classList.toggle('on', S.labels); };
+$('voiceBtn').onclick = e => {
+  S.voice = !S.voice; e.target.textContent = ` Read aloud: ${S.voice ? 'ON' : 'OFF'}`; e.target.classList.toggle('on', S.voice);
+  if (S.voice) speak(); else if ('speechSynthesis' in window) speechSynthesis.cancel();
+};
+document.addEventListener('keydown', e => {
+  if ($('panel').classList.contains('open')) { if (e.key === 'Escape') closePanel(); return; }
+  if (e.key === 'ArrowRight') $('nextBtn').click();
+  else if (e.key === 'ArrowLeft') $('prevBtn').click();
+  else if (e.key === ' '){ e.preventDefault(); $('playBtn').click(); }
+});
+
+function loop(now){
+  const dt = Math.min(0.05, (now - last) / 1000); last = now; time += dt;
+  if (S.started && S.playing){
+    S.st += dt;
+    if (S.st >= SC[S.idx].dur){
+      if (S.idx < SC.length - 1) go(S.idx + 1);
+      else { S.st = SC[S.idx].dur; S.playing = false; updUI(); }
+    }
+  }
+  const sc = SC[S.idx];
+  if (sc.update) sc.update(S.st, dt);
+  step(dt); render();
+  $('bar').style.width = (100 * Math.min(1, S.st / sc.dur)) + '%';
+  requestAnimationFrame(loop);
+}
+
+/* =========================================================
+   CONCEPTS PANEL
+   ========================================================= */
+const CONCEPTS = [
+  [' Polar & Non-polar Molecules', 'Water is <b>polar</b>: its oxygen end is slightly negative (δ–) and its hydrogen ends are slightly positive (δ+). Oil and grease are <b>non-polar</b> – no charged ends. Polar water molecules attract each other strongly, so they push oil aside.'],
+  [' Law: "Like Dissolves Like"', 'A substance dissolves in a solvent that is similar to it. Polar/ionic things (salt, sugar) dissolve in water. Non-polar things (oil, grease) dissolve in non-polar things (petrol, kerosene… and soap tails!).'],
+  [' What is Soap?', 'Soap is the <b>sodium or potassium salt of a long-chain carboxylic (fatty) acid</b>. Example: sodium stearate.', 'C₁₇H₃₅COONa  (sodium stearate)'],
+  [' Hydrophilic & Hydrophobic', '<b>Hydrophilic</b> = water-loving. The ionic head (–COO⁻) dissolves in water.<br><b>Hydrophobic</b> = water-hating. The long hydrocarbon tail (C₁₇H₃₅–) avoids water but dissolves in oil.'],
+  [' Ionisation of Soap', 'In water, soap splits into ions. The Na⁺ ions move away and the long soap ions (with negative heads) do the cleaning.', 'C₁₇H₃₅COONa  →  C₁₇H₃₅COO⁻  +  Na⁺'],
+  [' Surfactant & Surface Tension', 'Soap is a <b>surfactant</b> (surface-active agent). Soap molecules line up at the water surface with tails sticking out. This <b>lowers surface tension</b>, so water spreads and soaks into cloth more easily – water becomes "wetter".'],
+  [' Critical Micelle Concentration (CMC)', 'Micelles form only when the soap concentration crosses a minimum value called the <b>CMC</b>. Below the CMC, soap molecules stay single or sit at the surface.'],
+  [' Micelle', 'A <b>micelle</b> is a tiny spherical cluster of soap molecules: <b>tails inside</b> (away from water), <b>heads outside</b> (facing water). Micelles are of colloidal size, so soap solution looks cloudy and scatters light (<b>Tyndall effect</b>).'],
+  [' How Micelles Clean', 'Oily dirt collects in the <b>centre of the micelle</b>, where the tails are. The micelle stays in water because of its water-loving heads, so the dirt can be washed away.'],
+  [' Emulsion', 'An <b>emulsion</b> is a mixture where tiny drops of one liquid (oil) are spread throughout another (water). Soap acts as an <b>emulsifying agent</b>.'],
+  [' Electrostatic Repulsion', '<b>Like charges repel.</b> Every micelle has negative heads on its outside, so micelles push one another away. They don\'t join into big oil blobs (no coagulation) and stay dispersed as a <b>colloid</b>.'],
+  [' Mechanical Action & Warm Water', 'Scrubbing, beating or spinning (washing machine) helps pull oily dirt off the fibres. Warm water softens grease and speeds up cleaning.'],
+  [' Saponification (How soap is made)', 'Oils/fats (esters) are heated with sodium hydroxide to make soap and glycerol. This reaction is called <b>saponification</b>.', 'Oil / Fat  +  NaOH  →  Soap  +  Glycerol'],
+  [' Hard Water & Scum', 'Hard water contains Ca²⁺ and Mg²⁺ ions. They react with soap to form an <b>insoluble precipitate called scum</b>. Soap is wasted, there is little lather and scum sticks to clothes.', '2 C₁₇H₃₅COONa + CaCl₂ → (C₁₇H₃₅COO)₂Ca ↓ + 2 NaCl'],
+  [' Detergents', 'Detergents are usually <b>sodium salts of sulphonic acids</b> or ammonium salts with chloride/bromide ions. Their charged ends do <b>not</b> form insoluble salts with Ca²⁺/Mg²⁺, so detergents work in hard water too (used in shampoos & laundry powders).']
+];
+$('tab-concepts').innerHTML = CONCEPTS.map(([h, p, eq]) =>
+  `<div class="card"><h3>${h}</h3><p>${p}</p>${eq ? `<span class="eq">${eq}</span>` : ''}</div>`).join('');
+
+const soapSVG = `<svg width="70" height="30" viewBox="0 0 70 30"><polyline points="8,15 16,11 24,19 32,11 40,19 48,11 54,15" fill="none" stroke="#6b3d00" stroke-width="5" stroke-linejoin="round"/><polyline points="8,15 16,11 24,19 32,11 40,19 48,11 54,15" fill="none" stroke="#ffd84d" stroke-width="2.5" stroke-linejoin="round"/><circle cx="58" cy="15" r="8" fill="#e8456b" stroke="#7d0f2c"/><rect x="54.5" y="14" width="7" height="2" fill="#fff"/></svg>`;
+const KEY = [
+  [soapSVG, 'Soap molecule (soap ion)', 'Red head = hydrophilic –COO⁻ (negative). Yellow zig-zag tail = hydrophobic hydrocarbon chain.'],
+  [`<svg width="70" height="30"><circle cx="35" cy="15" r="9" fill="#a46bff" stroke="#4b2491"/><text x="35" y="19" text-anchor="middle" fill="#fff" font-weight="800" font-size="12">+</text></svg>`, 'Sodium ion (Na⁺)', 'Released when soap dissolves (ionises) in water.'],
+  [`<svg width="70" height="30"><circle cx="30" cy="15" r="5" fill="#ff5a5f"/><circle cx="38" cy="10" r="3" fill="#fff" stroke="#ccc"/><circle cx="38" cy="20" r="3" fill="#fff" stroke="#ccc"/></svg>`, 'Water molecule (H₂O)', 'Polar molecule: O (red) slightly negative, H (white) slightly positive.'],
+  [`<svg width="70" height="30"><ellipse cx="35" cy="15" rx="22" ry="13" fill="#e2a23a"/><ellipse cx="28" cy="10" rx="6" ry="3" fill="#fff8"/></svg>`, 'Oil / grease drop', 'Non-polar dirt that water alone cannot remove.'],
+  [`<svg width="70" height="34"><g transform="translate(35,17)">${Array.from({length: 10}, (_, i) => { const a = i / 10 * Math.PI * 2, x = Math.cos(a) * 13, y = Math.sin(a) * 13; return `<line x1="${x}" y1="${y}" x2="${x * 0.2}" y2="${y * 0.2}" stroke="#ffd84d" stroke-width="2"/><circle cx="${x}" cy="${y}" r="3.5" fill="#e8456b"/>`; }).join('')}</g></svg>`, 'Micelle', 'Ball of soap molecules: tails in the centre, heads outside.'],
+  [`<svg width="70" height="30"><circle cx="35" cy="15" r="10" fill="#2ecc71" stroke="#0d5f31"/><text x="35" y="19" text-anchor="middle" fill="#05351a" font-weight="800" font-size="10">2+</text></svg>`, 'Calcium / Magnesium ion (Ca²⁺ / Mg²⁺)', 'Found in hard water; reacts with soap to form scum.'],
+  [`<svg width="70" height="30"><ellipse cx="35" cy="15" rx="28" ry="11" fill="#9aa0a8"/><circle cx="25" cy="13" r="2" fill="#6c7179"/><circle cx="42" cy="17" r="2" fill="#6c7179"/></svg>`, 'Scum', 'Insoluble grey precipitate formed by soap in hard water.'],
+  [`<svg width="70" height="30"><rect x="5" y="8" width="28" height="12" rx="6" fill="#dce4fb" stroke="#9fb0de"/><rect x="37" y="8" width="28" height="12" rx="6" fill="#c9d5f4" stroke="#9fb0de"/></svg>`, 'Cloth fibres', 'The threads of the shirt where oily dirt sticks.']
+];
+$('tab-key').innerHTML = KEY.map(([svg, b, s]) => `<div class="legend">${svg}<div><b>${b}</b><span>${s}</span></div></div>`).join('');
+
+const QUIZ = [
+  ['Why can\'t plain water remove an oil stain?', ['Water is too cold', 'Water is polar and oil is non-polar', 'Oil is heavier than water', 'Water is acidic'], 1, 'Like dissolves like – polar water does not mix with non-polar oil.'],
+  ['Which part of a soap molecule is hydrophobic?', ['The –COO⁻ head', 'The Na⁺ ion', 'The long hydrocarbon tail', 'The whole molecule'], 2, 'The hydrocarbon tail hates water but dissolves in oil.'],
+  ['In a micelle in water, the tails point…', ['Outwards into water', 'Inwards to the centre', 'Up into the air', 'In random directions'], 1, 'Tails hide inside, away from water; heads face the water.'],
+  ['Micelles form only when soap concentration is above the…', ['Boiling point', 'pH value', 'Critical Micelle Concentration (CMC)', 'Melting point'], 2, 'Below the CMC there are no micelles.'],
+  ['Why don\'t micelles join together into one big blob?', ['They are too small', 'Their outer heads are all negatively charged and repel', 'Water pushes them apart', 'They are magnetic'], 1, 'Like charges repel, so micelles stay dispersed.'],
+  ['What is formed when soap is used in hard water?', ['Lots of foam', 'Glycerol', 'Insoluble scum', 'Detergent'], 2, 'Ca²⁺/Mg²⁺ ions form insoluble salts (scum) with soap.'],
+  ['The reaction used to make soap from oil and NaOH is called…', ['Esterification', 'Saponification', 'Hydrogenation', 'Combustion'], 1, 'Oil/fat + NaOH → soap + glycerol is saponification.']
+];
+let qScore = 0, qDone = 0;
+function renderQuiz(){
+  qScore = 0; qDone = 0;
+  $('tab-quiz').innerHTML = `<div class="score" id="qs">Score: 0 / ${QUIZ.length}</div><br>` + QUIZ.map(([q, opts, ans, exp], i) =>
+    `<div class="q" data-i="${i}"><h4>Q${i + 1}. ${q}</h4>${opts.map((o, j) => `<button class="opt" data-j="${j}">${String.fromCharCode(65 + j)}. ${o}</button>`).join('')}<div class="exp"> ${exp}</div></div>`).join('') +
+    `<button class="btn primary" id="retry" style="width:100%">↺ Try again</button>`;
+  $('tab-quiz').querySelectorAll('.q').forEach(qe => {
+    const i = +qe.dataset.i;
+    qe.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+      if (qe.dataset.done) return; qe.dataset.done = 1; qDone++;
+      const j = +b.dataset.j, ans = QUIZ[i][2];
+      qe.querySelectorAll('.opt')[ans].classList.add('right');
+      if (j === ans) qScore++; else b.classList.add('wrong');
+      qe.querySelector('.exp').style.display = 'block';
+      $('qs').textContent = `Score: ${qScore} / ${QUIZ.length}` + (qDone === QUIZ.length ? (qScore >= 6 ? '   Micelle Master!' : qScore >= 4 ? '   Good job!' : '   Watch the story again!') : '');
+    });
+  });
+  $('retry').onclick = renderQuiz;
+}
+renderQuiz();
+
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === t));
+  ['concepts', 'key', 'quiz'].forEach(n => $('tab-' + n).style.display = n === t.dataset.tab ? 'block' : 'none');
+});
+function openPanel(){ $('panel').classList.add('open'); $('backdrop').classList.add('show'); }
+function closePanel(){ $('panel').classList.remove('open'); $('backdrop').classList.remove('show'); }
+$('conceptBtn').onclick = openPanel; $('closeBtn').onclick = closePanel; $('backdrop').onclick = closePanel;
+
+/* start */
+SC[0].enter(); updUI();
+requestAnimationFrame(t => { last = t; requestAnimationFrame(loop); });
+</script>
+<!-- ras-brand: school identity -->
+<style id="ras-brand-style">
+.ras-brand{display:inline-flex!important;align-items:center;gap:10px;flex:none;margin:0 0 10px;padding:0;text-decoration:none;color:inherit;line-height:1.15;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;text-align:left;vertical-align:middle;position:relative;z-index:2}
+.ras-brand img{height:42px;width:auto;flex:none;display:block;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
+.ras-brand .ras-t{display:flex;flex-direction:column;gap:2px;white-space:nowrap}
+.ras-brand b{font-size:14px;font-weight:800;letter-spacing:.01em}
+.ras-brand small{font-size:10.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;opacity:.72}
+.ras-brand.ras-inline{margin:0 6px 0 0}
+.ras-brand.ras-inline img{height:36px}
+.ras-brand.ras-inline b{font-size:13px}
+.ras-brand.ras-inline::after{content:"";width:1px;align-self:stretch;margin-left:6px;background:currentColor;opacity:.18}
+.ras-brand.ras-fixed{position:fixed;z-index:2147483000;margin:0;padding:6px 12px 6px 6px;border-radius:14px;background:rgba(10,16,32,.72);color:#eef2ff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.12);box-shadow:0 10px 26px -12px rgba(0,0,0,.6);pointer-events:none}
+.ras-brand.ras-fixed img{height:34px}
+.ras-brand.ras-fixed b{font-size:12.5px}
+.ras-brand.ras-fixed small{font-size:9.5px}
+.ras-brand.ras-fixed.ras-tl{left:12px;top:12px}.ras-brand.ras-fixed.ras-tr{right:12px;top:12px}
+.ras-brand.ras-fixed.ras-bl{left:12px;bottom:12px}.ras-brand.ras-fixed.ras-br{right:12px;bottom:12px}
+@media (max-width:600px){.ras-brand.ras-fixed .ras-t{display:none}.ras-brand.ras-fixed{padding:4px;border-radius:12px}.ras-brand.ras-fixed img{height:30px}}
+@media (max-width:600px){.ras-brand.ras-inline img{height:28px}.ras-brand.ras-inline b{font-size:11.5px}.ras-brand.ras-inline small{display:none}.ras-brand.ras-inline::after{margin-left:4px}}
+@media (max-width:600px){.app > header:has(> .ras-brand){flex-wrap:wrap}.app > header > .ras-brand{flex-basis:100%}.app > header > .ras-brand::after{display:none}}
+#topbar.topbar > a.brand{flex-shrink:0}
+#topbar.topbar > .topbar-where{min-width:0;flex-shrink:1}
+header.top > .ras-brand ~ .crumb{min-width:0;overflow:hidden}
+@media (max-width:600px){#topbar.topbar > a.brand .brand-text{display:none}#topbar.topbar{gap:10px}header.top > .ras-brand ~ .home > :not(svg){display:none!important}header.top > .ras-brand ~ .home{flex:none}}
+.stx-ss > .ras-brand{margin:0 auto 14px!important}
+#controls > .ras-brand{display:none!important}
+@media (max-width:760px){#controls > .ras-brand{display:flex!important;margin:0 0 6px}#controls > .ras-brand img{height:28px}}
+html.app-port .ras-brand{margin:0 0 2px;width:auto;flex:0 0 100%;max-width:100%}
+html.app-port :has(> .ras-brand){flex-wrap:wrap}
+html.app-port .ras-brand img{height:30px}
+html.app-port .ras-brand .ras-t{flex-direction:row;align-items:baseline;gap:8px}
+html.app-port .ras-brand b{font-size:13px}
+html.app-port .ras-brand small{font-size:10px}
+html.app-port .ras-brand.ras-inline::after{display:none}
+html.app-lock.app-land.app-narrow .ras-brand~.kicker,html.app-lock.app-land.app-narrow .ras-brand~div .kicker{display:none!important}
+.ras-brand.ras-fixed.ras-plain{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0}
+body.ras-hydro header.sticky.top-0{padding-left:238px!important}
+@media (max-width:760px){body.ras-hydro header.sticky.top-0{padding-left:56px!important}}
+@media print{.ras-brand.ras-fixed{position:absolute}}
+</style>
+<script id="ras-brand">
+(() => {
+  const PLACE = "auto";
+  const LOGO = "data:image/webp;base64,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";
+  function make(cls) {
+    const el = document.createElement('div'); el.className = 'ras-brand ' + cls;
+    el.setAttribute('role', 'img'); el.setAttribute('aria-label', 'Rakesh Academy School, Pilani');
+    el.innerHTML = '<img alt="" src="' + LOGO + '"><span class="ras-t"><b>Rakesh Academy School</b><small>Pilani &middot; Rajasthan</small></span>';
+    return el;
+  }
+  function fixed(corner) { if (document.querySelector('.ras-brand')) return true; document.body.appendChild(make('ras-fixed ras-' + corner)); return true; }
+  function put(spec) {
+    let host = null, before = null;
+    if (spec.startsWith('sel:')) { const t = document.querySelector(spec.slice(4)); if (!t) return false; if (t.querySelector(':scope > .ras-brand')) return true; host = t; before = t.firstChild; }
+    else if (spec.startsWith('before:')) { const t = document.querySelector(spec.slice(7)); if (!t) return false; if (t.previousElementSibling && t.previousElementSibling.classList.contains('ras-brand')) return true; host = t.parentNode; before = t; }
+    else {
+      if (document.querySelector('.ras-brand')) return true;
+      const h = [...document.querySelectorAll('h1')].find(x => x.getClientRects().length) || document.querySelector('h1');
+      if (!h) return false;
+      host = h.parentNode; before = host.firstChild;
+    }
+    const cs = getComputedStyle(host), row = cs.display.includes('flex') && !cs.flexDirection.startsWith('column') || cs.display.includes('grid');
+    const el = make(row ? 'ras-inline' : 'ras-block');
+    host.insertBefore(el, before);
+    if (!row) { el.style.setProperty('display', 'flex', 'important'); el.style.width = 'max-content'; }
+    return true;
+  }
+  function place() {
+    if (PLACE === 'hydro') { document.body.classList.add('ras-hydro'); if (!document.querySelector('.ras-brand')) { const el = make('ras-fixed ras-plain ras-tl'); el.style.top = '10px'; el.style.left = '14px'; document.body.appendChild(el); } return true; }
+    if (PLACE.startsWith('fixed-')) return fixed(PLACE.slice(6));
+    if (PLACE.startsWith('multi:')) { PLACE.slice(6).split('|').forEach(put); return false; }
+    return put(PLACE);
+  }
+  function go() {
+    if (PLACE.startsWith('multi:')) { place(); setInterval(place, 1200); return; }
+    if (place()) return;
+    const mo = new MutationObserver(() => { if (place()) mo.disconnect(); });
+    mo.observe(document.body, { childList: true, subtree: true });
+    setTimeout(() => { mo.disconnect(); if (!document.querySelector('.ras-brand')) fixed('tl'); }, 8000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();
+</script>
+<!-- /ras-brand -->
+</body>
+</html>

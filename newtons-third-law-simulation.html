@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Newton's Third Law of Motion — Interactive 2D / 3D Simulation Lab</title>
+<style>
+:root{
+  --bg:#0b1020; --panel:#121a2f; --panel2:#18223d; --line:#273454; --text:#eaf0ff; --muted:#a3b3d4;
+  --action:#ff3b5c; --reaction:#2f9bff; --other:#ffb020; --weight:#9aa4b8; --vel:#22c55e; --accent:#7c9cff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font-family:"Segoe UI",Inter,system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.45}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+button{font-family:inherit}
+header{display:flex;align-items:baseline;gap:6px 16px;padding:10px 18px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,#121c46,#0b1020);flex-wrap:wrap}
+h1{margin:0;font-size:clamp(17px,2vw,24px);letter-spacing:.2px}
+h1 span{color:var(--accent)}
+.sub{margin:0;color:var(--muted);font-size:clamp(12px,1.15vw,14.5px)}
+nav.tabs{display:flex;gap:8px;padding:8px 14px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:thin;-webkit-overflow-scrolling:touch;flex:0 0 auto}
+.tab{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);
+  background:var(--panel);color:var(--text);font-size:14px;font-weight:650;cursor:pointer;transition:background .2s,border-color .2s,transform .15s}
+.tab:hover{transform:translateY(-1px);border-color:#3b4c7a}
+.tab .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#26335a;font-size:12px}
+.tab .ic{font-size:18px}
+.tab.active{background:linear-gradient(135deg,#2b44a0,#1a2a62);border-color:#5b77e6;box-shadow:0 0 0 3px rgba(124,156,255,.18)}
+.tab.active .n{background:#5b77e6}
+main{flex:1;min-height:0;padding:12px}
+.stage{position:relative;height:100%;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#0e1630}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;transition:opacity .22s}
+#cv.drag{cursor:grabbing}
+#cv.fade{opacity:0}
+.glass{background:rgba(9,14,30,.78);border:1px solid rgba(120,140,200,.28);border-radius:12px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#title{position:absolute;top:12px;left:12px;padding:7px 12px;pointer-events:none;max-width:calc(100% - 200px)}
+#title b{display:block;font-size:clamp(14px,1.4vw,17px)}
+.chips{display:flex;gap:6px;margin-top:5px;flex-wrap:wrap}
+.chip{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:20px;background:#22305a;color:#cfe0ff}
+.chip.warn{background:#4a3410;color:#ffd48a}
+/* corner tab button */
+#drawerBtn{position:absolute;top:12px;right:12px;z-index:6;display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:12px;
+  border:1px solid #5b77e6;background:linear-gradient(135deg,#2b44a0,#1a2a62);color:#fff;font-weight:800;font-size:14px;cursor:pointer;
+  box-shadow:0 6px 20px rgba(0,0,0,.35);transition:transform .15s,opacity .25s}
+#drawerBtn:hover{transform:translateY(-1px)}
+#drawerBtn .ham{font-size:18px;line-height:1}
+#drawerBtn.pulse{animation:pulse 1.6s ease-in-out 4}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(124,156,255,.7)}50%{box-shadow:0 0 0 10px rgba(124,156,255,0)}}
+.stage.open #drawerBtn{opacity:0;pointer-events:none}
+/* drawer */
+#drawer{position:absolute;top:0;right:0;bottom:0;width:min(400px,94%);z-index:7;display:flex;flex-direction:column;
+  background:rgba(13,19,38,.97);border-left:1px solid #33437a;box-shadow:-12px 0 30px rgba(0,0,0,.4);
+  transform:translateX(105%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.stage.open #drawer{transform:none}
+.dhead{display:flex;align-items:center;gap:8px;padding:10px;border-bottom:1px solid var(--line)}
+.dtabs{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#0f1730;border:1px solid #33416a;border-radius:12px;padding:3px}
+.dtabs button{border:0;background:transparent;color:var(--muted);padding:7px 2px;border-radius:9px;font-weight:750;font-size:12.5px;cursor:pointer;transition:.2s;line-height:1.2}
+.dtabs button .i{display:block;font-size:16px}
+.dtabs button.on{background:#3550c4;color:#fff}
+#drawerClose{width:38px;height:38px;border-radius:10px;border:1px solid #33416a;background:#1a2547;color:#fff;font-size:18px;cursor:pointer;flex:0 0 auto}
+.dbody{flex:1;overflow:auto;padding:14px}
+.dpane{display:none;animation:fadeIn .25s}
+.dpane.on{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.dpane h2{margin:16px 0 8px;font-size:13.5px;letter-spacing:.4px;text-transform:uppercase;color:#c9d6ff}
+.dpane h2:first-child{margin-top:0}
+.btnrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.btn{padding:10px 8px;border-radius:12px;border:1px solid #33416a;background:var(--panel2);color:var(--text);font-weight:700;font-size:14px;cursor:pointer;
+  transition:background .15s,border-color .15s,transform .1s;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn:hover{border-color:#5b77e6}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(135deg,#2f9b5f,#1f7a49);border-color:#3fb877}
+.btn.primary.paused{background:linear-gradient(135deg,#c2410c,#9a3412);border-color:#f97316}
+.btn.on{background:linear-gradient(135deg,#3b4fb8,#26357f);border-color:#7c9cff}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:#0f1730;border:1px solid #33416a;border-radius:12px;padding:3px;margin-top:10px}
+.seg button{border:0;background:transparent;color:var(--muted);padding:8px;border-radius:9px;font-weight:800;font-size:14px;cursor:pointer;transition:.2s}
+.seg button.on{background:#3550c4;color:#fff}
+.toggles{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+.sl{margin-top:14px}
+.sl label{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;font-weight:650;margin-bottom:6px}
+.sl label output{color:#fff;font-variant-numeric:tabular-nums;background:#22305a;padding:1px 8px;border-radius:8px;white-space:nowrap}
+input[type=range]{width:100%;accent-color:#7c9cff;height:26px;cursor:pointer}
+.sl.force input{accent-color:var(--action)}
+.small{font-size:12px;color:var(--muted);margin-top:4px}
+.camctl{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.camctl button{height:40px;border-radius:10px;border:1px solid #33416a;background:#1a2547;color:#fff;font-size:15px;font-weight:700;cursor:pointer;transition:background .15s,opacity .2s}
+.camctl button:hover{background:#2a3a6d}
+.camctl button:disabled{opacity:.35;cursor:not-allowed}
+#statusBox{background:#141d3c;border:1px solid #33437a;border-radius:12px;padding:10px 12px;font-size:14px}
+#msg{display:none;margin-top:8px;padding:8px 12px;border-radius:10px;background:#3a1a24;border:1px solid #7a2d3e;font-weight:700;font-size:13.5px}
+#msg.show{display:block}
+#readouts .row{display:flex;justify-content:space-between;gap:14px;padding:6px 0;border-bottom:1px dashed rgba(140,160,210,.18);font-size:14px}
+#readouts .row:last-child{border-bottom:0}
+#readouts .k{color:var(--muted)}
+#readouts .v{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.act{color:var(--action)!important}.rea{color:var(--reaction)!important}.oth{color:var(--other)!important}.vel{color:var(--vel)!important}.wei{color:#c3cad8!important}
+#explain h3{margin:12px 0 4px;font-size:14.5px}
+#explain p,#explain li{font-size:14px;color:#d8e2fb;margin:4px 0}
+#explain ul{padding-left:18px;margin:4px 0}
+.law{background:linear-gradient(135deg,#1b2650,#141d3c);border:1px solid #33437a;border-radius:12px;padding:10px 12px;font-size:14px}
+.law b{color:#fff}
+.formula{font-family:"Cambria Math","Times New Roman",serif;font-size:16px;background:#0f1730;border-radius:8px;padding:6px 10px;display:inline-block;margin:4px 0}
+.tag{display:inline-block;padding:0 7px;border-radius:6px;font-weight:800;font-size:12.5px;color:#fff}
+.tag.a{background:var(--action)}.tag.r{background:var(--reaction)}.tag.o{background:#b7790a}
+.legend{display:grid;gap:10px}
+.lg{display:flex;align-items:center;gap:12px;font-size:14px;background:#141d3c;border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+.lg b{display:block}
+.lg small{color:var(--muted)}
+.sw{flex:0 0 34px;height:8px;border-radius:4px}
+.sw.dash{background:repeating-linear-gradient(90deg,var(--vel) 0 7px,transparent 7px 11px)!important}
+kbd{background:#22305a;border-radius:5px;padding:0 5px;font-size:12px}
+.hidden{display:none!important}
+@media (max-width:640px){
+  header{padding:8px 12px}
+  .sub{display:none}
+  main{padding:8px}
+  .stage{border-radius:12px}
+  #title{padding:6px 9px;max-width:calc(100% - 70px)}
+  #drawerBtn{padding:10px 12px}
+  #drawerBtn .txt{display:none}
+  #drawer{width:100%}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Newton's <span>Third Law</span> of Motion — Simulation Lab</h1>
+  <p class="sub">“For every action, there is an equal and opposite reaction.”&nbsp; F<sub>AB</sub> = − F<sub>BA</sub></p>
+</header>
+
+<nav class="tabs" id="tabs"></nav>
+
+<main>
+  <section class="stage" id="stage">
+    <canvas id="cv" aria-label="Simulation canvas"></canvas>
+    <div class="glass" id="title"><b id="scTitle">—</b><div class="chips" id="chips"></div></div>
+    <button id="drawerBtn" class="pulse" aria-controls="drawer" aria-expanded="false"><span class="ham">☰</span><span class="txt">Controls &amp; Info</span></button>
+
+    <aside id="drawer" aria-label="Controls and information">
+      <div class="dhead">
+        <div class="dtabs" id="dtabs">
+          <button data-t="ctl" class="on"><span class="i">🎛️</span>Controls</button>
+          <button data-t="read"><span class="i">📊</span>Readings</button>
+          <button data-t="exp"><span class="i">📘</span>Explain</button>
+          <button data-t="leg"><span class="i">🎨</span>Legend</button>
+        </div>
+        <button id="drawerClose" title="Close (Esc)">✕</button>
+      </div>
+      <div class="dbody">
+        <div class="dpane on" data-p="ctl">
+          <h2>Simulation</h2>
+          <div class="btnrow">
+            <button class="btn primary" id="bPlay">❚❚ Pause</button>
+            <button class="btn" id="bReset">⟲ Reset</button>
+            <button class="btn" id="bSlow">🐢 Slow-mo</button>
+          </div>
+          <div class="seg" id="modeSeg"><button data-m="2">2D View</button><button data-m="3" class="on">3D View</button></div>
+          <div class="toggles"><button class="btn on" id="bLab">🏷️ Labels on canvas</button></div>
+          <div class="sl"><label>Simulation speed <output id="oSpeed">1.00×</output></label>
+            <input type="range" id="sSpeed" min="0.1" max="3" step="0.05" value="1"></div>
+          <div class="sl force"><label><span id="lForce">Force</span> <output id="oForce">—</output></label>
+            <input type="range" id="sForce"><div class="small" id="hForce"></div></div>
+          <div class="sl"><label><span id="lMass">Mass</span> <output id="oMass">—</output></label>
+            <input type="range" id="sMass"></div>
+          <h2>Camera</h2>
+          <div class="camctl" id="camctl">
+            <button id="cL" title="Rotate left">⟲ Left</button><button id="cR" title="Rotate right">⟳ Right</button>
+            <button id="cU" title="Tilt up">▲ Up</button><button id="cD" title="Tilt down">▼ Down</button>
+            <button id="zI" title="Zoom in">＋ Zoom</button><button id="zO" title="Zoom out">－ Zoom</button>
+            <button id="cH" title="Reset camera" style="grid-column:span 2">⌂ Reset view</button>
+          </div>
+          <p class="small">On the canvas: drag to rotate (3D) or pan (2D) • Shift-drag to pan • Scroll or pinch to zoom</p>
+          <p class="small">Keys: <kbd>Space</kbd> start/pause • <kbd>R</kbd> reset • <kbd>S</kbd> slow-mo • <kbd>←</kbd><kbd>→</kbd> rotate • <kbd>+</kbd><kbd>−</kbd> zoom • <kbd>C</kbd> open/close this panel</p>
+        </div>
+        <div class="dpane" data-p="read">
+          <h2>Status</h2>
+          <div id="statusBox"><div id="status">—</div></div>
+          <div id="msg"></div>
+          <h2>Live readings</h2>
+          <div id="readouts"></div>
+        </div>
+        <div class="dpane" data-p="exp">
+          <div class="law"><b>Newton's Third Law:</b> When body A exerts a force on body B, body B <i>simultaneously</i> exerts a force on A that is <b>equal in magnitude</b> and <b>opposite in direction</b>. The two forces act on <b>different bodies</b>, so they never cancel each other.</div>
+          <div id="explain"></div>
+        </div>
+        <div class="dpane" data-p="leg">
+          <h2>Arrow colours</h2>
+          <div class="legend">
+            <div class="lg"><span class="sw" style="background:var(--action)"></span><div><b>Action force</b><small>Force exerted BY the object that starts the push</small></div></div>
+            <div class="lg"><span class="sw" style="background:var(--reaction)"></span><div><b>Reaction force</b><small>Equal and opposite force on the other object</small></div></div>
+            <div class="lg"><span class="sw" style="background:var(--other)"></span><div><b>Friction / Drag</b><small>Resisting forces from ground, water or air</small></div></div>
+            <div class="lg"><span class="sw" style="background:var(--weight)"></span><div><b>Weight / other push</b><small>Gravity (mg) or the launcher's push</small></div></div>
+            <div class="lg"><span class="sw dash"></span><div><b>Velocity</b><small>Direction and speed of motion (not a force)</small></div></div>
+          </div>
+          <p class="small" style="margin-top:12px">Arrow length is proportional to the size of the force. Moving chevrons show the direction in which each force acts.</p>
+        </div>
+      </div>
+    </aside>
+  </section>
+</main>
+<script>
+(()=>{
+'use strict';
+/* ================= helpers ================= */
+const $=s=>document.querySelector(s);
+const COL={action:'#ff3b5c',reaction:'#2f9bff',other:'#ffb020',weight:'#9aa4b8',vel:'#22c55e'};
+const FONT='"Segoe UI",Inter,system-ui,-apple-system,Roboto,Arial,sans-serif';
+const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, ease=t=>t*t*(3-2*t);
+const add3=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]], sub3=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const mul3=(a,s)=>[a[0]*s,a[1]*s,a[2]*s], dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross3=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const nrm3=a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return [a[0]/l,a[1]/l,a[2]/l]};
+const fmt=(v,d=1)=>{if(Math.abs(v)<0.5*Math.pow(10,-d))v=0;return v.toFixed(d).replace('-','−')};
+function seeded(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const _rgb={};
+function rgbOf(h){if(_rgb[h])return _rgb[h];let s=h.replace('#','');if(s.length===3)s=s.split('').map(c=>c+c).join('');const n=parseInt(s,16);return _rgb[h]=[n>>16&255,n>>8&255,n&255]}
+function tone(h,k,a=1){const c=rgbOf(h);const f=v=>k>=1?v+(255-v)*Math.min(1,k-1):v*k;return `rgba(${f(c[0])|0},${f(c[1])|0},${f(c[2])|0},${a})`}
+function mixHex(a,b,t){const A=rgbOf(a),B=rgbOf(b);return `rgb(${lerp(A[0],B[0],t)|0},${lerp(A[1],B[1],t)|0},${lerp(A[2],B[2],t)|0})`}
+function ik(a,b,l1,l2,bend){const dx=b[0]-a[0],dy=b[1]-a[1];const d=Math.hypot(dx,dy)||1e-6,ang=Math.atan2(dy,dx);
+  const dd=Math.min(d,l1+l2-1e-4);const A=Math.acos(clamp((l1*l1+dd*dd-l2*l2)/(2*l1*dd),-1,1));
+  return {e:[a[0]+l1*Math.cos(ang+bend*A),a[1]+l1*Math.sin(ang+bend*A)],h:[a[0]+dd*Math.cos(ang),a[1]+dd*Math.sin(ang)]}}
+const P3=(p,z)=>[p[0],p[1],z];
+
+/* ================= canvas + camera ================= */
+const cv=$('#cv'),ctx=cv.getContext('2d');
+let W=800,H=500,DPR=1;
+function resize(){const r=cv.getBoundingClientRect();W=Math.max(50,r.width);H=Math.max(50,r.height);
+  DPR=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR)}
+new ResizeObserver(resize).observe(cv);resize();
+
+const cam={yaw:.5,pitch:.3,zoom:1,yawT:.5,pitchT:.3,zoomT:1,m3:1,m3T:1,tx:0,ty:1,tz:0,pan:[0,0,0]};
+const V={};
+const LIGHT=nrm3([-.35,.85,-.45]);
+function setupView(){const s=S.view;V.base=Math.min(W/(s.w*(W<H*.9?.6:1)),H/s.h);V.D=s.dist/cam.zoom;V.K=V.base*s.dist;V.so=V.base*cam.zoom;
+  V.cx=W/2;V.cy=H*.53;const y=cam.yaw*cam.m3,p=cam.pitch*cam.m3;V.c1=Math.cos(y);V.s1=Math.sin(y);V.c2=Math.cos(p);V.s2=Math.sin(p);V.zn=-V.D+.25}
+function rotV(x,y,z){const x1=x*V.c1-z*V.s1,z1=x*V.s1+z*V.c1;return [x1,y*V.c2+z1*V.s2,-y*V.s2+z1*V.c2]}
+function tv(p){return rotV(p[0]-cam.tx,p[1]-cam.ty,p[2]-cam.tz)}
+function pj(v){let s=V.so;if(cam.m3>.001){const d=v[2]+V.D;if(d<.2)return null;s=V.so+(V.K/d-V.so)*cam.m3}return {x:V.cx+v[0]*s,y:V.cy-v[1]*s,s}}
+function P2(p){return pj(tv(p))}
+function toCam(fv){const o=[0,0,-1];if(cam.m3<=.001)return o;const p=nrm3([-fv[0],-fv[1],-V.D-fv[2]]);return nrm3([lerp(0,p[0],cam.m3),lerp(0,p[1],cam.m3),lerp(-1,p[2],cam.m3)])}
+function facing(nW,cW){const nv=rotV(nW[0],nW[1],nW[2]);return dot3(nv,toCam(tv(cW)))>1e-4}
+function clipNear(vs){if(cam.m3<=.001)return vs;const zn=V.zn,out=[];for(let i=0;i<vs.length;i++){const a=vs[i],b=vs[(i+1)%vs.length];const ia=a[2]>=zn,ib=b[2]>=zn;
+  if(ia)out.push(a);if(ia!==ib){const t=(zn-a[2])/(b[2]-a[2]);out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,zn])}}return out}
+
+/* ================= draw lists ================= */
+let BG=[],IT=[],FG=[],PILLS=[];
+const layer=n=>n==='bg'?BG:n==='fg'?FG:IT;
+function push(d,f,l){layer(l).push({d,f})}
+function shadeK(n){const lit=.58+.48*Math.max(0,dot3(n,LIGHT));return lerp(1,lit,cam.m3)}
+
+function mesh(verts,faces,col,o={}){
+  let c=[0,0,0];for(const v of verts){c[0]+=v[0];c[1]+=v[1];c[2]+=v[2]}c=mul3(c,1/verts.length);
+  const vv=verts.map(tv);
+  for(const f of faces){
+    let n=[0,0,0],fc=[0,0,0];
+    for(let i=0;i<f.length;i++){const a=verts[f[i]],b=verts[f[(i+1)%f.length]];n[0]+=(a[1]-b[1])*(a[2]+b[2]);n[1]+=(a[2]-b[2])*(a[0]+b[0]);n[2]+=(a[0]-b[0])*(a[1]+b[1]);fc=add3(fc,a)}
+    fc=mul3(fc,1/f.length);if(Math.hypot(...n)<1e-10)continue;n=nrm3(n);if(dot3(n,sub3(fc,c))<0)n=mul3(n,-1);
+    if(!facing(n,fc))continue;
+    const P=f.map(i=>pj(vv[i]));if(P.some(p=>!p))continue;
+    const k=shadeK(n),fill=tone(col,k,o.alpha??1),strk=tone(col,k*.72,o.alpha??1);const fv=tv(fc);
+    push(fv[2]-(o.bias||0),()=>{ctx.beginPath();ctx.moveTo(P[0].x,P[0].y);for(let i=1;i<P.length;i++)ctx.lineTo(P[i].x,P[i].y);ctx.closePath();
+      ctx.fillStyle=fill;ctx.fill();if(o.stroke!==false){ctx.strokeStyle=strk;ctx.lineWidth=1;ctx.stroke()}},o.layer);
+  }
+}
+function rotZ(p,a){const c=Math.cos(a),s=Math.sin(a);return [p[0]*c-p[1]*s,p[0]*s+p[1]*c,p[2]]}
+function rotY(p,a){const c=Math.cos(a),s=Math.sin(a);return [p[0]*c+p[2]*s,p[1],-p[0]*s+p[2]*c]}
+const BOXF=[[0,1,2,3],[4,5,6,7],[0,1,5,4],[3,2,6,7],[0,3,7,4],[1,2,6,5]];
+function boxV(c,s,rz=0,ry=0){const h=[s[0]/2,s[1]/2,s[2]/2];return [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]]
+  .map(q=>{let p=[q[0]*h[0],q[1]*h[1],q[2]*h[2]];if(rz)p=rotZ(p,rz);if(ry)p=rotY(p,ry);return add3(p,c)})}
+function box(c,s,col,o={}){mesh(boxV(c,s,o.rz||0,o.ry||0),BOXF,col,o)}
+function frustum(base,axis,r0,r1,h,col,o={}){
+  const n=o.sides||16,ax=nrm3(axis);const tmp=Math.abs(ax[1])<.9?[0,1,0]:[1,0,0];const u=nrm3(cross3(ax,tmp)),w=cross3(ax,u);
+  const top=add3(base,mul3(ax,h)),vs=[];r1=Math.max(r1,.002);
+  for(let i=0;i<n;i++){const a=i/n*Math.PI*2,d=add3(mul3(u,Math.cos(a)),mul3(w,Math.sin(a)));vs.push(add3(base,mul3(d,r0)))}
+  for(let i=0;i<n;i++){const a=i/n*Math.PI*2,d=add3(mul3(u,Math.cos(a)),mul3(w,Math.sin(a)));vs.push(add3(top,mul3(d,r1)))}
+  const F=[];for(let i=0;i<n;i++){const j=(i+1)%n;F.push([i,j,n+j,n+i])}
+  F.push([...Array(n).keys()]);F.push([...Array(n).keys()].map(i=>n+i));mesh(vs,F,col,o)}
+function sphere(c,r,col,o={}){const v=tv(c),p=pj(v);if(!p)return;
+  push(v[2]-(o.bias||0),()=>{const R=r*p.s;if(R<.4)return;ctx.globalAlpha=o.alpha??1;
+    const m=o.flat?0:cam.m3;const g=ctx.createRadialGradient(p.x-R*.35*m,p.y-R*.38*m,R*.08,p.x,p.y,R);
+    g.addColorStop(0,tone(col,1+.55*m));g.addColorStop(.5,col);g.addColorStop(1,tone(col,1-.42*m));
+    ctx.fillStyle=o.flat?col:g;ctx.beginPath();ctx.arc(p.x,p.y,R,0,Math.PI*2);ctx.fill();
+    if(!o.noStroke){ctx.strokeStyle=tone(col,.6,(o.alpha??1)*.8);ctx.lineWidth=1;ctx.stroke()}ctx.globalAlpha=1},o.layer)}
+function hull(pts){pts.sort((a,b)=>a.x-b.x||a.y-b.y);const cr=(o,a,b)=>(a.x-o.x)*(b.y-o.y)-(a.y-o.y)*(b.x-o.x);const lo=[],up=[];
+  for(const p of pts){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
+  for(let i=pts.length-1;i>=0;i--){const p=pts[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}
+  up.pop();lo.pop();return lo.concat(up)}
+function ellipsoid(c,rx,ry,rz,col,o={}){const pts=[];for(let i=0;i<=8;i++){const la=-Math.PI/2+i/8*Math.PI;for(let j=0;j<14;j++){const lo=j/14*Math.PI*2;
+  const p=pj(tv([c[0]+rx*Math.cos(la)*Math.cos(lo),c[1]+ry*Math.sin(la),c[2]+rz*Math.cos(la)*Math.sin(lo)]));if(!p)return;pts.push(p)}}
+  const hl=hull(pts),v=tv(c),pc=pj(v);if(!pc)return;let R=0;for(const p of hl)R=Math.max(R,Math.hypot(p.x-pc.x,p.y-pc.y));
+  push(v[2]-(o.bias||0),()=>{ctx.globalAlpha=o.alpha??1;const m=cam.m3;const g=ctx.createRadialGradient(pc.x-R*.3*m,pc.y-R*.35*m,R*.05,pc.x,pc.y,R);
+    g.addColorStop(0,tone(col,1+.5*m));g.addColorStop(.55,col);g.addColorStop(1,tone(col,1-.35*m));ctx.fillStyle=g;ctx.beginPath();
+    hl.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fill();if(!o.noStroke){ctx.strokeStyle=tone(col,.6,.7);ctx.lineWidth=1;ctx.stroke()}ctx.globalAlpha=1},o.layer)}
+function limb(a,b,w,col,o={}){const va=tv(a),vb=tv(b),pa=pj(va),pb=pj(vb);if(!pa||!pb)return;
+  push((va[2]+vb[2])/2-(o.bias||0),()=>{const lw=Math.max(1.2,w*(pa.s+pb.s)/2);ctx.lineCap='round';ctx.strokeStyle=tone(col,.75);ctx.lineWidth=lw+1.5;
+    ctx.beginPath();ctx.moveTo(pa.x,pa.y);ctx.lineTo(pb.x,pb.y);ctx.stroke();ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.stroke();
+    if(cam.m3>.2){ctx.strokeStyle=`rgba(255,255,255,${.22*cam.m3})`;ctx.lineWidth=lw*.3;ctx.beginPath();ctx.moveTo(pa.x-lw*.15,pa.y-lw*.2);ctx.lineTo(pb.x-lw*.15,pb.y-lw*.2);ctx.stroke()}},o.layer)}
+function line3(a,b,col,wpx,o={}){let vs=[tv(a),tv(b)];if(cam.m3>.001){const zn=V.zn;const ia=vs[0][2]>=zn,ib=vs[1][2]>=zn;if(!ia&&!ib)return;
+  if(ia!==ib){const t=(zn-vs[0][2])/(vs[1][2]-vs[0][2]);const q=[vs[0][0]+(vs[1][0]-vs[0][0])*t,vs[0][1]+(vs[1][1]-vs[0][1])*t,zn];if(ia)vs[1]=q;else vs[0]=q}}
+  const pa=pj(vs[0]),pb=pj(vs[1]);if(!pa||!pb)return;
+  push((vs[0][2]+vs[1][2])/2-(o.bias||0),()=>{ctx.strokeStyle=col;ctx.lineWidth=wpx;if(o.dash)ctx.setLineDash(o.dash);ctx.beginPath();ctx.moveTo(pa.x,pa.y);ctx.lineTo(pb.x,pb.y);ctx.stroke();ctx.setLineDash([])},o.layer)}
+function poly(pts,col,o={}){if(o.normal&&!facing(o.normal,pts.reduce((s,p)=>add3(s,mul3(p,1/pts.length)),[0,0,0])))return;
+  let vs=clipNear(pts.map(tv));if(vs.length<3)return;const P=vs.map(pj);if(P.some(p=>!p))return;const d=vs.reduce((s,v)=>s+v[2],0)/vs.length;
+  const fill=o.normal?tone(col,shadeK(o.normal),o.alpha??1):tone(col,1,o.alpha??1);
+  push(d-(o.bias||0),()=>{ctx.beginPath();P.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle=fill;ctx.fill();
+    if(o.stroke){ctx.strokeStyle=o.stroke;ctx.lineWidth=1;ctx.stroke()}},o.layer)}
+function slab(x0,x1,z0,z1,y,th,col,grid,step=1){
+  poly([[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1]],col,{layer:'bg',normal:[0,1,0]});
+  poly([[x0,y,z0],[x1,y,z0],[x1,y-th,z0],[x0,y-th,z0]],col,{layer:'bg',normal:[0,0,-1]});
+  poly([[x0,y,z0],[x0,y,z1],[x0,y-th,z1],[x0,y-th,z0]],col,{layer:'bg',normal:[-1,0,0]});
+  poly([[x1,y,z0],[x1,y,z1],[x1,y-th,z1],[x1,y-th,z0]],col,{layer:'bg',normal:[1,0,0]});
+  if(grid){const xa=Math.ceil(x0/step)*step;for(let x=xa;x<=x1;x+=step){line3([x,y+.002,z0],[x,y+.002,z1],grid,1,{layer:'bg'});line3([x,y,z0],[x,y-th*.45,z0],grid,1.2,{layer:'bg'})}
+    for(let z=Math.ceil(z0/step)*step;z<=z1;z+=step)line3([x0,y+.002,z],[x1,y+.002,z],grid,1,{layer:'bg'})}}
+function tbox(c,s,col,aBack,aFront){const vs=boxV(c,s);for(const f of BOXF){const pts=f.map(i=>vs[i]);let fc=pts.reduce((q,p)=>add3(q,mul3(p,.25)),[0,0,0]);
+  let n=nrm3(cross3(sub3(pts[1],pts[0]),sub3(pts[2],pts[0])));if(dot3(n,sub3(fc,c))<0)n=mul3(n,-1);const fr=facing(n,fc);
+  poly(pts,col,{layer:fr?'fg':'bg',alpha:fr?aFront:aBack})}}
+/* billboard flame */
+function flame(a,b,width,int){const va=tv(a),pa=pj(va),pb=P2(b);if(!pa||!pb)return;
+  push(va[2]-.5,()=>{const dx=pb.x-pa.x,dy=pb.y-pa.y,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,w=width*pa.s;
+    ctx.save();ctx.globalCompositeOperation='lighter';
+    for(const [sc,al] of [[1.6,.35],[1,.9],[.5,1]]){const g=ctx.createLinearGradient(pa.x,pa.y,pb.x,pb.y);
+      g.addColorStop(0,`rgba(255,255,230,${al})`);g.addColorStop(.25,`rgba(255,210,80,${al*.95})`);g.addColorStop(.65,`rgba(255,110,20,${al*.7})`);g.addColorStop(1,'rgba(255,40,0,0)');
+      ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(pa.x+nx*w*sc,pa.y+ny*w*sc);ctx.quadraticCurveTo(pa.x+dx*.45+nx*w*sc*1.1,pa.y+dy*.45+ny*w*sc*1.1,pa.x+dx*(sc>1?1.05:sc>.6?1:.6),pa.y+dy*(sc>1?1.05:sc>.6?1:.6));
+      ctx.quadraticCurveTo(pa.x+dx*.45-nx*w*sc*1.1,pa.y+dy*.45-ny*w*sc*1.1,pa.x-nx*w*sc,pa.y-ny*w*sc);ctx.closePath();ctx.fill()}
+    ctx.restore()})}
+
+/* ================= people ================= */
+const SKIN='#f1bf8f';
+function drawPerson(J,st={}){const C={shirt:st.shirt||'#14b8a6',pants:st.pants||'#3c4a63',shoe:'#1e293b'};
+  for(const s of ['L','R']){limb(J['hip'+s],J['kn'+s],.14,C.pants);limb(J['kn'+s],J['an'+s],.115,C.pants);limb(J['an'+s],J['to'+s],.09,C.shoe);
+    limb(J['sh'+s],J['el'+s],.105,C.shirt);limb(J['el'+s],J['ha'+s],.08,SKIN);sphere(J['ha'+s],.055,SKIN,{noStroke:true})}
+  limb(J.pel,J.neck,.3,C.shirt);limb(J.neck,J.head,.09,SKIN);sphere(J.head,.135,SKIN);
+  if(J.eye)sphere(J.eye,.022,'#1e293b',{bias:.2,flat:true,noStroke:true})}
+
+/* ================= arrows & labels ================= */
+let AR={};
+function arrow(key,o,d,mag,sc,col,lines,opt={}){let a=AR[key];if(!a)a=AR[key]={v:0};
+  Object.assign(a,{o,d:nrm3(d),sc,col,lines,tgt:Math.max(0,mag),dashed:!!opt.dashed,min:opt.min||0,rate:opt.rate||12,seen:true})}
+function drawArrows(dt,time){const w=clamp(Math.min(W,H)*.011,4,9);
+  for(const k in AR){const a=AR[k];if(!a.seen)a.tgt=0;a.seen=false;a.v+=(a.tgt-a.v)*(1-Math.exp(-dt*a.rate));
+    if(a.tgt===0&&a.v*a.sc<.02){delete AR[k];continue}
+    let L=a.v*a.sc;if(a.tgt>0)L=Math.max(L,a.min);if(L<.02)continue;
+    const alpha=a.tgt>0?1:clamp(L/.35,0,1);const p0=P2(a.o),p1=P2(add3(a.o,mul3(a.d,L)));if(!p0||!p1)continue;
+    drawArrow2D(p0,p1,a.col,alpha,a.dashed,time,w);
+    if(a.lines&&showLabels&&alpha>.5){const dx=p1.x-p0.x,dy=p1.y-p0.y,l=Math.hypot(dx,dy)||1;PILLS.push({x:p1.x,y:p1.y,u:[dx/l,dy/l],lines:a.lines,col:a.col,mode:'arrow'})}}}
+function drawArrow2D(p0,p1,col,alpha,dashed,time,w0){const dx=p1.x-p0.x,dy=p1.y-p0.y,L=Math.hypot(dx,dy);if(L<5)return;
+  const ux=dx/L,uy=dy/L,nx=-uy,ny=ux,w=w0*(dashed?.75:1)*(1+.07*Math.sin(time*7)),hl=Math.min(L*.5,w*3.2),hw=w*1.5,bx=p1.x-ux*hl,by=p1.y-uy*hl;
+  ctx.save();ctx.globalAlpha=alpha;ctx.shadowColor=col;ctx.shadowBlur=dashed?4:12;ctx.strokeStyle=col;ctx.fillStyle=col;
+  if(dashed){ctx.setLineDash([w*1.7,w*1.1]);ctx.lineDashOffset=-time*45}
+  ctx.lineWidth=dashed?w*.7:w;ctx.lineCap='butt';ctx.beginPath();ctx.moveTo(p0.x,p0.y);ctx.lineTo(bx,by);ctx.stroke();ctx.setLineDash([]);
+  ctx.beginPath();ctx.moveTo(p1.x,p1.y);ctx.lineTo(bx+nx*hw,by+ny*hw);ctx.lineTo(bx-nx*hw,by-ny*hw);ctx.closePath();ctx.fill();ctx.shadowBlur=0;
+  if(!dashed){ctx.beginPath();ctx.arc(p0.x,p0.y,w*.62,0,7);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=Math.max(1.4,w*.26);ctx.lineCap='round';
+    const sp=w*3.3,shaft=L-hl,off=(time*w*10)%sp,c=w*.4;
+    for(let s=off;s<shaft-w*.5;s+=sp){const cx=p0.x+ux*s,cy=p0.y+uy*s;ctx.beginPath();ctx.moveTo(cx-ux*c+nx*c,cy-uy*c+ny*c);ctx.lineTo(cx,cy);ctx.lineTo(cx-ux*c-nx*c,cy-uy*c-ny*c);ctx.stroke()}}
+  ctx.restore()}
+function label(p,text,o={}){if(!showLabels)return;const q=P2(p);if(!q)return;PILLS.push({x:q.x,y:q.y,lines:Array.isArray(text)?text:[text],col:o.col||'#cbd5e1',mode:'obj',dx:o.dx||0,dy:o.dy??-24})}
+function tick(p,text,col){if(!showLabels)return;const q=P2(p);if(!q)return;PILLS.push({x:q.x,y:q.y,lines:[text],col:col||'rgba(15,23,42,.75)',mode:'tick'})}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function drawPills(){const fs=clamp(Math.min(W,H)/40,11,15),lh=fs*1.28,placed=[];
+  const order=PILLS.filter(p=>p.mode==='tick').concat(PILLS.filter(p=>p.mode==='arrow'),PILLS.filter(p=>p.mode==='obj'));
+  for(const p of order){
+    if(p.mode==='tick'){ctx.font=`600 ${fs*.82}px ${FONT}`;ctx.fillStyle=p.col;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(p.lines[0],p.x,p.y);continue}
+    const fonts=p.lines.map((l,i)=>i===0&&p.mode==='arrow'?`800 ${fs*.78}px ${FONT}`:`600 ${fs}px ${FONT}`);
+    let w=0;p.lines.forEach((l,i)=>{ctx.font=fonts[i];w=Math.max(w,ctx.measureText(l).width)});w+=18;const h=p.lines.length*lh+8;
+    let rx,ry;
+    if(p.mode==='arrow'){const[ux,uy]=p.u,ax=p.x+ux*10,ay=p.y+uy*10;if(Math.abs(ux)>=Math.abs(uy)){rx=ux>0?ax:ax-w;ry=ay-h/2}else{rx=ax-w/2;ry=uy>0?ay:ay-h}}
+    else{rx=p.x-w/2+p.dx;ry=p.y-h+p.dy}
+    rx=clamp(rx,4,W-w-4);ry=clamp(ry,4,H-h-4);
+    for(let k=0;k<8;k++){const hit=placed.find(q=>rx<q.x+q.w+3&&rx+w+3>q.x&&ry<q.y+q.h+3&&ry+h+3>q.y);if(!hit)break;
+      ry=(ry+h/2<hit.y+hit.h/2)?hit.y-h-4:hit.y+hit.h+4;if(ry<4||ry>H-h-4){ry=clamp(ry,4,H-h-4);rx=clamp(hit.x+hit.w+6,4,W-w-4)}}
+    placed.push({x:rx,y:ry,w,h});
+    if(p.mode==='obj'){ctx.strokeStyle='rgba(226,232,240,.85)';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(clamp(p.x,rx+6,rx+w-6),ry+h);ctx.stroke();
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(p.x,p.y,2.6,0,7);ctx.fill()}
+    ctx.fillStyle='rgba(8,13,28,.86)';rr(rx,ry,w,h,8);ctx.fill();ctx.strokeStyle=p.col;ctx.lineWidth=p.mode==='arrow'?2:1.2;ctx.stroke();
+    ctx.textAlign='left';ctx.textBaseline='middle';
+    p.lines.forEach((l,i)=>{ctx.font=fonts[i];ctx.fillStyle=(i===0&&p.mode==='arrow')?p.col:'#f1f5ff';ctx.fillText(l,rx+9,ry+4+lh*(i+.5))})}}
+
+/* ================= particles ================= */
+function stepParts(arr,h,g=0,drag=0,floorY=null){for(let i=arr.length-1;i>=0;i--){const p=arr[i];p.life-=h;if(p.life<=0){arr.splice(i,1);continue}
+  p.v[1]-=g*h;const k=Math.exp(-drag*h);p.v=mul3(p.v,k);p.p=add3(p.p,mul3(p.v,h));p.r+=(p.grow||0)*h;
+  if(floorY!==null&&p.p[1]<floorY+p.r){p.p[1]=floorY+p.r;if(p.v[1]<0){const s=Math.abs(p.v[1])*.6;p.v[1]=0;const a=Math.random()*6.283;p.v[0]+=Math.cos(a)*s;p.v[2]+=Math.sin(a)*s}}}}
+function drawParts(arr){for(const p of arr){const a=(p.a??1)*clamp(p.life/p.max*1.5,0,1);if(a>.02)sphere(p.p,p.r,p.col,{alpha:a,noStroke:true,flat:p.flat})}}
+
+/* ================= parameters ================= */
+const P={F:0,m:0};
+
+/* ================= SCENE 1 : WALL ================= */
+const SC_WALL={id:'wall',short:'Pushing a Wall',name:'Person Pushing a Wall',icon:'🧱',
+ view:{w:8.4,h:3.9,dist:9},cam:{yaw:.55,pitch:.26},sky:['#e9f0fb','#b8c7e0'],
+ force:{min:50,max:600,step:10,def:300,unit:'N',label:'Push force (hands on wall)',hint:'Force the person exerts on the wall'},
+ mass:{min:30,max:110,step:1,def:60,unit:'kg',label:'Mass of person + skates'},
+ init(){Object.assign(this,{t:0,state:'ready',v:0,x0:-.66,x:-.66,pushD:.27,f:0,fr:0,a:0,relT:0,stopT:0,done:false,slowTarget:1})},
+ step(h){const F=P.F,m=P.m,mu=.05,g=9.81;this.t+=h;this.f=0;this.fr=0;
+  if(this.state==='ready'&&this.t>.9)this.state='push';
+  if(this.state==='push')this.f=F;
+  let fx=-this.f;if(this.v<-1e-6){this.fr=mu*m*g;fx+=this.fr}
+  this.a=fx/m;this.v+=this.a*h;if(this.state!=='push'&&this.v>0)this.v=0;this.x+=this.v*h;
+  if(this.state==='push'&&this.x<=this.x0-this.pushD){this.state='roll';this.relT=this.t}
+  if(this.state==='roll'&&this.v>=0){this.v=0;this.a=0;this.state='stop';this.stopT=this.t}
+  if(this.state==='stop'&&this.t-this.stopT>1)this.done=true},
+ focus(){return [Math.min(-1.0,this.x+1.3),1.3,0]},
+ pose(){const x=this.x,rel=this.state==='roll'||this.state==='stop';const tr=rel?ease(clamp((this.t-this.relT)/.6,0,1)):0;
+  const lean=lerp(.2,.03,tr),up=[Math.sin(lean),Math.cos(lean)],pel=[x,1.0];
+  const neck=[pel[0]+up[0]*.5,pel[1]+up[1]*.5],head=[neck[0]+up[0]*.2,neck[1]+up[1]*.2],sh=[neck[0]-up[0]*.05,neck[1]-up[1]*.05];
+  const wallH=[-.03,1.42],rest=[sh[0]+.2,sh[1]-.5],hand=[lerp(wallH[0],rest[0],tr),lerp(wallH[1],rest[1],tr)];
+  const arm=ik(sh,hand,.31,.31,-1);const J={pel:P3(pel,0),neck:P3(neck,0),head:P3(head,0),eye:[head[0]+.12,head[1]+.03,-.05]};
+  for(const [s,z,fx] of [['L',-.2,.14],['R',.2,-.12]]){J['sh'+s]=P3(sh,z);J['el'+s]=P3(arm.e,z);J['ha'+s]=P3(arm.h,z);
+    const an=[x+fx,.2],kn=ik(pel,an,.42,.42,1);J['hip'+s]=P3(pel,z*.55);J['kn'+s]=P3(kn.e,z*.55);J['an'+s]=P3(kn.h,z*.55);J['to'+s]=[kn.h[0]+.16,.15,z*.55]}
+  return J},
+ draw(){const x=this.x;slab(-40,8,-2.4,2.4,0,.35,'#cdd5e2','rgba(70,85,110,.25)',1);
+  box([.22,1.35,0],[.44,2.7,3.6],'#b45f3c');
+  if(facing([-1,0,0],[0,1.35,0]))for(let r=1;r<11;r++){const y=r*.25;line3([-.001,y,-1.8],[-.001,y,1.8],'rgba(255,230,210,.35)',1,{bias:.3});
+    for(let z=-1.8+(r%2?.25:0);z<1.8;z+=.5)line3([-.001,y,z],[-.001,y-.25,z],'rgba(255,230,210,.3)',1,{bias:.3})}
+  if(facing([0,0,-1],[.22,1.35,-1.8]))for(let r=1;r<11;r++)line3([0,r*.25,-1.801],[.44,r*.25,-1.801],'rgba(255,230,210,.4)',1,{bias:.3});
+  const J=this.pose();drawPerson(J);
+  for(const s of ['L','R']){const a=J['an'+s];box([a[0]+.07,.1,a[2]],[.36,.07,.11],'#7c3aed');sphere([a[0]-.07,.045,a[2]],.045,'#111827');sphere([a[0]+.21,.045,a[2]],.045,'#111827')}
+  for(let k=1;k<=12;k++)tick([-k,.01,-1.9],k+' m');
+  const F=P.F,sc=1.4/300;
+  if(this.f>0){arrow('act',[0,1.52,0],[1,0,0],F,sc,COL.action,['ACTION',`Hands push wall: ${F} N →`]);
+    arrow('rea',[-.03,1.32,0],[-1,0,0],F,sc,COL.reaction,['REACTION',`Wall pushes hands: ${F} N ←`])}
+  if(this.fr>0)arrow('fr',[x,.02,0],[1,0,0],this.fr,sc,COL.other,['FRICTION',`${fmt(this.fr,1)} N`],{min:.3});
+  if(Math.abs(this.v)>.01)arrow('v',[x,2.05,0],[-1,0,0],Math.abs(this.v),.7,COL.vel,['VELOCITY',`${fmt(Math.abs(this.v),2)} m/s ←`],{dashed:true});
+  label([.22,2.7,-1.2],'Wall (fixed to Earth)',{dy:-14});label(J.head,'Person on roller skates',{dx:-60,dy:-20});
+  label([x+.07,.1,-.2],'Low-friction skates',{dx:-70,dy:40})},
+ status(){return {ready:'Hands placed on the wall…',push:'Pushing! The wall pushes back equally',roll:'Hands released — rolling backward, friction slows the skates',stop:'Stopped by friction'}[this.state]},
+ message(){return this.state==='push'?'Action on the wall = Reaction on the person (same size, opposite direction)':''},
+ readouts(){const F=P.F,p=this.state==='push';return [['Action: hands → wall',p?F+' N':'0 N','act'],['Reaction: wall → hands',p?'−'+F+' N':'0 N','rea'],
+  ['Rolling friction',fmt(this.fr,1)+' N','oth'],['Person mass',P.m+' kg'],['Acceleration (a = F/m)',fmt(this.a,2)+' m/s²'],
+  ['Velocity',fmt(this.v,2)+' m/s','vel'],['Distance moved',fmt(this.x0-this.x,2)+' m']]},
+ explain:`<h3>What happens?</h3><p>A person on roller skates pushes a solid wall — and rolls <b>backward</b>, away from the wall.</p>
+ <h3><span class="tag a">ACTION</span> Hands push the wall</h3><p>The person's hands push the wall forward (to the right) with force <b>F</b>.</p>
+ <h3><span class="tag r">REACTION</span> Wall pushes the hands</h3><p>At the same instant the wall pushes the hands backward with the <b>same force F</b>. This reaction acts on the person, so the person accelerates backward.</p>
+ <div class="formula">F<sub>wall on person</sub> = − F<sub>person on wall</sub></div><div class="formula">a = F / m</div>
+ <h3>Why doesn't the wall move?</h3><p>The wall is fixed to the Earth. Its share of the push accelerates the entire Earth (≈ 6×10<sup>24</sup> kg), which is far too small to notice. The light person on skates gets a large acceleration.</p>
+ <h3>Try it</h3><ul><li>Increase the force → the person leaves faster and rolls farther.</li><li>Increase the mass → smaller acceleration for the same push.</li><li>After the hands leave the wall, only <b>rolling friction</b> acts, slowing the skates to rest.</li></ul>`};
+
+/* ================= SCENE 2 : ROCKET ================= */
+const CLOUDS=(()=>{const r=seeded(7),a=[];for(let i=0;i<60;i++)a.push({x:(r()-.5)*40,y:40+r()*1400,z:6+r()*25,s:2+r()*4});return a})();
+const SC_ROCKET={id:'rocket',short:'Rocket Launch',name:'Rocket Launch',icon:'🚀',
+ view:{w:9,h:13,dist:16},cam:{yaw:.5,pitch:.12},followRate:999,
+ force:{min:300,max:5000,step:50,def:2500,unit:'N',label:'Engine thrust',hint:'Thrust below the weight cannot lift the rocket'},
+ mass:{min:30,max:200,step:5,def:60,unit:'kg',label:'Dry mass of rocket (+ 40 kg fuel)'},
+ init(){Object.assign(this,{t:0,y:0,v:0,a:0,fuel:40,thr:0,drag:0,state:'ignite',parts:[],spawn:0,done:false,maxY:0,apT:0,onPad:true,slowTarget:1})},
+ step(h){const g=9.81,ve=600,F=P.F;this.t+=h;let thr=0;
+  if(this.fuel>0&&this.t>.4){thr=F*clamp((this.t-.4)/.5,0,1);this.fuel=Math.max(0,this.fuel-thr/ve*h)}
+  this.thr=thr;const m=P.m+this.fuel,Wt=m*g;this.drag=.5*1.2*.5*.385*this.v*Math.abs(this.v);
+  let net=thr-Wt-this.drag;if(this.y<=0&&net<=0){net=0;this.v=0;this.y=0;this.onPad=true}else this.onPad=false;
+  this.net=net;this.a=net/m;this.v+=this.a*h;this.y+=this.v*h;if(this.y<0){this.y=0;this.v=0}
+  this.maxY=Math.max(this.maxY,this.y);
+  if(this.state==='ignite'&&this.t>.9)this.state='burn';
+  if(this.state==='burn'&&this.fuel<=0)this.state='coast';
+  if(this.state==='coast'&&((this.v<=0&&this.y>1)||this.y<=0)){this.state='apogee';this.apT=this.t}
+  if(this.state==='apogee'&&this.t-this.apT>1.6)this.done=true;
+  this.spawn+=thr/35*h;
+  while(this.spawn>1){this.spawn--;const j=()=>(Math.random()-.5);const vy=Math.min(-6,this.v-30);
+    this.parts.push({p:[j()*.25,this.y+.2,j()*.25],v:[j()*3,vy+j()*6,j()*3],r:.12+Math.random()*.1,grow:.9,life:1.8,max:1.8,col:Math.random()<.25?'#ffb347':'#d6d9e0',a:.75})}
+  stepParts(this.parts,h,0,1.6,0)},
+ focus(){return [0,this.y+2.2,0]},
+ sky(){const t=clamp(this.y/1800,0,1);return [mixHex('#5aa9ff','#070b1f',t),mixHex('#cfe8ff','#1c2c66',t)]},
+ draw(){const y=this.y;slab(-60,60,-30,30,0,.5,'#7aa86a','rgba(0,0,0,.12)',4);
+  box([0,.12,0],[3.2,.24,3.2],'#8b8f99');box([-1.9,3.2,0],[.35,6.4,.35],'#d97706');
+  const armOut=clamp((this.t-.2)/.8,0,1);box([-1.9+.6-armOut*.5,3.6,0],[1.2,.12,.14],'#b45309');
+  const b=y+.6;frustum([0,b,0],[0,1,0],.36,.36,2.5,'#eef2f7');frustum([0,b+2.5,0],[0,1,0],.36,.0,.95,'#475569');
+  frustum([0,b+1.9,0],[0,1,0],.365,.365,.18,'#64748b',{bias:.01});
+  for(let k=0;k<3;k++){const an=k*Math.PI*2/3+.4;box([Math.cos(an)*.58,b+.35,Math.sin(an)*.58],[.48,.7,.05],'#334155',{ry:-an})}
+  frustum([0,b,0],[0,-1,0],.2,.3,.38,'#374151');
+  if(this.thr>1){const L=(.9+this.thr/1500)*(.9+.2*Math.random());flame([0,y+.24,0],[0,y+.24-L,0],.26+this.thr/30000,1)}
+  drawParts(this.parts);
+  for(const c of CLOUDS)if(Math.abs(c.y-(y+2))<40)ellipsoid([c.x,c.y,c.z],c.s*1.6,c.s*.55,c.s,'#ffffff',{alpha:.85,noStroke:true});
+  for(let a=50;a<=3000;a+=50)if(Math.abs(a-(y+2))<12){line3([-5,a,3],[5,a,3],'rgba(255,255,255,.35)',1,{layer:'bg',dash:[6,6]});tick([5.4,a,3],a+' m','rgba(255,255,255,.9)')}
+  const sc=1.4/2500,m=P.m+this.fuel;
+  if(this.thr>1){arrow('rea',[0,y+2,0],[0,1,0],this.thr,sc,COL.reaction,['REACTION (THRUST)',`Gas pushes rocket up: ${fmt(this.thr,0)} N ↑`]);
+    arrow('act',[0,y+.2,0],[0,-1,0],this.thr,sc,COL.action,['ACTION',`Rocket pushes gas down: ${fmt(this.thr,0)} N ↓`])}
+  arrow('wt',[.9,y+1.6,0],[0,-1,0],m*9.81,sc,COL.weight,['WEIGHT',`mg = ${fmt(m*9.81,0)} N ↓`],{min:.3});
+  if(Math.abs(this.drag)>5)arrow('dr',[-.9,y+3.5,0],[0,-Math.sign(this.v),0],Math.abs(this.drag),sc,COL.other,['AIR DRAG',`${fmt(Math.abs(this.drag),0)} N`]);
+  if(Math.abs(this.v)>.3)arrow('vel',[1.9,y+2.2,0],[0,Math.sign(this.v),0],Math.abs(this.v),.035,COL.vel,['VELOCITY',`${fmt(this.v,1)} m/s`],{dashed:true,min:.4});
+  label([0,y+3.9,0],'Rocket',{dx:-70,dy:-6});if(this.y<6)label([-1.9,6.4,0],'Launch tower',{dy:-10});
+  if(this.thr>1)label([0,y-.9,0],'Exhaust gases',{dx:-90,dy:30})},
+ status(){if(this.onPad&&this.thr>0&&this.thr<=(P.m+this.fuel)*9.81)return 'Engine firing — but thrust ≤ weight, no lift-off';
+  return {ignite:'Ignition…',burn:'Engine burning — exhaust pushed down, rocket pushed up',coast:'Fuel used up — coasting upward (gravity + drag slow it)',apogee:'Highest point (apogee) reached'}[this.state]},
+ message(){const Wt=(P.m+this.fuel)*9.81;if(this.onPad&&this.thr>0&&this.thr<=Wt)return `Thrust ${fmt(this.thr,0)} N < Weight ${fmt(Wt,0)} N — increase the force to lift off!`;
+  if(this.state==='burn'&&this.y<15)return 'Lift-off! Net force = Thrust − Weight − Drag';return ''},
+ readouts(){const m=P.m+this.fuel;return [['Action: rocket → gas',fmt(this.thr,0)+' N ↓','act'],['Reaction: gas → rocket',fmt(this.thr,0)+' N ↑','rea'],
+  ['Weight (mg)',fmt(m*9.81,0)+' N','wei'],['Air drag',fmt(Math.abs(this.drag),0)+' N','oth'],['Net force',fmt(this.net||0,0)+' N'],['Mass (fuel left)',`${fmt(m,1)} kg (${fmt(this.fuel,1)})`],
+  ['Acceleration',fmt(this.a,2)+' m/s²'],['Velocity',fmt(this.v,1)+' m/s','vel'],['Altitude',fmt(this.y,1)+' m']]},
+ explain:`<h3>What happens?</h3><p>The engine burns fuel and blasts hot gas out of the nozzle at high speed. The rocket rises.</p>
+ <h3><span class="tag a">ACTION</span> Rocket pushes gas down</h3><p>The engine forces exhaust gas downward with force F.</p>
+ <h3><span class="tag r">REACTION</span> Gas pushes rocket up</h3><p>The gas pushes the rocket upward with an equal force — this is called <b>thrust</b>.</p>
+ <div class="formula">Thrust = ṁ · v<sub>exhaust</sub></div><div class="formula">F<sub>net</sub> = Thrust − mg − Drag</div>
+ <h3>Key ideas</h3><ul><li>The rocket lifts off only when <b>thrust &gt; weight</b>. Try lowering the force below the weight!</li>
+ <li>As fuel burns, the mass falls, so the acceleration increases for the same thrust.</li>
+ <li>A rocket does <b>not</b> need air to push against — it pushes its own exhaust, so it works in space too.</li></ul>
+ <p class="small">Model: exhaust speed 600 m/s, 40 kg fuel, quadratic air drag, g = 9.81 m/s².</p>`};
+
+/* ================= SCENE 3 : COLLISION ================= */
+const SC_COLL={id:'coll',short:'Colliding Balls',name:'Two Colliding Balls',icon:'⚽',
+ view:{w:9,h:3,dist:9},cam:{yaw:.4,pitch:.3},
+ force:{min:2,max:25,step:.5,def:10,unit:'N',label:'Launch force on ball A (for 0.1 s)',hint:'Ball A mass = 1 kg; launch impulse = F × 0.1 s'},
+ mass:{min:.5,max:5,step:.1,def:2,unit:'kg',label:'Mass of ball B'},
+ K:1500,mA:1,
+ rA(){return .17},rB(){return .17*Math.cbrt(P.m/this.mA)},
+ init(){Object.assign(this,{t:0,xA:-3.6,xB:.6,vA:0,vB:0,f:0,peak:0,lf:0,state:'ready',hit:false,sepT:0,done:false,slowTarget:1,plX:-3.6-.17-.2,p0:0})},
+ step(h){this.t+=h;const mB=P.m,rA=this.rA(),rB=this.rB();this.lf=0;
+  if(this.state==='ready'&&this.t>.7){this.state='launch';this.lt=this.t}
+  if(this.state==='launch'){this.lf=P.F;if(this.t-this.lt>=.1){this.state='move';this.p0=this.mA*this.vA+mB*this.vB}}
+  const ov=rA+rB-(this.xB-this.xA);this.f=ov>0?this.K*ov:0;
+  const aA=(this.lf-this.f)/this.mA,aB=this.f/mB;this.vA+=aA*h;this.vB+=aB*h;this.xA+=this.vA*h;this.xB+=this.vB*h;
+  if(this.state==='launch')this.plX=this.xA-rA-.2;
+  if(this.f>0){this.hit=true;this.peak=Math.max(this.peak,this.f)}
+  if(this.hit&&this.f===0&&!this.sepT)this.sepT=this.t;
+  if((this.sepT&&this.t-this.sepT>2.5)||this.xA<-7||this.xB>7.5)this.done=true;
+  const gap=-ov;this.slowTarget=(ov>0||(gap<.15&&this.vA-this.vB>0))?.1:1},
+ focus(){return [.2,.8,0]},
+ sky:['#1a2340','#0d1430'],
+ draw(){slab(-30,30,-6,6,0,.3,'#2a3556','rgba(160,180,230,.13)',1);
+  box([.5,.3,0],[15,.6,1.0],'#3b4a73',{layer:'bg'});box([.5,.63,.32],[15,.06,.06],'#94a3b8',{layer:'bg'});box([.5,.63,-.32],[15,.06,.06],'#94a3b8',{layer:'bg'});
+  box([this.plX-.25,.85,0],[.5,.26,.26],'#64748b');box([this.plX-1.0,.85,0],[1.0,.1,.1],'#94a3b8');
+  const rA=this.rA(),rB=this.rB();sphere([this.xA,.66+rA,0],rA,'#a855f7');sphere([this.xB,.66+rB,0],rB,'#eab308');
+  for(let k=-6;k<=7;k++)tick([k,.62,-.6],k+' m','rgba(220,230,255,.6)');
+  const yc=.66+Math.min(rA,rB),xc=this.xA+rA-Math.max(0,rA+rB-(this.xB-this.xA))/2,sc=1.6/40;
+  if(this.f>0){arrow('act',[xc,yc+.07,0],[1,0,0],this.f,sc,COL.action,['ACTION',`A pushes B: ${fmt(this.f,1)} N →`],{rate:40});
+    arrow('rea',[xc,yc-.07,0],[-1,0,0],this.f,sc,COL.reaction,['REACTION',`B pushes A: ${fmt(this.f,1)} N ←`],{rate:40})}
+  if(this.lf>0)arrow('lf',[this.xA-rA-.05,.66+rA,0],[1,0,0],this.lf,sc*2,COL.weight,['LAUNCHER PUSH',`${P.F} N`],{rate:40});
+  if(Math.abs(this.vA)>.02)arrow('vA',[this.xA,.66+2*rA+.3,0],[Math.sign(this.vA),0,0],Math.abs(this.vA),.6,COL.vel,['v(A)',`${fmt(this.vA,2)} m/s`],{dashed:true,min:.25});
+  if(Math.abs(this.vB)>.02)arrow('vB',[this.xB,.66+2*rB+.3,0],[Math.sign(this.vB),0,0],Math.abs(this.vB),.6,COL.vel,['v(B)',`${fmt(this.vB,2)} m/s`],{dashed:true,min:.25});
+  label([this.xA,.66+rA,-rA],`Ball A (${this.mA} kg)`,{dy:78,dx:-40});label([this.xB,.66+rB,-rB],`Ball B (${P.m} kg)`,{dy:78,dx:40});label([this.plX-.25,.98,0],'Launcher',{dy:-40,dx:-30})},
+ status(){if(this.f>0)return 'Contact! Equal and opposite forces act on both balls';
+  return {ready:'Ready to launch ball A…',launch:'Launcher pushes ball A',move:this.hit?'After collision — momentum is conserved':'Ball A moving toward ball B'}[this.state]},
+ message(){return this.f>0?'F(A on B) = − F(B on A) at every instant of contact':''},
+ chips(){return this.slowTarget<1?['Auto slow-motion at impact']:[]},
+ readouts(){const p=this.mA*this.vA+P.m*this.vB;return [['Action: A → B',fmt(this.f,1)+' N →','act'],['Reaction: B → A',fmt(this.f,1)+' N ←','rea'],
+  ['Peak contact force',fmt(this.peak,1)+' N'],['Velocity of A',fmt(this.vA,2)+' m/s','vel'],['Velocity of B',fmt(this.vB,2)+' m/s','vel'],
+  ['Total momentum (mAvA+mBvB)',fmt(p,3)+' kg·m/s'],['Masses A / B',`${this.mA} / ${P.m} kg`]]},
+ explain:`<h3>What happens?</h3><p>Ball A (1 kg) is launched into ball B on a frictionless track. During the brief contact both balls squash slightly and push on each other.</p>
+ <h3><span class="tag a">ACTION</span> A pushes B forward</h3><h3><span class="tag r">REACTION</span> B pushes A backward</h3>
+ <p>At <b>every instant</b> of the contact the two forces are equal in size and opposite in direction — watch both arrows grow and shrink together.</p>
+ <div class="formula">F<sub>AB</sub> = − F<sub>BA</sub> &nbsp;⇒&nbsp; m<sub>A</sub>v<sub>A</sub> + m<sub>B</sub>v<sub>B</sub> = constant</div>
+ <h3>Key ideas</h3><ul><li>Because the forces are equal and opposite and act for the same time, <b>total momentum is conserved</b> (see the readout).</li>
+ <li>Equal masses → A stops and B moves off with A's speed.</li><li>Heavier B → A bounces back. Lighter B → both move forward.</li>
+ <li>Same force, different masses → different accelerations (a = F/m).</li></ul>
+ <p class="small">Model: elastic contact (spring k = 1500 N/m). Time automatically slows near impact so you can see the forces.</p>`};
+
+/* ================= SCENE 4 : SWIMMING ================= */
+const SC_SWIM={id:'swim',short:'Swimming',name:'Swimming',icon:'🏊',
+ view:{w:7,h:3.2,dist:8},cam:{yaw:.55,pitch:.38},sky:['#d8f1ff','#93d1f5'],
+ force:{min:30,max:200,step:5,def:100,unit:'N',label:'Peak stroke force (hand on water)'},
+ mass:{min:30,max:110,step:1,def:60,unit:'kg',label:'Mass of swimmer'},
+ T:1.3,b:35,
+ init(){Object.assign(this,{t:0,x:0,v:0,a:0,f:[0,0],drag:0,parts:[],done:false,slowTarget:1})},
+ phase(i){return ((this.t/this.T)+i*.5)%1},
+ hand(i){const ph=this.phase(i),a=-2*Math.PI*ph,sh=[this.x+.52,.91];return {sh,a,dir:[Math.cos(a),Math.sin(a)]}},
+ step(h){this.t+=h;let tot=0;
+  for(const i of [0,1]){const ph=this.phase(i);let f=0;if(ph>.06&&ph<.46)f=P.F*Math.sin(Math.PI*(ph-.06)/.4);this.f[i]=f;tot+=f;
+   if(f>5&&Math.random()<h*f*.6){const H=this.hand(i),hp=[H.sh[0]+H.dir[0]*.64,H.sh[1]+H.dir[1]*.64,i?.2:-.2];
+     this.parts.push({p:add3(hp,[0,0,(Math.random()-.5)*.1]),v:[-1.4-Math.random(),.15+Math.random()*.2,(Math.random()-.5)*.3],r:.02+Math.random()*.035,life:1.3,max:1.3,col:'#ffffff',a:.8})}}
+  this.drag=this.b*this.v*Math.abs(this.v);this.a=(tot-this.drag)/P.m;this.v+=this.a*h;this.x+=this.v*h;
+  for(const p of this.parts){p.v[1]+=.25*h;if(p.p[1]>.98){p.life=Math.min(p.life,.1)}}stepParts(this.parts,h,0,1.5)},
+ focus(){return [this.x+.1,.75,0]},
+ draw(){const x=this.x,cx=cam.tx;slab(cx-14,cx+14,-1.8,1.8,0,.3,'#7dd3fc','rgba(14,116,144,.35)',.5);
+  poly([[cx-14,.004,-.12],[cx+14,.004,-.12],[cx+14,.004,.12],[cx-14,.004,.12]],'#1e3a8a',{layer:'bg'});
+  for(let k=Math.ceil((cx-14)/5)*5;k<=cx+14;k+=5){poly([[k-.05,.005,-.5],[k+.05,.005,-.5],[k+.05,.005,.5],[k-.05,.005,.5]],'#1e3a8a',{layer:'bg'});tick([k,1.25,-1.7],k+' m','rgba(12,40,80,.85)')}
+  tbox([cx,.5,0],[28,1,3.6],'#1d8fd8',.28,.2);
+  for(let k=Math.ceil((cx-11)/.4)*.4,i=0;k<=cx+11;k+=.4,i++){const c=(Math.round(k/.4)%2)?'#ef4444':'#f8fafc';sphere([k,1.0,-1.65],.06,c,{noStroke:true});sphere([k,1.0,1.65],.06,c,{noStroke:true})}
+  const y=.88,kick=Math.sin(this.t*2*Math.PI*1.6);
+  const J={pel:[x,y,0],neck:[x+.55,y+.03,0],head:[x+.8,y+.06,0],eye:[x+.9,y,-.07]};
+  for(const [s,z,k] of [['L',-.1,kick],['R',.1,-kick]]){J['hip'+s]=[x,y,z];J['kn'+s]=[x-.46,y+.05*k,z];J['an'+s]=[x-.92,y+.13*k,z];J['to'+s]=[x-1.06,y+.13*k-.02,z]}
+  for(const [s,i] of [['L',0],['R',1]]){const H=this.hand(i),z=i?.22:-.22,d=H.dir,pp=[d[1],-d[0]];
+    J['sh'+s]=[H.sh[0],H.sh[1],z*.8];J['el'+s]=[H.sh[0]+d[0]*.33+pp[0]*.06,H.sh[1]+d[1]*.33+pp[1]*.06,z];J['ha'+s]=[H.sh[0]+d[0]*.64,H.sh[1]+d[1]*.64,z]}
+  drawPerson(J,{shirt:'#f97316',pants:'#1f2937'});sphere([x+.82,y+.12,0],.14,'#111827',{alpha:.9});drawParts(this.parts);
+  const sc=1.3/100;
+  for(const [s,i] of [['L',0],['R',1]]){const f=this.f[i],hp=J['ha'+s];
+    if(f>1){arrow('act'+i,hp,[-1,0,0],f,sc,COL.action,['ACTION',`Hand pushes water: ${fmt(f,0)} N ←`],{rate:18});
+      arrow('rea'+i,add3(hp,[0,.1,0]),[1,0,0],f,sc,COL.reaction,['REACTION',`Water pushes swimmer: ${fmt(f,0)} N →`],{rate:18})}}
+  if(this.drag>1)arrow('dr',[x+1.05,y+.3,0],[-1,0,0],this.drag,sc,COL.other,['WATER DRAG',`${fmt(this.drag,0)} N ←`],{min:.25});
+  if(this.v>.02)arrow('vel',[x,1.75,0],[1,0,0],this.v,.6,COL.vel,['VELOCITY',`${fmt(this.v,2)} m/s →`],{dashed:true});
+  label([x-.9,y+.1,0],'Swimmer',{dx:-40,dy:-40});label([cx-2.8,.98,-1.65],'Lane rope',{dy:-20})},
+ status(){return (this.f[0]>1||this.f[1]>1)?'Pull phase: hand pushes water back, water pushes swimmer forward':'Recovery: arm moves over the water (no push)'},
+ message(){return ''},
+ readouts(){const f=this.f[0]+this.f[1];return [['Action: hand → water',fmt(f,0)+' N ←','act'],['Reaction: water → swimmer',fmt(f,0)+' N →','rea'],
+  ['Water drag (b·v²)',fmt(this.drag,0)+' N','oth'],['Net force',fmt(f-this.drag,0)+' N'],['Swimmer mass',P.m+' kg'],['Acceleration',fmt(this.a,2)+' m/s²'],
+  ['Speed',fmt(this.v,2)+' m/s','vel'],['Distance',fmt(this.x,1)+' m']]},
+ explain:`<h3>What happens?</h3><p>During each arm stroke the swimmer's hand sweeps backward through the water, and the swimmer glides forward.</p>
+ <h3><span class="tag a">ACTION</span> Hands push water backward</h3><p>Watch the bubbles: the water is pushed backward by the hand.</p>
+ <h3><span class="tag r">REACTION</span> Water pushes swimmer forward</h3><p>The water pushes the hand (and so the swimmer) forward with an equal force.</p>
+ <div class="formula">m·a = F<sub>reaction</sub> − b·v²</div>
+ <h3>Key ideas</h3><ul><li>Force only acts during the underwater pull. During recovery (arm above water) the swimmer slows down a little because of drag.</li>
+ <li><span class="tag o">DRAG</span> grows with speed², so the swimmer reaches a steady (terminal) speed where average push = drag.</li>
+ <li>Stronger strokes → higher steady speed. Feet kicking water backward works the same way.</li></ul>`};
+
+/* ================= SCENE 5 : WALKING ================= */
+const SC_WALK={id:'walk',short:'Walking',name:'Walking',icon:'🚶',
+ view:{w:7,h:3.4,dist:8},cam:{yaw:.55,pitch:.22},sky:['#bfe3ff','#eef8ff'],
+ force:{min:40,max:320,step:5,def:150,unit:'N',label:'Peak push-off force (foot on ground)'},
+ mass:{min:30,max:110,step:1,def:60,unit:'kg',label:'Mass of walker'},
+ Lc:1.4,c:70,
+ init(){Object.assign(this,{t:0,x:0,v:0,a:0,f:[0,0],res:0,parts:[],done:false,slowTarget:1})},
+ phase(i){return ((this.x/this.Lc)+i*.5)%1},
+ step(h){this.t+=h;let tot=0;
+  for(const i of [0,1]){const ph=this.phase(i);const f=(ph>=.3&&ph<.6)?P.F*Math.sin(Math.PI*(ph-.3)/.3):0;this.f[i]=f;tot+=f;
+   if(f>10&&Math.random()<h*f*.25){const tx=this.footRel(ph).x+this.x+.17;
+     this.parts.push({p:[tx,.03,(i?.11:-.11)+(Math.random()-.5)*.1],v:[-1-Math.random()*1.2,.6+Math.random()*.6,(Math.random()-.5)*.6],r:.018+Math.random()*.02,life:.9,max:.9,col:'#a8875a',a:.9})}}
+  this.res=this.c*this.v;this.a=(tot-this.res)/P.m;this.v+=this.a*h;this.x+=this.v*h;stepParts(this.parts,h,9.8,.5,0)},
+ footRel(ph){const S=.84;if(ph<.6)return {x:S/2-S*(ph/.6),y:.08};const u=(ph-.6)/.4;return {x:-S/2+S*ease(u),y:.08+.16*Math.sin(Math.PI*u)}},
+ focus(){return [this.x+.2,1.05,0]},
+ draw(){const x=this.x,cx=cam.tx;slab(cx-16,cx+16,-2.4,2.4,0,.35,'#c7b08a','rgba(90,70,40,.25)',1);
+  for(let k=Math.ceil((cx-16)/2)*2;k<=cx+16;k+=2)tick([k,.01,-2.2],k+' m','rgba(60,40,10,.75)');
+  const phL=this.phase(0),bob=.025*Math.cos(4*Math.PI*phL),pel=[x,.97+bob],lean=.06;
+  const neck=[x+Math.sin(lean)*.5,pel[1]+.5],head=[neck[0]+.02,neck[1]+.2];const J={pel:P3(pel,0),neck:P3(neck,0),head:P3(head,0),eye:[head[0]+.12,head[1]+.03,-.05]};
+  for(const [s,i,z] of [['L',0,-.11],['R',1,.11]]){const ph=this.phase(i),fr=this.footRel(ph),an=[x+fr.x,fr.y];const kn=ik(pel,an,.5,.5,1);
+    J['hip'+s]=P3(pel,z);J['kn'+s]=P3(kn.e,z);J['an'+s]=P3(kn.h,z);J['to'+s]=[kn.h[0]+.17,Math.max(.03,kn.h[1]-.05),z];
+    const th=-.42*Math.cos(2*Math.PI*ph)*(ph<.6?1:1),sh=[neck[0],neck[1]-.04],dir=[Math.sin(th),-Math.cos(th)];const zs=z*1.9;
+    J['sh'+s]=P3(sh,zs);J['el'+s]=[sh[0]+dir[0]*.3,sh[1]+dir[1]*.3,zs];J['ha'+s]=[sh[0]+dir[0]*.3+Math.sin(th+.35)*.28,sh[1]+dir[1]*.3-Math.cos(th+.35)*.28,zs]}
+  drawPerson(J,{shirt:'#8b5cf6',pants:'#334155'});drawParts(this.parts);
+  const sc=1.4/150;
+  for(const [s,i] of [['L',0],['R',1]]){const f=this.f[i],t=J['to'+s];
+    if(f>1){arrow('act'+i,[t[0],.02,t[2]],[-1,0,0],f,sc,COL.action,['ACTION',`Foot pushes ground: ${fmt(f,0)} N ←`],{rate:18});
+      arrow('rea'+i,[t[0],.17,t[2]],[1,0,0],f,sc,COL.reaction,['REACTION (FRICTION)',`Ground pushes foot: ${fmt(f,0)} N →`],{rate:18})}}
+  if(this.res>1)arrow('res',[x+.15,1.25,0],[-1,0,0],this.res,sc,COL.other,['RESISTANCE',`${fmt(this.res,0)} N ←`],{min:.25});
+  if(this.v>.02)arrow('vel',[x,2.1,0],[1,0,0],this.v,.6,COL.vel,['VELOCITY',`${fmt(this.v,2)} m/s →`],{dashed:true});
+  label(J.head,'Walker',{dx:-70,dy:-12});label([x-1.2,.0,-1],'Ground (Earth)',{dy:-6})},
+ status(){return (this.f[0]>1||this.f[1]>1)?'Push-off: foot pushes ground backward, ground pushes walker forward':'Swing / heel strike: leg moves forward'},
+ message(){return ''},
+ readouts(){const f=this.f[0]+this.f[1];return [['Action: foot → ground',fmt(f,0)+' N ←','act'],['Reaction: ground → foot',fmt(f,0)+' N →','rea'],
+  ['Resistance',fmt(this.res,0)+' N','oth'],['Net force',fmt(f-this.res,0)+' N'],['Walker mass',P.m+' kg'],['Acceleration',fmt(this.a,2)+' m/s²'],
+  ['Speed',fmt(this.v,2)+' m/s','vel'],['Distance',fmt(this.x,1)+' m']]},
+ explain:`<h3>What happens?</h3><p>Every step ends with a <b>push-off</b>: the back foot pushes against the ground.</p>
+ <h3><span class="tag a">ACTION</span> Foot pushes the ground backward</h3><p>Friction lets the shoe grip the ground and push it backward (see the dust kicked back).</p>
+ <h3><span class="tag r">REACTION</span> Ground pushes the foot forward</h3><p>The ground pushes the walker forward with an equal friction force — this is what moves us.</p>
+ <div class="formula">F<sub>ground on foot</sub> = − F<sub>foot on ground</sub></div>
+ <h3>Key ideas</h3><ul><li>Without friction (on smooth ice) the foot can't push the ground, there is no reaction, and you cannot walk.</li>
+ <li>The ground (Earth) also gets a push backward, but its mass is so huge that its acceleration is practically zero.</li>
+ <li>A stronger push-off gives a faster steady walking speed.</li></ul>
+ <p class="small">Model: push-off force during late stance; resistance ∝ speed (heel-strike braking + air).</p>`};
+
+/* ================= SCENE 6 : BALLOON ROCKET ================= */
+const SC_BALL={id:'balloon',short:'Balloon Rocket',name:'Balloon Rocket',icon:'🎈',
+ view:{w:7.6,h:3.1,dist:8},cam:{yaw:.4,pitch:.2},sky:['#f3ece0','#d9cbb2'],
+ force:{min:.1,max:1.5,step:.05,def:.6,unit:'N',label:'Initial thrust of escaping air'},
+ mass:{min:5,max:50,step:1,def:10,unit:'g',label:'Mass of balloon + straw',kg:.001},
+ xEnd:3.3,
+ init(){Object.assign(this,{t:0,x:-2.9,v:0,a:0,Vf:1,f:0,drag:0,fr:0,state:'ready',parts:[],spawn:0,done:false,endT:0,slowTarget:1})},
+ size(){return .35+.65*Math.cbrt(this.Vf)},
+ step(h){const m=P.m*.001,tau=1.1;this.t+=h;if(this.state==='ready'&&this.t>.8)this.state='go';
+  let f=0;if(this.state==='go'&&this.Vf>.04){f=P.F*this.Vf;this.Vf-=this.Vf/tau*h}this.f=f;
+  const ry=.25*this.size();this.drag=.5*1.2*.47*Math.PI*ry*ry*this.v*Math.abs(this.v);this.fr=this.v>1e-4?.2*m*9.81:0;
+  this.a=(f-this.drag-this.fr)/m;if(this.v<=1e-4&&f<=.2*m*9.81){this.a=0;this.v=0}else{this.v+=this.a*h;if(this.v<0)this.v=0}
+  this.x+=this.v*h;const rx=.36*this.size();if(this.x+rx>this.xEnd){this.x=this.xEnd-rx;this.v=0}
+  if(this.state==='go'&&this.Vf<=.04&&this.v===0){this.state='end';this.endT=this.t}if(this.state==='end'&&this.t-this.endT>1.4)this.done=true;
+  this.spawn+=f*90*h;while(this.spawn>1){this.spawn--;const s=this.size(),j=()=>Math.random()-.5;
+    this.parts.push({p:[this.x-.36*s-.1,1.6-.06-.25*s,j()*.04],v:[-4-Math.random()*3+this.v,j()*1.2,j()*1.2],r:.03+Math.random()*.03,grow:.12,life:.7,max:.7,col:'#bfe9ff',a:.7})}
+  stepParts(this.parts,h,0,3)},
+ focus(){return [0,1.25,0]},
+ draw(){slab(-6,6,-2.5,2.5,0,.3,'#a16207','rgba(60,30,0,.25)',.5);
+  for(const px of [-3.8,3.8]){box([px,.85,0],[.12,1.7,.12],'#78350f');box([px,.03,0],[.6,.06,.6],'#57270c')}
+  line3([-3.8,1.62,0],[3.8,1.62,0],'#f8fafc',1.6);
+  for(let k=-3;k<=3;k++)tick([k,.01,-2.3],(k+3)+' m','rgba(40,20,0,.7)');
+  const s=this.size(),rx=.36*s,ry=.25*s,c=[this.x,1.62-.05-ry,0];
+  frustum([this.x-.17,1.62,0],[1,0,0],.03,.03,.34,'#f472b6',{sides:10});box([this.x,1.62-.05,0],[.12,.07,.06],'#e5e7eb');
+  ellipsoid(c,rx,ry,ry,'#a855f7');frustum([c[0]-rx*.92,c[1],0],[-1,0,0],.045,.03,.1,'#7e22ce',{sides:10});drawParts(this.parts);
+  const sc=1.6/.6,nz=[c[0]-rx-.1,c[1],0];
+  if(this.f>.003){arrow('act',nz,[-1,0,0],this.f,sc,COL.action,['ACTION',`Balloon pushes air: ${fmt(this.f,2)} N ←`]);
+    arrow('rea',[c[0],c[1]+ry*.4,0],[1,0,0],this.f,sc,COL.reaction,['REACTION',`Air pushes balloon: ${fmt(this.f,2)} N →`])}
+  if(this.drag>.005)arrow('dr',[c[0]+rx,c[1]-ry*.5,0],[-1,0,0],this.drag,sc,COL.other,['AIR DRAG',`${fmt(this.drag,2)} N`],{min:.25});
+  if(this.v>.02)arrow('vel',[c[0],2.05,0],[1,0,0],this.v,.35,COL.vel,['VELOCITY',`${fmt(this.v,2)} m/s →`],{dashed:true});
+  label([c[0],c[1]-ry,0],'Balloon',{dy:56});label([this.x+.1,1.62,0],'Straw on string',{dx:60,dy:-30});
+  if(this.f>.01)label([nz[0]-.3,nz[1],0],'Escaping air',{dx:-30,dy:60})},
+ status(){return {ready:'Balloon inflated, nozzle about to open…',go:'Air rushes out backward — balloon shoots forward',end:'Air used up — balloon stops'}[this.state]},
+ message(){return ''},
+ readouts(){return [['Action: balloon → air',fmt(this.f,2)+' N ←','act'],['Reaction: air → balloon',fmt(this.f,2)+' N →','rea'],
+  ['Air drag',fmt(this.drag,3)+' N','oth'],['Air left in balloon',fmt(this.Vf*100,0)+' %'],['Mass',P.m+' g'],['Acceleration',fmt(this.a,1)+' m/s²'],
+  ['Speed',fmt(this.v,2)+' m/s','vel'],['Distance',fmt(this.x+2.9,2)+' m']]},
+ explain:`<h3>What happens?</h3><p>A blown-up balloon is taped to a straw threaded on a tight string. When the neck is released, the balloon zooms along the string.</p>
+ <h3><span class="tag a">ACTION</span> Balloon pushes air backward</h3><p>The stretched rubber squeezes the air and forces it out of the neck backward.</p>
+ <h3><span class="tag r">REACTION</span> Air pushes balloon forward</h3><p>The escaping air pushes the balloon forward with an equal force.</p>
+ <div class="formula">a = (F<sub>reaction</sub> − Drag − Friction) / m</div>
+ <h3>Key ideas</h3><ul><li>As the balloon empties, the pressure — and so the thrust — falls. The balloon slows and stops.</li>
+ <li>This is a simple model of a <b>rocket</b>: both push gas backward and are pushed forward.</li>
+ <li>A lighter balloon (small m) gets a larger acceleration from the same thrust.</li></ul>`};
+
+const SCENES=[SC_WALL,SC_ROCKET,SC_COLL,SC_SWIM,SC_WALK,SC_BALL];
+
+/* ================= UI ================= */
+let S=SCENES[0],playing=true,slow=false,speed=1,showLabels=true,showExplain=true,autoSlow=1,doneTimer=0,acc=0,animT=0;
+const saved={};
+const tabs=$('#tabs');
+SCENES.forEach((sc,i)=>{const b=document.createElement('button');b.className='tab';b.innerHTML=`<span class="n">${i+1}</span><span class="ic">${sc.icon}</span>${sc.short}`;
+  b.onclick=()=>switchScene(i);tabs.appendChild(b)});
+const sF=$('#sForce'),sM=$('#sMass'),sSp=$('#sSpeed');
+function fmtVal(c,v){const d=c.step<1?(c.step<.1?2:1):0;return (+v).toFixed(d)+' '+c.unit}
+function setupSliders(){const f=S.force,m=S.mass,sv=saved[S.id]||{F:f.def,m:m.def};
+  Object.assign(sF,{min:f.min,max:f.max,step:f.step});sF.value=sv.F;Object.assign(sM,{min:m.min,max:m.max,step:m.step});sM.value=sv.m;
+  $('#lForce').textContent=f.label;$('#lMass').textContent=m.label;$('#hForce').textContent=f.hint||'';readSliders()}
+function readSliders(){P.F=+sF.value;P.m=+sM.value;$('#oForce').textContent=fmtVal(S.force,P.F);$('#oMass').textContent=fmtVal(S.mass,P.m);saved[S.id]={F:P.F,m:P.m}}
+sF.oninput=readSliders;sM.oninput=readSliders;
+sSp.oninput=()=>{speed=+sSp.value;$('#oSpeed').textContent=speed.toFixed(2)+'×'};
+function resetCam(snap){cam.yawT=S.cam.yaw;cam.pitchT=S.cam.pitch;cam.zoomT=1;cam.pan=[0,0,0];if(snap){cam.yaw=cam.yawT;cam.pitch=cam.pitchT;cam.zoom=1;const f=S.focus();cam.tx=f[0];cam.ty=f[1];cam.tz=f[2]}}
+function resetScene(){S.init();AR={};doneTimer=0;acc=0;autoSlow=1;const f=S.focus();cam.tx=f[0]+cam.pan[0];cam.ty=f[1]+cam.pan[1];cam.tz=f[2]+cam.pan[2]}
+function switchScene(i){cv.classList.add('fade');setTimeout(()=>{S=SCENES[i];[...tabs.children].forEach((b,j)=>b.classList.toggle('active',j===i));
+  tabs.children[i].scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});setupSliders();S.init();AR={};doneTimer=0;acc=0;autoSlow=1;resetCam(true);
+  $('#scTitle').textContent=`${i+1}. ${S.name}`;$('#explain').innerHTML=S.explain;cv.classList.remove('fade')},200)}
+const bPlay=$('#bPlay');
+function setPlay(p){playing=p;bPlay.innerHTML=p?'❚❚ Pause':'▶ Start';bPlay.classList.toggle('paused',!p)}
+bPlay.onclick=()=>setPlay(!playing);
+$('#bReset').onclick=()=>{resetScene();};
+const bSlow=$('#bSlow');bSlow.onclick=()=>{slow=!slow;bSlow.classList.toggle('on',slow)};
+const stage=$('#stage'),dBtn=$('#drawerBtn');
+function setDrawer(o){stage.classList.toggle('open',o);dBtn.setAttribute('aria-expanded',o);if(o)dBtn.classList.remove('pulse')}
+dBtn.onclick=()=>setDrawer(true);$('#drawerClose').onclick=()=>setDrawer(false);
+function setPane(t){document.querySelectorAll('#dtabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));document.querySelectorAll('.dpane').forEach(p=>p.classList.toggle('on',p.dataset.p===t))}
+document.querySelectorAll('#dtabs button').forEach(b=>b.onclick=()=>setPane(b.dataset.t));
+const bLab=$('#bLab');bLab.onclick=()=>{showLabels=!showLabels;bLab.classList.toggle('on',showLabels)};
+function setMode(m){cam.m3T=m===3?1:0;document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.m===m));
+  ['cL','cR','cU','cD'].forEach(id=>$('#'+id).disabled=m!==3)}
+document.querySelectorAll('#modeSeg button').forEach(b=>b.onclick=()=>setMode(+b.dataset.m));
+const is3=()=>cam.m3T>.5;
+$('#cL').onclick=()=>{cam.yawT-=.35};$('#cR').onclick=()=>{cam.yawT+=.35};
+$('#cU').onclick=()=>{cam.pitchT=clamp(cam.pitchT+.15,0,1.35)};$('#cD').onclick=()=>{cam.pitchT=clamp(cam.pitchT-.15,0,1.35)};
+$('#zI').onclick=()=>{cam.zoomT=clamp(cam.zoomT*1.2,.35,4)};$('#zO').onclick=()=>{cam.zoomT=clamp(cam.zoomT/1.2,.35,4)};
+$('#cH').onclick=()=>resetCam(false);
+window.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.key!==' ')return;
+  if(e.key===' '){e.preventDefault();setPlay(!playing)}else if(e.key==='Escape')setDrawer(false);else if(e.key==='c'||e.key==='C')setDrawer(!stage.classList.contains('open'));else if(e.key==='r'||e.key==='R')resetScene();else if(e.key==='s'||e.key==='S')bSlow.click();
+  else if(e.key==='ArrowLeft'&&is3())cam.yawT-=.2;else if(e.key==='ArrowRight'&&is3())cam.yawT+=.2;else if(e.key==='+'||e.key==='=')$('#zI').click();else if(e.key==='-')$('#zO').click()});
+
+/* pointer: rotate / pan / pinch zoom */
+const ptrs=new Map();let pinch0=0,zoom0=1;
+function panBy(dx,dy){const s=V.base*cam.zoom;const y=cam.yaw*cam.m3;const r=[Math.cos(y),0,-Math.sin(y)];cam.pan=add3(cam.pan,add3(mul3(r,-dx/s),[0,dy/s,0]))}
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});cv.classList.add('drag');
+  if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y);zoom0=cam.zoomT}});
+cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+  if(ptrs.size===1){if(is3()&&!e.shiftKey&&e.button!==2){cam.yawT+=dx*.008;cam.pitchT=clamp(cam.pitchT+dy*.006,0,1.35);cam.yaw=cam.yawT;cam.pitch=cam.pitchT}else panBy(dx,dy)}
+  else if(ptrs.size===2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch0>0)cam.zoomT=clamp(zoom0*d/pinch0,.35,4);panBy(dx/2,dy/2)}});
+const up=e=>{ptrs.delete(e.pointerId);if(!ptrs.size)cv.classList.remove('drag');if(ptrs.size<2)pinch0=0};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('wheel',e=>{e.preventDefault();cam.zoomT=clamp(cam.zoomT*Math.exp(-e.deltaY*.0012),.35,4)},{passive:false});
+
+/* ================= main loop ================= */
+let last=performance.now(),hudT=0;
+function render(dt){ctx.setTransform(DPR,0,0,DPR,0,0);setupView();
+  const sky=typeof S.sky==='function'?S.sky():S.sky;const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,sky[0]);g.addColorStop(1,sky[1]);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  BG=[];IT=[];FG=[];PILLS=[];S.draw();
+  for(const it of BG)it.f();IT.sort((a,b)=>b.d-a.d);for(const it of IT)it.f();for(const it of FG)it.f();
+  drawArrows(dt,animT);drawPills()}
+function hud(){const ro=S.readouts();const html=ro.map(r=>`<div class="row"><span class="k ${r[2]||''}">${r[0]}</span><span class="v ${r[2]||''}">${r[1]}</span></div>`).join('');
+  $('#readouts').innerHTML=html;
+  $('#status').textContent=S.status()||'';const chips=[];if(!playing)chips.push('<span class="chip warn">Paused</span>');
+  const ts=speed*(slow?.25:1);chips.push(`<span class="chip">Time ×${ts.toFixed(2)}</span>`);if(slow)chips.push('<span class="chip">🐢 Slow motion</span>');
+  chips.push(`<span class="chip">${cam.m3T>.5?'3D':'2D'} view</span>`);(S.chips?S.chips():[]).forEach(c=>chips.push(`<span class="chip warn">${c}</span>`));
+  if(S.done)chips.push('<span class="chip">Replaying…</span>');$('#chips').innerHTML=chips.join('');
+  const m=S.message();const el=$('#msg');if(m){el.textContent=m;el.classList.add('show')}else el.classList.remove('show')}
+function loop(now){let dt=(now-last)/1000;last=now;dt=Math.min(Math.max(dt,0),.05);animT+=dt;
+  if(playing){autoSlow+=((S.slowTarget??1)-autoSlow)*(1-Math.exp(-dt*12));const h=1/240;acc+=dt*speed*(slow?.25:1)*autoSlow;let n=0;
+    while(acc>=h&&n<2000){S.step(h);acc-=h;n++}
+    if(S.done){doneTimer+=dt;if(doneTimer>2.2)resetScene()}else doneTimer=0}
+  const k=1-Math.exp(-dt*8);cam.yaw+=(cam.yawT-cam.yaw)*k;cam.pitch+=(cam.pitchT-cam.pitch)*k;cam.zoom+=(cam.zoomT-cam.zoom)*k;cam.m3+=(cam.m3T-cam.m3)*(1-Math.exp(-dt*5));
+  if(Math.abs(cam.m3-cam.m3T)<.001)cam.m3=cam.m3T;
+  const f=add3(S.focus(),cam.pan),kf=S.followRate?1:1-Math.exp(-dt*6);cam.tx+=(f[0]-cam.tx)*kf;cam.ty+=(f[1]-cam.ty)*kf;cam.tz+=(f[2]-cam.tz)*kf;
+  render(dt);hudT+=dt;if(hudT>.1){hudT=0;hud()}requestAnimationFrame(loop)}
+
+/* start */
+S=SCENES[0];tabs.children[0].classList.add('active');setupSliders();S.init();resetCam(true);$('#scTitle').textContent='1. '+S.name;$('#explain').innerHTML=S.explain;setMode(3);
+requestAnimationFrame(loop);
+})();
+</script>
+<!-- ras-brand: school identity -->
+<style id="ras-brand-style">
+.ras-brand{display:inline-flex!important;align-items:center;gap:10px;flex:none;margin:0 0 10px;padding:0;text-decoration:none;color:inherit;line-height:1.15;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;text-align:left;vertical-align:middle;position:relative;z-index:2}
+.ras-brand img{height:42px;width:auto;flex:none;display:block;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
+.ras-brand .ras-t{display:flex;flex-direction:column;gap:2px;white-space:nowrap}
+.ras-brand b{font-size:14px;font-weight:800;letter-spacing:.01em}
+.ras-brand small{font-size:10.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;opacity:.72}
+.ras-brand.ras-inline{margin:0 6px 0 0}
+.ras-brand.ras-inline img{height:36px}
+.ras-brand.ras-inline b{font-size:13px}
+.ras-brand.ras-inline::after{content:"";width:1px;align-self:stretch;margin-left:6px;background:currentColor;opacity:.18}
+.ras-brand.ras-fixed{position:fixed;z-index:2147483000;margin:0;padding:6px 12px 6px 6px;border-radius:14px;background:rgba(10,16,32,.72);color:#eef2ff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.12);box-shadow:0 10px 26px -12px rgba(0,0,0,.6);pointer-events:none}
+.ras-brand.ras-fixed img{height:34px}
+.ras-brand.ras-fixed b{font-size:12.5px}
+.ras-brand.ras-fixed small{font-size:9.5px}
+.ras-brand.ras-fixed.ras-tl{left:12px;top:12px}.ras-brand.ras-fixed.ras-tr{right:12px;top:12px}
+.ras-brand.ras-fixed.ras-bl{left:12px;bottom:12px}.ras-brand.ras-fixed.ras-br{right:12px;bottom:12px}
+@media (max-width:600px){.ras-brand.ras-fixed .ras-t{display:none}.ras-brand.ras-fixed{padding:4px;border-radius:12px}.ras-brand.ras-fixed img{height:30px}}
+@media (max-width:600px){.ras-brand.ras-inline img{height:28px}.ras-brand.ras-inline b{font-size:11.5px}.ras-brand.ras-inline small{display:none}.ras-brand.ras-inline::after{margin-left:4px}}
+@media (max-width:600px){.app > header:has(> .ras-brand){flex-wrap:wrap}.app > header > .ras-brand{flex-basis:100%}.app > header > .ras-brand::after{display:none}}
+#controls > .ras-brand{display:none!important}
+@media (max-width:760px){#controls > .ras-brand{display:flex!important;margin:0 0 6px}#controls > .ras-brand img{height:28px}}
+html.app-port .ras-brand{margin:0 0 2px;width:auto;flex:0 0 100%;max-width:100%}
+html.app-port :has(> .ras-brand){flex-wrap:wrap}
+html.app-port .ras-brand img{height:30px}
+html.app-port .ras-brand .ras-t{flex-direction:row;align-items:baseline;gap:8px}
+html.app-port .ras-brand b{font-size:13px}
+html.app-port .ras-brand small{font-size:10px}
+html.app-port .ras-brand.ras-inline::after{display:none}
+html.app-lock.app-land.app-narrow .ras-brand~.kicker,html.app-lock.app-land.app-narrow .ras-brand~div .kicker{display:none!important}
+.ras-brand.ras-fixed.ras-plain{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0}
+body.ras-hydro header.sticky.top-0{padding-left:238px!important}
+@media (max-width:760px){body.ras-hydro header.sticky.top-0{padding-left:56px!important}}
+@media print{.ras-brand.ras-fixed{position:absolute}}
+</style>
+<script id="ras-brand">
+(() => {
+  const PLACE = "auto";
+  const LOGO = "data:image/webp;base64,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";
+  function make(cls) {
+    const el = document.createElement('div'); el.className = 'ras-brand ' + cls;
+    el.setAttribute('role', 'img'); el.setAttribute('aria-label', 'Rakesh Academy School, Pilani');
+    el.innerHTML = '<img alt="" src="' + LOGO + '"><span class="ras-t"><b>Rakesh Academy School</b><small>Pilani &middot; Rajasthan</small></span>';
+    return el;
+  }
+  function fixed(corner) { if (document.querySelector('.ras-brand')) return true; document.body.appendChild(make('ras-fixed ras-' + corner)); return true; }
+  function put(spec) {
+    let host = null, before = null;
+    if (spec.startsWith('sel:')) { const t = document.querySelector(spec.slice(4)); if (!t) return false; if (t.querySelector(':scope > .ras-brand')) return true; host = t; before = t.firstChild; }
+    else if (spec.startsWith('before:')) { const t = document.querySelector(spec.slice(7)); if (!t) return false; if (t.previousElementSibling && t.previousElementSibling.classList.contains('ras-brand')) return true; host = t.parentNode; before = t; }
+    else {
+      if (document.querySelector('.ras-brand')) return true;
+      const h = [...document.querySelectorAll('h1')].find(x => x.getClientRects().length) || document.querySelector('h1');
+      if (!h) return false;
+      host = h.parentNode; before = host.firstChild;
+    }
+    const cs = getComputedStyle(host), row = cs.display.includes('flex') && !cs.flexDirection.startsWith('column') || cs.display.includes('grid');
+    const el = make(row ? 'ras-inline' : 'ras-block');
+    host.insertBefore(el, before);
+    if (!row) { el.style.setProperty('display', 'flex', 'important'); el.style.width = 'max-content'; }
+    return true;
+  }
+  function place() {
+    if (PLACE === 'hydro') { document.body.classList.add('ras-hydro'); if (!document.querySelector('.ras-brand')) { const el = make('ras-fixed ras-plain ras-tl'); el.style.top = '10px'; el.style.left = '14px'; document.body.appendChild(el); } return true; }
+    if (PLACE.startsWith('fixed-')) return fixed(PLACE.slice(6));
+    if (PLACE.startsWith('multi:')) { PLACE.slice(6).split('|').forEach(put); return false; }
+    return put(PLACE);
+  }
+  function go() {
+    if (PLACE.startsWith('multi:')) { place(); setInterval(place, 1200); return; }
+    if (place()) return;
+    const mo = new MutationObserver(() => { if (place()) mo.disconnect(); });
+    mo.observe(document.body, { childList: true, subtree: true });
+    setTimeout(() => { mo.disconnect(); if (!document.querySelector('.ras-brand')) fixed('tl'); }, 8000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();
+</script>
+<!-- /ras-brand -->
+</body>
+</html>

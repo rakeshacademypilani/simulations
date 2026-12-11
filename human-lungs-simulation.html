@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Journey of a Breath — Human Lungs Simulation</title>
+<style>
+:root{
+  --panel:rgba(12,20,36,.88);--line:rgba(255,255,255,.12);--txt:#e9eff8;--mut:#9fb0c8;
+  --acc:#5cc8ff;--o2:#59d2ff;--co2:#c3c9d4;--red:#ff5a6e;--warn:#ffc857;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#08101d;color:var(--txt);
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+#bg{position:fixed;inset:0;background:radial-gradient(ellipse at 38% 45%,#1d2f50 0%,#0e182b 55%,#060b15 100%)}
+#bg::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1px);background-size:26px 26px}
+svg.stage{position:fixed;inset:0;width:100%;height:100%;transition:opacity 1s ease}
+#micro{opacity:0;pointer-events:none}
+
+/* ---------- labels inside SVG ---------- */
+.lbl{animation:lblIn .7s ease both}
+@keyframes lblIn{from{opacity:0}to{opacity:1}}
+.ltxt{fill:#fff;font-weight:600;paint-order:stroke;stroke:rgba(4,9,18,.9);stroke-width:.22em;stroke-linejoin:round;letter-spacing:.01em}
+
+/* ---------- HUD (top-left) ---------- */
+#hud{position:fixed;left:16px;top:16px;background:var(--panel);border:1px solid var(--line);
+  border-radius:14px;padding:10px 14px;backdrop-filter:blur(10px);box-shadow:0 8px 30px rgba(0,0,0,.4);min-width:230px}
+#hud .t{font-size:14px;font-weight:700;letter-spacing:.3px}
+#hud .row{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12px;color:var(--mut)}
+#phase{font-weight:700;color:var(--o2);min-width:150px}
+#breathBar{height:6px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:6px}
+#breathBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3aa8ff,#7ef0ff);border-radius:6px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+
+/* ---------- Info panel (top-right) ---------- */
+#info{position:fixed;top:16px;right:16px;width:370px;max-height:calc(100vh - 32px);display:flex;flex-direction:column;
+  background:var(--panel);border:1px solid var(--line);border-radius:16px;backdrop-filter:blur(12px);
+  box-shadow:0 12px 40px rgba(0,0,0,.5);overflow:hidden}
+.ihead{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.ihead h2{font-size:16px;flex:1;line-height:1.25}
+.badge{font-size:11px;background:rgba(92,200,255,.15);color:var(--acc);padding:3px 9px;border-radius:20px;white-space:nowrap}
+.iconbtn{background:rgba(255,255,255,.08);border:1px solid var(--line);color:var(--txt);border-radius:8px;width:28px;height:28px;cursor:pointer;font-size:15px}
+.iconbtn:hover{background:rgba(255,255,255,.16)}
+#ibody{display:flex;flex-direction:column;min-height:0;flex:1}
+#info.collapsed #ibody{display:none}
+.tabs{display:flex;gap:4px;padding:10px 10px 0}
+.tabs button{flex:1;background:transparent;border:1px solid transparent;color:var(--mut);padding:6px 2px;border-radius:9px;
+  cursor:pointer;font-size:11.5px;font-weight:600;line-height:1.2}
+.tabs button span{display:block;font-size:15px;margin-bottom:2px}
+.tabs button:hover{background:rgba(255,255,255,.06);color:var(--txt)}
+.tabs button.on{background:rgba(92,200,255,.14);border-color:rgba(92,200,255,.35);color:#fff}
+#tabBody{padding:12px 16px 6px;overflow:auto;font-size:13.5px;line-height:1.6;min-height:90px}
+#tabBody::-webkit-scrollbar{width:6px}#tabBody::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:6px}
+.story{font-size:14.5px;line-height:1.7}
+.story .cur{display:inline-block;width:2px;height:1em;background:var(--acc);vertical-align:-2px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+ul.parts{list-style:none}
+ul.parts li{padding:7px 0;border-bottom:1px dashed rgba(255,255,255,.08)}
+ul.parts li b{color:#fff;display:block;font-size:13.5px}
+ul.parts li span{color:var(--mut);font-size:12.8px}
+ul.pts{padding-left:18px}
+ul.pts li{margin:5px 0}
+ul.pts li::marker{color:var(--acc)}
+.fails li::marker{color:var(--red)!important}
+.needs li::marker{color:#6ee7a8!important}
+.fact{margin:6px 14px 14px;padding:9px 11px;border-radius:10px;background:rgba(255,200,87,.08);border-left:3px solid var(--warn);font-size:12.5px;line-height:1.5}
+.fact b{color:var(--warn)}
+#condBox{padding:10px 14px 0;display:none}
+#condBox.show{display:block}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--txt);padding:6px 10px;border-radius:20px;cursor:pointer;font-size:12.5px;font-weight:600}
+.chip:hover{background:rgba(255,255,255,.12)}
+.chip.on{background:var(--acc);color:#04121f;border-color:var(--acc)}
+#condDesc{font-size:12.8px;color:#d8e2ef;margin-top:8px;line-height:1.55}
+.meter{margin-top:8px;font-size:12px;color:var(--mut)}
+.meter .bar{height:8px;background:rgba(255,255,255,.1);border-radius:8px;overflow:hidden;margin-top:4px}
+.meter .bar i{display:block;height:100%;border-radius:8px;transition:width .8s,background .8s}
+
+/* ---------- Controls (bottom-left) ---------- */
+#controls{position:fixed;left:16px;bottom:16px;width:310px;background:var(--panel);border:1px solid var(--line);
+  border-radius:16px;padding:11px 13px;backdrop-filter:blur(12px);box-shadow:0 10px 34px rgba(0,0,0,.45)}
+#controls .row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+#controls .row:last-of-type{margin-bottom:6px}
+.cbtn{background:rgba(255,255,255,.08);border:1px solid var(--line);color:#fff;border-radius:10px;height:34px;min-width:38px;cursor:pointer;font-size:15px}
+.cbtn:hover{background:rgba(255,255,255,.16)}
+.cbtn.main{background:var(--acc);color:#04121f;border-color:var(--acc);min-width:46px;font-weight:700}
+#dots{display:flex;gap:4px;flex:1;justify-content:flex-end;flex-wrap:wrap}
+#dots button{width:9px;height:9px;border-radius:50%;border:none;background:rgba(255,255,255,.22);cursor:pointer;padding:0}
+#dots button.on{background:var(--acc);box-shadow:0 0 0 3px rgba(92,200,255,.25)}
+#dots button.done{background:rgba(92,200,255,.5)}
+.small{font-size:12px;color:var(--mut)}
+.small label{display:flex;align-items:center;gap:5px;cursor:pointer;margin-right:10px}
+input[type=checkbox]{accent-color:var(--acc)}
+input[type=range]{flex:1;accent-color:var(--acc)}
+#rateVal{color:#fff;min-width:22px;text-align:right}
+#prog{height:4px;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden}
+#prog i{display:block;height:100%;width:0;background:var(--acc)}
+.hint{font-size:10.5px;color:#6f819b;margin-top:6px;text-align:center}
+
+@media (max-width:760px){
+  #hud{display:none}
+  #info{top:auto;bottom:0;right:0;left:0;width:auto;max-height:42vh;border-radius:16px 16px 0 0}
+  #controls{top:8px;bottom:auto;left:8px;right:8px;width:auto;padding:8px 10px}
+  .hint{display:none}
+}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+
+<!-- ================= MAIN BODY SCENE ================= -->
+<svg id="world" class="stage" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 1000 1000">
+  <defs>
+    <radialGradient id="lungG" cx="45%" cy="38%" r="72%">
+      <stop offset="0" stop-color="#ffb8bd"/><stop offset=".55" stop-color="#e67586"/><stop offset="1" stop-color="#a23a52"/>
+    </radialGradient>
+    <radialGradient id="lungS" cx="45%" cy="38%" r="72%">
+      <stop offset="0" stop-color="#a69593"/><stop offset=".55" stop-color="#6e5b58"/><stop offset="1" stop-color="#3a2c2a"/>
+    </radialGradient>
+    <linearGradient id="skinG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd9be" stop-opacity=".2"/><stop offset="1" stop-color="#ffd9be" stop-opacity=".06"/>
+    </linearGradient>
+    <radialGradient id="heartG" cx="40%" cy="35%" r="75%">
+      <stop offset="0" stop-color="#ff8080"/><stop offset=".6" stop-color="#d22c45"/><stop offset="1" stop-color="#7a0e22"/>
+    </radialGradient>
+    <linearGradient id="diaG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c2505f" stop-opacity=".35"/><stop offset="1" stop-color="#c2505f" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="trachG" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#d98e93"/><stop offset=".5" stop-color="#f7d2cd"/><stop offset="1" stop-color="#d98e93"/>
+    </linearGradient>
+    <filter id="glow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="1.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>
+    <clipPath id="lungClip">
+      <path class="RLd"/><path class="LLd"/>
+    </clipPath>
+  </defs>
+
+  <!-- body silhouette -->
+  <g id="bodyG">
+    <path d="M 472 292 C 420 300 330 300 290 330 C 270 345 262 380 262 420 L 270 600 C 275 700 300 790 330 860 L 670 860 C 700 790 725 700 730 600 L 738 420 C 738 380 730 345 710 330 C 670 300 580 300 540 292 Z"
+      fill="url(#skinG)" stroke="rgba(255,220,195,.45)" stroke-width="2"/>
+    <path d="M 520 48 C 470 48 440 75 435 110 L 425 135 L 410 160 Q 412 170 428 174 L 430 186 Q 424 194 430 200 Q 426 210 432 216 L 436 232 Q 445 245 470 248 L 472 294 L 540 294 L 545 255 C 585 240 610 200 605 140 C 600 85 570 48 520 48 Z"
+      fill="url(#skinG)" stroke="rgba(255,220,195,.5)" stroke-width="2"/>
+    <path d="M 448 116 q 9 -6 18 0 q -9 5 -18 0 Z" fill="rgba(255,255,255,.35)"/>
+    <circle cx="458" cy="116" r="2.6" fill="#1b2840"/>
+    <path d="M 440 104 q 14 -7 28 -2" stroke="rgba(255,220,195,.45)" stroke-width="2" fill="none"/>
+    <path d="M 555 128 C 575 120 585 150 572 170 C 566 178 556 176 556 168" fill="rgba(255,220,195,.12)" stroke="rgba(255,220,195,.45)" stroke-width="2"/>
+  </g>
+
+  <!-- lungs -->
+  <g id="lungsG">
+    <path id="RL" class="RLd" fill="url(#lungG)"/>
+    <path id="LL" class="LLd" fill="url(#lungG)"/>
+    <g clip-path="url(#lungClip)">
+      <g id="smokeLayer" opacity="0"><path class="RLd" fill="url(#lungS)"/><path class="LLd" fill="url(#lungS)"/></g>
+      <g id="speckles"></g>
+      <g id="fissures" fill="none" stroke="rgba(110,25,45,.55)" stroke-width="2.2" stroke-linecap="round">
+        <path d="M 474 462 C 430 520 385 600 340 690"/>
+        <path d="M 480 565 C 445 548 400 542 352 552"/>
+        <path d="M 528 452 C 578 520 622 600 662 692"/>
+      </g>
+      <g id="treeClipO" stroke="#b9636f" stroke-linecap="round"></g>
+      <g id="treeClipF" stroke="#fde3e0" stroke-linecap="round"></g>
+      <g id="tarG" opacity="0"></g>
+      <g id="fluidG" opacity="0" filter="url(#soft)"></g>
+    </g>
+    <g id="treeMainO" stroke="#b9636f" stroke-linecap="round"></g>
+    <g id="treeMainF" stroke="#fde3e0" stroke-linecap="round"></g>
+    <path class="RLd" fill="none" stroke="rgba(255,210,215,.55)" stroke-width="2"/>
+    <path class="LLd" fill="none" stroke="rgba(255,210,215,.55)" stroke-width="2"/>
+  </g>
+
+  <!-- heart -->
+  <g id="heartGrp">
+    <path id="heart" d="M 522 572 C 500 592 503 642 538 672 C 558 688 588 684 598 652 C 608 618 592 584 566 574 C 550 567 534 566 522 572 Z"
+      fill="url(#heartG)" stroke="#5e0a1a" stroke-width="1.5" opacity=".93"/>
+    <path d="M 540 585 C 552 610 560 640 556 668" stroke="rgba(255,220,120,.5)" stroke-width="2" fill="none"/>
+    <ellipse cx="538" cy="595" rx="10" ry="6" fill="rgba(255,255,255,.25)"/>
+  </g>
+
+  <g id="vesselsG" opacity="0"></g>
+  <g id="ribsG"></g>
+
+  <!-- diaphragm -->
+  <g id="diaGrp">
+    <path id="diaFill" fill="url(#diaG)"/>
+    <path id="diaLine" fill="none" stroke="#d65c6b" stroke-width="8" stroke-linecap="round"/>
+    <path id="diaHi" fill="none" stroke="#ffb3ba" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+  </g>
+
+  <!-- upper airway -->
+  <g id="upperG">
+    <path d="M 518 222 C 526 250 530 290 530 340" stroke="#a8705f" stroke-width="17" fill="none" stroke-linecap="round"/>
+    <path d="M 518 222 C 526 250 530 290 530 340" stroke="#d9a38f" stroke-width="11" fill="none" stroke-linecap="round"/>
+    <path d="M 426 178 C 438 160 468 146 503 147 C 522 148 532 162 530 186 L 518 190 C 512 176 490 168 462 172 C 448 174 436 178 430 182 Z" fill="#e48b97" stroke="#a84a5c" stroke-width="1.5"/>
+    <g fill="none" stroke="#b44d61" stroke-width="2.2" stroke-linecap="round">
+      <path d="M 462 156 q 14 -5 30 -1"/><path d="M 470 163 q 16 -5 34 0"/><path d="M 486 171 q 12 -4 24 2"/>
+    </g>
+    <g stroke="#5a3a30" stroke-width="1.2" stroke-linecap="round">
+      <line x1="431" y1="181" x2="435" y2="174"/><line x1="435" y1="182" x2="439" y2="173"/><line x1="439" y1="181" x2="443" y2="172"/>
+      <line x1="443" y1="180" x2="447" y2="171"/><line x1="433" y1="172" x2="437" y2="180"/><line x1="441" y1="171" x2="445" y2="179"/>
+    </g>
+    <path d="M 432 202 C 460 194 495 196 517 204 L 519 222 C 490 226 460 222 434 212 Z" fill="#8e3a4a" stroke="#6a2434" stroke-width="1.2"/>
+    <path d="M 445 215 C 470 204 500 206 515 216 C 495 224 465 224 445 215 Z" fill="#e07a87"/>
+    <path id="pharynxO" d="M 522 166 C 528 190 526 215 518 238 C 512 252 503 262 500 285" stroke="#b9566a" stroke-width="20" fill="none" stroke-linecap="round"/>
+    <path d="M 522 166 C 528 190 526 215 518 238 C 512 252 503 262 500 285" stroke="#f1a1aa" stroke-width="13" fill="none" stroke-linecap="round"/>
+    <rect x="487" y="276" width="26" height="158" rx="7" fill="url(#trachG)" stroke="#a65a66" stroke-width="1.5"/>
+    <g id="rings"></g>
+    <!-- larynx -->
+    <path d="M 489 256 L 512 254 L 514 280 L 488 282 Z" fill="rgba(245,228,205,.75)" stroke="#bfa27f" stroke-width="1.5"/>
+    <path d="M 489 262 q -7 4 -1 10" fill="none" stroke="#bfa27f" stroke-width="2"/>
+    <path d="M 494 264 L 501 274 L 508 264" fill="none" stroke="#c75f72" stroke-width="2" stroke-linecap="round"/>
+    <!-- epiglottis -->
+    <g id="epi" transform="translate(497 251) rotate(-12)">
+      <path d="M -3 0 Q -6 -10 -1 -18 Q 5 -11 3 0 Z" fill="#f6e2c4" stroke="#bf9a71" stroke-width="1.2"/>
+    </g>
+  </g>
+
+  <g id="ciliaG" opacity="0"></g>
+  <g id="partG"></g>
+  <g id="fxG">
+    <circle id="bolus" r="7" fill="#c98a4a" stroke="#7a4e22" stroke-width="1.5" opacity="0"/>
+    <text id="wheeze" x="528" y="372" font-size="16" fill="#ffd166" font-weight="700" opacity="0" class="ltxt">wheeze~</text>
+  </g>
+  <g id="labelsG"></g>
+</svg>
+
+<!-- ================= MICRO (ALVEOLI) SCENE ================= -->
+<svg id="micro" class="stage" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 1000 600">
+  <defs>
+    <radialGradient id="alvG" cx="42%" cy="38%" r="65%">
+      <stop offset="0" stop-color="#ffe4e7"/><stop offset=".7" stop-color="#f4a6b1"/><stop offset="1" stop-color="#d0607a"/>
+    </radialGradient>
+    <radialGradient id="alvBig" cx="50%" cy="45%" r="55%">
+      <stop offset="0" stop-color="#fff4f5" stop-opacity=".95"/><stop offset=".78" stop-color="#ffd0d7" stop-opacity=".95"/><stop offset="1" stop-color="#ee879a"/>
+    </radialGradient>
+    <linearGradient id="capG" gradientUnits="userSpaceOnUse" x1="400" y1="0" x2="860" y2="0">
+      <stop offset="0" stop-color="#4a63c9"/><stop offset=".5" stop-color="#9b3f8f"/><stop offset="1" stop-color="#e5283e"/>
+    </linearGradient>
+    <filter id="mglow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <circle cx="610" cy="285" r="320" fill="rgba(255,120,140,.06)"/>
+  <path d="M -80 255 C 60 255 120 255 205 258" stroke="#c46c7c" stroke-width="40" fill="none" stroke-linecap="round"/>
+  <path d="M -80 255 C 60 255 120 255 205 258" stroke="#f6c9cd" stroke-width="28" fill="none" stroke-linecap="round"/>
+  <g id="mCluster"></g>
+  <g stroke="rgba(255,255,255,.35)" stroke-width="2" stroke-dasharray="6 6" fill="none">
+    <line x1="292" y1="218" x2="520" y2="140"/><line x1="292" y1="300" x2="520" y2="425"/>
+  </g>
+  <g id="mBig">
+    <circle cx="620" cy="280" r="165" fill="url(#alvBig)" stroke="#e57a8e" stroke-width="8"/>
+    <circle cx="620" cy="280" r="156" fill="none" stroke="#9fe3ff" stroke-opacity=".55" stroke-dasharray="3 7" stroke-width="2"/>
+  </g>
+  <path id="cap1" d="M 390 520 C 470 455 540 450 620 450 C 700 450 770 455 860 395" fill="none" stroke="url(#capG)" stroke-width="34" stroke-linecap="round" opacity=".92"/>
+  <path id="cap2" d="M 390 40 C 470 105 540 110 620 110 C 700 110 770 105 860 165" fill="none" stroke="url(#capG)" stroke-width="34" stroke-linecap="round" opacity=".92"/>
+  <g id="mRbc"></g>
+  <g id="mGas"></g>
+  <g font-weight="700" font-size="17" class="ltxt">
+    <text x="455" y="418" style="fill:#7fe0ff">O₂ ↓ into blood</text>
+    <text x="540" y="160" style="fill:#7fe0ff">O₂ ↑ into blood</text>
+    <text x="700" y="418" style="fill:#d6dbe4">↑ CO₂ out</text>
+  </g>
+  <g id="mLabels"></g>
+  <g transform="translate(470 600)" font-size="15" class="ltxt">
+    <circle cx="0" cy="-5" r="6" fill="#59d2ff"/><text x="12" y="0">Oxygen (O₂)</text>
+    <circle cx="125" cy="-5" r="6" fill="#c3c9d4"/><text x="137" y="0">Carbon dioxide (CO₂)</text>
+    <ellipse cx="320" cy="-5" rx="10" ry="6" fill="#ff2b40"/><text x="336" y="0">Red blood cell</text>
+  </g>
+</svg>
+
+<!-- ================= HUD (top-left) ================= -->
+<div id="hud">
+  <div class="t">🫁 Journey of a Breath</div>
+  <div class="row"><span id="phase">Inhaling…</span><span>Breaths: <b id="bcount" style="color:#fff">0</b></span></div>
+  <div id="breathBar"><i></i></div>
+  <div class="row"><span><i class="dot" style="background:var(--o2)"></i>O₂ in</span><span><i class="dot" style="background:var(--co2)"></i>CO₂ out</span><span><i class="dot" style="background:#a57447"></i>Dust</span></div>
+</div>
+
+<!-- ================= INFO PANEL (top-right) ================= -->
+<aside id="info">
+  <div class="ihead">
+    <span class="badge" id="sceneNum">1 / 9</span>
+    <h2 id="sceneTitle">Meet Your Lungs</h2>
+    <button class="iconbtn" id="collapse" title="Hide / show info">–</button>
+  </div>
+  <div id="ibody">
+    <div id="condBox">
+      <div class="chips" id="chips"></div>
+      <div id="condDesc"></div>
+      <div class="meter">Blood oxygen (SpO₂): <b id="spo2Val" style="color:#fff">98%</b><div class="bar"><i id="spo2Bar"></i></div></div>
+    </div>
+    <div class="tabs" id="tabs">
+      <button data-tab="story" class="on"><span>📖</span>Story</button>
+      <button data-tab="parts"><span>🧩</span>Parts</button>
+      <button data-tab="uses"><span>⚙️</span>Uses</button>
+      <button data-tab="needs"><span>✅</span>Needs</button>
+      <button data-tab="fails"><span>⚠️</span>If it fails</button>
+    </div>
+    <div id="tabBody"></div>
+    <div class="fact" id="fact"></div>
+  </div>
+</aside>
+
+<!-- ================= CONTROLS (bottom-left) ================= -->
+<div id="controls">
+  <div class="row">
+    <button class="cbtn" id="prev" title="Previous (←)">⏮</button>
+    <button class="cbtn main" id="play" title="Play / Pause (Space)">❚❚</button>
+    <button class="cbtn" id="next" title="Next (→)">⏭</button>
+    <div id="dots"></div>
+  </div>
+  <div class="row small">
+    <label><input type="checkbox" id="auto" checked> Auto story</label>
+    <label><input type="checkbox" id="labels" checked> Labels</label>
+  </div>
+  <div class="row small">
+    <span>Breaths / min</span><input type="range" id="rate" min="6" max="30" value="14"><b id="rateVal">14</b>
+  </div>
+  <div id="prog"><i></i></div>
+  <div class="hint">← → change scene · Space pause</div>
+</div>
+
+<script>
+/* =====================================================================
+   HELPERS
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const NS = 'http://www.w3.org/2000/svg';
+function E(tag, attrs = {}, parent){
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+const R = rng(11);
+const ease = x => x < .5 ? 2*x*x : 1 - Math.pow(-2*x + 2, 2)/2;
+const lerp = (a, b, k) => a + (b - a) * k;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const rad = d => d * Math.PI / 180;
+function mixColor(c1, c2, k){
+  const a = parseInt(c1.slice(1),16), b = parseInt(c2.slice(1),16);
+  const r = Math.round(lerp(a>>16, b>>16, k)), g = Math.round(lerp(a>>8&255, b>>8&255, k)), bl = Math.round(lerp(a&255, b&255, k));
+  return `rgb(${r},${g},${bl})`;
+}
+
+/* =====================================================================
+   STORY CONTENT
+   ===================================================================== */
+const SCENES = [
+ { title:'Meet Your Lungs', cam:{cx:500,cy:455,h:860},
+   story:'Every few seconds — without you even thinking — about half a litre of air rushes into your body. Let\'s follow ONE breath on its journey: from the tip of your nose, down the windpipe, into millions of tiny air sacs, where oxygen jumps into your blood and waste carbon dioxide is thrown out.',
+   parts:[['Nose & mouth','The entry gates for air'],['Pharynx & larynx','Throat and voice box'],['Trachea','The windpipe'],['Bronchi & bronchioles','Branching air tubes'],['Alveoli','Tiny air sacs for gas exchange'],['Lungs','Two spongy organs in the chest'],['Diaphragm','The muscle that powers breathing']],
+   uses:['Take oxygen (O₂) into the body','Remove carbon dioxide (CO₂) — a waste gas','Help us speak, sing and laugh','Keep blood from becoming too acidic','Filter and protect us from dust and germs'],
+   needs:['Clean, fresh air','Open, clear airways','A working diaphragm and rib muscles','Good blood flow and a healthy heart'],
+   fails:['Without oxygen, body cells start dying within minutes','The brain is damaged after only 4–6 minutes without O₂','CO₂ builds up and makes blood acidic — confusion, then unconsciousness'],
+   fact:'An adult takes about <b>20,000 breaths a day</b> — that is roughly 11,000 litres of air!',
+   labels:[[428,172,300,140,'Nose'],[436,208,300,225,'Mouth'],[513,350,790,300,'Trachea (windpipe)'],[470,480,220,420,'Bronchi'],[380,580,220,560,'Right lung'],[640,560,790,520,'Left lung'],[575,640,790,660,'Heart'],[640,712,790,770,'Diaphragm']] },
+
+ { title:'Nose & Mouth — The Entry Gate', cam:{cx:470,cy:182,h:220},
+   story:'The breath begins at the nostrils. Tiny nose hairs catch dust like a net. Sticky mucus traps germs and pollen. Then the air swirls over the curly turbinates, which warm it to body temperature and add moisture — so the delicate lungs never get cold, dry, dirty air.',
+   parts:[['Nostrils','Two openings that let air in'],['Nose hairs','Coarse filter that stops dust and insects'],['Nasal cavity','Hollow space behind the nose'],['Turbinates (conchae)','Curly bony shelves that warm & moisten air'],['Mucus lining','Sticky layer that traps germs'],['Mouth','Backup entrance, used in exercise or a blocked nose']],
+   uses:['Filter out dust, pollen and germs','Warm the air to about 37 °C','Add moisture so lungs don\'t dry out','Smell — sensors at the top of the nasal cavity','Mouth helps take in extra air during heavy exercise'],
+   needs:['Clear, unblocked nasal passages','Healthy, thin mucus','Moist air and enough water to drink'],
+   fails:['Blocked nose → mouth breathing → cold, dry, unfiltered air reaches the lungs','More throat and chest infections','Allergies (hay fever) and sinusitis make breathing hard'],
+   fact:'Your nose makes about <b>1 litre of mucus every day</b> — most of it is swallowed without you noticing!',
+   labels:[[412,160,385,118,'Nose'],[437,177,395,250,'Nose hairs – trap dust'],[470,158,475,128,'Nasal cavity'],[493,165,560,118,'Turbinates – warm & moisten'],[446,212,430,280,'Mouth (backup entry)']] },
+
+ { title:'Throat & Voice Box — The Traffic Signal', cam:{cx:505,cy:245,h:190},
+   story:'Air and food share the same throat — the pharynx. A small leaf-shaped flap called the epiglottis works like a traffic policeman. When you swallow, it snaps shut over the windpipe, so food slides into the food pipe instead. Watch: breathing pauses for a moment every time you swallow!',
+   parts:[['Pharynx (throat)','Shared passage for air and food'],['Epiglottis','Flap that closes the windpipe while swallowing'],['Larynx (voice box)','Holds the vocal cords; the "Adam\'s apple"'],['Vocal cords','Vibrate as air passes to make sound'],['Esophagus','Food pipe, behind the windpipe']],
+   uses:['Send air to the lungs and food to the stomach','Produce voice — vocal cords vibrate with exhaled air','Cough reflex blasts out anything that enters the wrong way'],
+   needs:['Well-timed swallowing reflex (nerves & muscles)','Eat slowly — don\'t talk or laugh with food in your mouth','Healthy vocal cords (don\'t over-shout)'],
+   fails:['Food enters the windpipe → choking (needs abdominal thrusts/Heimlich)','Laryngitis → hoarse voice or no voice','Food in the lungs can cause aspiration pneumonia'],
+   fact:'You swallow about <b>500–700 times a day</b>, and your breathing stops for about a second each time.',
+   labels:[[524,198,575,176,'Pharynx (throat)'],[496,240,440,226,'Epiglottis (lid)'],[489,268,440,272,'Larynx (voice box)'],[530,305,575,300,'Esophagus (food pipe)'],[492,318,440,322,'Trachea (air pipe)']] },
+
+ { title:'Trachea — The Windpipe Highway', cam:{cx:500,cy:358,h:215},
+   story:'Next the air zooms down the windpipe, a 10–12 cm tube held open by C-shaped rings of cartilage. Its inner lining is a moving carpet of microscopic hairs called cilia. They beat together, sweeping dirty mucus UP towards the throat — like an escalator — so it can be swallowed or coughed out.',
+   parts:[['C-shaped cartilage rings','16–20 rings that stop the tube from collapsing'],['Cilia','Tiny hairs that beat ~1,000 times a minute'],['Goblet cells','Make sticky mucus'],['Trachealis muscle','Closes the back of the "C" and helps coughing'],['Carina','The point where the trachea splits in two']],
+   uses:['Keep a wide-open path for air','Clean the air (the "mucociliary escalator")','Cough out irritants'],
+   needs:['Strong, flexible cartilage rings','Working cilia','Thin mucus — drink enough water'],
+   fails:['Smoking paralyses cilia → mucus collects → "smoker\'s cough"','A blocked trachea means no air can reach the lungs at all','Infections like bronchitis spread more easily'],
+   fact:'The cilia carpet moves mucus at about <b>1–2 cm per minute</b> — non-stop, even when you sleep.',
+   labels:[[513,300,565,292,'C-shaped cartilage rings'],[490,362,440,352,'Cilia – tiny hairs'],[510,398,565,404,'Mucus moves up ↑'],[500,432,565,452,'Carina (split point)']] },
+
+ { title:'Bronchi & Bronchioles — The Upside-down Tree', cam:{cx:500,cy:550,h:520},
+   story:'At the carina the windpipe splits into two bronchi — one for each lung. Each keeps branching, about 23 times, into thousands of thin bronchioles, just like the branches of an upside-down tree. The right lung has 3 lobes; the left has only 2, leaving a little space (the cardiac notch) for your heart.',
+   parts:[['Primary bronchi','Two main tubes, one to each lung'],['Secondary & tertiary bronchi','Supply each lobe and segment'],['Bronchioles','Tiny tubes, thinner than 1 mm'],['Smooth muscle','Rings that can widen or narrow the tubes'],['Right lung','3 lobes, slightly bigger'],['Left lung','2 lobes + cardiac notch for the heart'],['Pleura','Double slippery membrane around each lung']],
+   uses:['Carry air evenly to every corner of the lungs','Control how much air flows (smooth muscle)','Keep trapping dust with mucus and cilia'],
+   needs:['Relaxed smooth muscle','Open, mucus-free tubes','Slippery pleural fluid so lungs glide while breathing'],
+   fails:['Asthma: muscles tighten → narrow tubes → wheezing','Bronchitis: swollen, mucus-filled tubes and coughing','A blocked branch means that part of the lung gets no air'],
+   fact:'If you joined all the airways of both lungs end to end, they would stretch about <b>2,400 km</b>!',
+   labels:[[390,520,290,450,'Right lung – 3 lobes'],[630,520,720,450,'Left lung – 2 lobes'],[557,470,720,400,'Main bronchus'],[420,630,290,560,'Bronchioles'],[562,600,720,650,'Cardiac notch (heart space)']] },
+
+ { title:'Alveoli — Where the Magic Happens', cam:{cx:450,cy:290,h:620}, micro:true,
+   story:'Each bronchiole ends in a bunch of tiny air sacs called alveoli — like bunches of grapes. Their walls are just ONE cell thick and wrapped in a net of capillaries. Oxygen slips through the wall into red blood cells (which turn bright red), while carbon dioxide slips out of the blood into the sac — ready to be breathed out.',
+   parts:[['Alveoli','About 300–480 million tiny air sacs'],['Capillaries','Hair-thin blood vessels covering each sac'],['Red blood cells','Carry oxygen using haemoglobin (iron)'],['Surfactant','Soapy film that stops sacs from collapsing'],['Respiratory membrane','Only ~0.2 µm thick barrier']],
+   uses:['Gas exchange: O₂ into blood, CO₂ out of blood','Huge surface area (~70 m², half a tennis court)','Works by diffusion — gases move from high to low concentration'],
+   needs:['Thin, moist walls','Surfactant to keep sacs open','Good blood flow through capillaries','More O₂ in the air than in the blood'],
+   fails:['Pneumonia: sacs fill with fluid — no exchange there','Emphysema: walls break down → much less surface area','Low oxygen → breathlessness, tiredness, blue lips (cyanosis)'],
+   fact:'Spread flat, your alveoli would cover about <b>70 square metres</b> — 40 times the area of your skin!',
+   labels:[[120,255,90,195,'Bronchiole'],[250,300,190,370,'Alveoli cluster'],[620,215,620,212,''],[440,500,330,470,'Capillary (blood vessel)'],[790,440,880,500,'Red blood cells turn bright red'],[775,240,830,200,'Wall: 1 cell thick']] },
+
+ { title:'Diaphragm & Ribs — The Breathing Pump', cam:{cx:500,cy:590,h:560},
+   story:'Surprise — lungs have no muscles of their own! The dome-shaped diaphragm contracts and moves DOWN, while rib muscles lift the ribs UP and OUT. The chest gets bigger, the pressure inside drops, and air rushes in. When the muscles relax, the elastic lungs spring back and air flows out. Try the Breaths/min slider!',
+   parts:[['Diaphragm','Dome-shaped sheet of muscle under the lungs'],['Intercostal muscles','Muscles between the ribs'],['Ribs & sternum','Protective cage that moves with each breath'],['Pleura','Keeps lungs stuck to the chest wall'],['Brainstem (medulla)','Automatic breathing control centre']],
+   uses:['Inhale: diaphragm flattens, ribs rise → volume ↑, pressure ↓ → air in','Exhale: muscles relax → volume ↓, pressure ↑ → air out','Adults: 12–20 breaths/min, ~500 mL per normal breath'],
+   needs:['Nerve signals from the brain (phrenic nerve)','Strong breathing muscles','An airtight chest cavity'],
+   fails:['Hiccups = sudden spasms of the diaphragm','Paralysis (e.g. spinal injury) may need a ventilator','A hole in the chest wall → collapsed lung (pneumothorax)'],
+   fact:'The diaphragm moves about <b>1–2 cm</b> in a calm breath, but up to <b>10 cm</b> in a really deep one.',
+   labels:[[420,712,300,800,'Diaphragm (main muscle)'],[300,470,240,410,'Ribs'],[302,540,240,560,'Intercostal muscles'],[640,560,760,500,'Lungs expand & recoil']] },
+
+ { title:'Blood — The Oxygen Delivery Service', cam:{cx:500,cy:525,h:760},
+   story:'Fresh oxygen-rich blood (red) flows from the lungs through the pulmonary veins into the heart. The heart pumps it out through the aorta to the brain, muscles and every cell. Cells burn food with oxygen to make energy, and hand back CO₂. Oxygen-poor blood (blue) returns to the heart, which sends it back to the lungs — and the cycle repeats.',
+   parts:[['Heart','The pump that pushes blood around the body'],['Pulmonary arteries','Carry CO₂-rich blood from heart → lungs'],['Pulmonary veins','Carry O₂-rich blood from lungs → heart'],['Aorta','Biggest artery, sends O₂ blood to the body'],['Vena cava','Big veins returning blood to the heart']],
+   uses:['Deliver oxygen to every cell','Cellular respiration: glucose + O₂ → energy + CO₂ + water','Carry CO₂ back to the lungs to be removed'],
+   needs:['Lungs and heart working as a team','Enough haemoglobin (iron in diet)','Open, healthy blood vessels'],
+   fails:['Anaemia: less O₂ carried → tiredness, pale skin','Heart failure → fluid backs up into the lungs','Carbon monoxide blocks haemoglobin — very dangerous'],
+   fact:'One red blood cell carries about <b>270 million</b> haemoglobin molecules, each holding 4 oxygen molecules!',
+   labels:[[575,640,790,690,'Heart (pump)'],[560,480,790,450,'Aorta → body'],[470,568,230,620,'Pulmonary veins (O₂-rich)'],[600,548,790,570,'Pulmonary artery (CO₂-rich)'],[488,205,640,170,'O₂ to the brain']] },
+
+ { title:'When Things Go Wrong', cam:{cx:500,cy:560,h:500}, cond:true,
+   story:'Healthy lungs are pink, spongy and clear. But smoke, germs, allergies and pollution can damage them. Tap a condition above and watch what changes inside — the airways, the colour, the breathing speed and the oxygen level in the blood.',
+   parts:[['Asthma','Airways tighten and swell'],['Smoking damage','Tar, dead cilia, broken alveoli (COPD)'],['Pneumonia','Infection fills alveoli with fluid'],['Tuberculosis (TB)','Bacterial infection, curable with full treatment'],['Lung cancer','Uncontrolled cell growth — smoking is the #1 cause']],
+   uses:['Don\'t smoke — and avoid second-hand smoke','Exercise: it strengthens breathing muscles','Wear a mask in heavy dust or pollution','Get vaccinated (flu, pneumonia, COVID)','Breathe through your nose, keep good posture'],
+   needs:['Clean air at home (ventilation, no smoky chulhas)','Regular check-ups if you have a long cough','Inhalers or medicines exactly as the doctor says'],
+   fails:['Long-term damage can make even walking tiring','Low blood oxygen affects the brain and heart','A cough lasting 2+ weeks should be checked by a doctor'],
+   fact:'Within <b>2–12 weeks</b> of quitting smoking, lung function starts to improve, and the cilia start growing back!',
+   labels:[] }
+];
+const COND_LABELS = {
+  healthy:[[400,560,280,500,'Pink, spongy & clear'],[513,380,600,360,'Wide-open airways']],
+  asthma:[[440,520,290,470,'Narrow, swollen airways'],[600,560,720,520,'Less air reaches the sacs']],
+  smoking:[[400,600,280,660,'Tar deposits'],[620,560,720,500,'Grey, damaged tissue']],
+  pneumonia:[[390,655,270,710,'Fluid-filled alveoli'],[620,640,730,700,'Infected patch']]
+};
+const COND = {
+  healthy:  {name:'✅ Healthy',  rate:1,   depth:1,   o2:1,   tree:1,   spo2:98, smoke:0, tar:0, fluid:0,
+             desc:'Clear airways, pink spongy lungs and full, deep breaths. Calm breathing is about 12–20 breaths per minute.'},
+  asthma:   {name:'😮‍💨 Asthma', rate:1.45,depth:.55, o2:.35, tree:.42, spo2:93, smoke:0, tar:0, fluid:0,
+             desc:'Airways become inflamed and the muscles around them squeeze tight. Less air gets through, causing wheezing, coughing and a tight chest. Triggers: dust, pollen, smoke, cold air. Inhalers relax the airways.'},
+  smoking:  {name:'🚬 Smoking', rate:1.15,depth:.72, o2:.5,  tree:.85, spo2:94, smoke:1, tar:1, fluid:0,
+             desc:'Tar coats the lungs and turns them grey-black. Cilia stop working, so mucus collects (smoker\'s cough), and alveoli walls break down (emphysema/COPD). It is the biggest cause of lung cancer.'},
+  pneumonia:{name:'🦠 Pneumonia',rate:1.75,depth:.45, o2:.4,  tree:1,   spo2:89, smoke:0, tar:0, fluid:1,
+             desc:'A bacterial or viral infection fills some alveoli with fluid and pus. Those sacs cannot exchange gases, causing fever, cough and fast, shallow breathing. Treated with antibiotics and rest; vaccines help prevent it.'}
+};
+const AUTO_DUR = [16,18,20,18,18,20,18,18,28];
+
+/* =====================================================================
+   STATE
+   ===================================================================== */
+let scene = 0, playing = true, auto = true, showLabels = true, rate = 14, cond = 'healthy';
+let t = 0, phase = 0, breaths = 0, sceneTime = 0, bd = 0, swallowT = -1, swallowWait = 2, condTimer = 0;
+let infoTab = 'story';
+const cam = {cx:500, cy:455, h:860};
+let treeK = 1;
+
+/* =====================================================================
+   BUILD WORLD
+   ===================================================================== */
+const RL_D = 'M 478 405 C 455 388 410 392 380 425 C 340 470 318 560 318 650 C 318 700 345 712 390 706 C 430 700 465 696 482 688 C 490 640 482 600 484 560 C 486 520 480 470 486 440 C 488 425 486 412 478 405 Z';
+const LL_D = 'M 524 408 C 545 390 590 392 620 425 C 660 470 682 560 682 650 C 682 700 655 712 610 706 C 580 702 560 700 548 696 C 556 670 570 640 560 610 C 548 585 522 575 518 550 C 514 520 520 480 516 445 C 515 428 516 415 524 408 Z';
+document.querySelectorAll('.RLd').forEach(p => p.setAttribute('d', RL_D));
+document.querySelectorAll('.LLd').forEach(p => p.setAttribute('d', LL_D));
+const RLel = $('#RL'), LLel = $('#LL');
+function inLung(x, y){
+  try { return RLel.isPointInFill(new DOMPoint(x, y)) || LLel.isPointInFill(new DOMPoint(x, y)); }
+  catch(e){ return true; }
+}
+
+/* speckle texture (alveolar look) */
+const spk = $('#speckles');
+for (let i = 0; i < 380; i++){
+  E('circle',{cx:318+R()*364, cy:390+R()*325, r:(1.2+R()*3.2).toFixed(1), fill:`rgba(${R()<.5?'140,30,55':'255,220,225'},${(.1+R()*.15).toFixed(2)})`}, spk);
+}
+/* tar spots */
+const tarG = $('#tarG');
+for (let i = 0; i < 110; i++){
+  E('circle',{cx:318+R()*364, cy:395+R()*315, r:(1.5+R()*6).toFixed(1), fill:`rgba(${25+R()*30|0},${18+R()*15|0},12,${(.45+R()*.4).toFixed(2)})`}, tarG);
+}
+/* pneumonia fluid patches */
+[[372,640,55,38],[420,676,42,24],[636,648,46,32],[598,600,30,22],[350,590,30,24]].forEach(([cx,cy,rx,ry]) =>
+  E('ellipse',{cx,cy,rx,ry,fill:'rgba(255,238,190,.85)'}, $('#fluidG')));
+
+/* trachea rings */
+for (let y = 284; y <= 426; y += 9){
+  E('path',{d:`M 488 ${y} Q 500 ${y+5} 512 ${y}`, stroke:'#fff6ef', 'stroke-width':4, fill:'none', opacity:.85, 'stroke-linecap':'round'}, $('#rings'));
+}
+
+/* ---------- bronchial tree ---------- */
+const segs = [], leaves = [];
+function grow(x, y, ang, len, w, depth, pts, side){
+  const lim = side < 0 ? [rad(78), rad(238)] : [rad(-58), rad(102)];
+  ang = clamp(ang, lim[0], lim[1]);
+  const x2 = x + Math.cos(ang)*len, y2 = y + Math.sin(ang)*len;
+  segs.push({x1:x, y1:y, x2, y2, w, d:depth});
+  const np = pts.concat([[x2, y2]]);
+  if (depth === 0){ if (inLung(x2, y2)) leaves.push(np); return; }
+  const spread = .36 + R()*.24, bias = (R() - .5)*.22;
+  grow(x2, y2, ang - spread + bias, len*(.72 + R()*.1), w*.7, depth - 1, np, side);
+  grow(x2, y2, ang + spread + bias, len*(.72 + R()*.1), w*.7, depth - 1, np, side);
+}
+grow(500, 432, rad(120), 58, 14, 6, [[500,432]], -1);
+grow(500, 432, rad(38), 66, 13, 6, [[500,432]], 1);
+const treeLines = [];
+segs.forEach(s => {
+  const main = s.d === 6;
+  const o = E('line',{x1:s.x1,y1:s.y1,x2:s.x2,y2:s.y2,'stroke-width':s.w+2.6}, main ? $('#treeMainO') : $('#treeClipO'));
+  const f = E('line',{x1:s.x1,y1:s.y1,x2:s.x2,y2:s.y2,'stroke-width':s.w}, main ? $('#treeMainF') : $('#treeClipF'));
+  treeLines.push({o, f, w:s.w});
+});
+
+/* ---------- ribs ---------- */
+const ribs = [];
+const ribsG = $('#ribsG');
+E('rect',{x:492,y:328,width:16,height:270,rx:6,fill:'#f3e6d3',opacity:.5}, ribsG);
+for (let i = 0; i < 8; i++){
+  const y0 = 338 + i*44, lat = 292 + Math.abs(i - 3.5)*9 + (i > 5 ? 18 : 0);
+  [-1, 1].forEach(side => {
+    const X = x => side < 0 ? x : 1000 - x;
+    const g = E('g', {}, ribsG);
+    E('path',{d:`M ${X(496)} ${y0+22} C ${X(440)} ${y0+6}, ${X(lat+10)} ${y0+12}, ${X(lat+2)} ${y0+60}`, stroke:'#c95a6a', 'stroke-width':4, fill:'none', opacity:.35}, g);
+    E('path',{d:`M ${X(496)} ${y0} C ${X(440)} ${y0-16}, ${X(lat+10)} ${y0-10}, ${X(lat)} ${y0+38}`, stroke:'#f3e6d3', 'stroke-width':9 - i*.4, fill:'none', 'stroke-linecap':'round'}, g);
+    ribs.push({g, side, y0});
+  });
+}
+
+/* ---------- cilia & mucus (trachea scene) ---------- */
+const cilia = [], mucus = [];
+const ciliaG = $('#ciliaG');
+for (let y = 288; y <= 428; y += 4.2){
+  [-1, 1].forEach(side => {
+    const x = side < 0 ? 489.5 : 510.5;
+    cilia.push({el:E('line',{x1:x,y1:y,x2:x,y2:y,stroke:'#fffbe0','stroke-width':.9,'stroke-linecap':'round'}, ciliaG), x, y, side});
+  });
+}
+for (let i = 0; i < 12; i++){
+  const side = i % 2 ? 1 : -1;
+  const g = E('g', {}, ciliaG);
+  E('ellipse',{rx:3.2, ry:4.6, fill:'rgba(215,230,120,.75)', stroke:'rgba(160,170,60,.9)','stroke-width':.6}, g);
+  E('circle',{r:1.1, cx:.6, cy:-.6, fill:'#6b4a2a'}, g);
+  mucus.push({g, x: side < 0 ? 492.5 : 507.5, y: 290 + R()*136, sp: 6 + R()*4});
+}
+
+/* ---------- blood vessels ---------- */
+const VESSELS = [
+ {d:'M 430 545 C 465 565 500 595 528 602', c:'#ff4d5e'},
+ {d:'M 618 545 C 595 565 575 582 562 594', c:'#ff4d5e'},
+ {d:'M 548 574 C 552 520 562 482 540 466 C 520 452 482 456 470 442 C 462 400 465 330 468 292 C 470 262 472 232 488 205', c:'#ff4d5e'},
+ {d:'M 470 442 C 420 402 352 362 300 346', c:'#ff4d5e'},
+ {d:'M 540 466 C 600 422 660 372 705 346', c:'#ff4d5e'},
+ {d:'M 540 466 C 575 482 582 560 577 640 C 572 720 562 790 556 850', c:'#ff4d5e'},
+ {d:'M 545 205 C 548 252 548 300 536 350 C 528 420 530 500 534 572', c:'#5b7cff'},
+ {d:'M 522 850 C 524 780 528 722 538 668', c:'#5b7cff'},
+ {d:'M 540 590 C 502 562 472 535 440 522', c:'#5b7cff'},
+ {d:'M 556 588 C 580 562 602 542 626 528', c:'#5b7cff'}
+];
+const vesselsG = $('#vesselsG');
+VESSELS.forEach(v => {
+  E('path',{d:v.d, stroke:'rgba(0,0,0,.35)', 'stroke-width':9, fill:'none', 'stroke-linecap':'round'}, vesselsG);
+  v.el = E('path',{d:v.d, stroke:v.c, 'stroke-width':6, fill:'none', 'stroke-linecap':'round', opacity:.9}, vesselsG);
+  v.len = v.el.getTotalLength();
+  v.dots = [];
+  const n = Math.max(3, Math.round(v.len/34));
+  for (let i = 0; i < n; i++) v.dots.push({o:i/n, el:E('circle',{r:2.6, fill: v.c === '#ff4d5e' ? '#ffd0d5' : '#cdd8ff'}, vesselsG)});
+});
+
+/* ---------- airflow path data ---------- */
+const UPPER = [[368,170],[426,176],[450,170],[480,163],[505,160],[520,170],[524,195],[521,220],[514,242],[504,262],[500,285],[500,432]];
+const SPLIT = UPPER.length - 1;
+const PATHS = leaves.map(leaf => {
+  const pts = UPPER.concat(leaf.slice(1)); const cum = [0];
+  for (let i = 1; i < pts.length; i++) cum.push(cum[i-1] + Math.hypot(pts[i][0]-pts[i-1][0], pts[i][1]-pts[i-1][1]));
+  return {pts, cum, len:cum[cum.length-1]};
+});
+let SX = 1, SY = 1;
+function lungP(x, y){ return [500 + (x-500)*SX, 432 + (y-432)*SY]; }
+function posAt(P, d){
+  d = clamp(d, 0, P.len);
+  let i = 0; while (i < P.cum.length - 2 && P.cum[i+1] < d) i++;
+  const k = (d - P.cum[i]) / ((P.cum[i+1] - P.cum[i]) || 1);
+  let x = lerp(P.pts[i][0], P.pts[i+1][0], k), y = lerp(P.pts[i][1], P.pts[i+1][1], k);
+  if (i >= SPLIT) [x, y] = lungP(x, y);
+  return [x, y];
+}
+
+/* ---------- particles ---------- */
+const partG = $('#partG');
+let parts = [];
+const PCOL = {o2:'#59d2ff', co2:'#c3c9d4', dust:'#a57447', tar:'#5b402b'};
+function spawn(type, speed){
+  if (parts.length > 260) return;
+  const P = PATHS[(R()*PATHS.length)|0];
+  const p = {type, P, life:1, fade:0, stick:0,
+    d: type === 'co2' ? P.len : 0, dir: type === 'co2' ? -1 : 1, speed: speed*(.85 + R()*.3),
+    stopAt: type === 'dust' ? 52 + R()*22 : null,
+    el: E('circle',{r:2, fill:PCOL[type], filter: type === 'o2' ? 'url(#glow)' : null}, partG)};
+  if (type !== 'o2') p.el.removeAttribute('filter');
+  parts.push(p);
+}
+
+/* =====================================================================
+   MICRO SCENE (ALVEOLI)
+   ===================================================================== */
+const mCluster = $('#mCluster');
+[[0,0,30],[32,-30,27],[36,26,28],[-6,40,25],[-10,-40,25],[64,0,27],[58,-48,23],[62,46,24],[90,-24,22],[90,24,22]].forEach(([dx,dy,r]) => {
+  E('circle',{cx:240+dx, cy:258+dy, r, fill:'url(#alvG)', stroke:'#d36a80', 'stroke-width':2.5}, mCluster);
+});
+[[205,225,300,230],[210,300,300,280],[220,200,290,300]].forEach(([a,b,c,d],i) =>
+  E('path',{d:`M ${a} ${b} Q ${(a+c)/2} ${(b+d)/2 + (i%2?20:-20)} ${c} ${d}`, stroke: i%2 ? '#e5283e' : '#5a6fd6', 'stroke-width':3, fill:'none', opacity:.75}, mCluster));
+const mBig = $('#mBig');
+const caps = [$('#cap1'), $('#cap2')].map(el => ({el, len: el.getTotalLength()}));
+const rbcs = [];
+caps.forEach((c, ci) => {
+  for (let i = 0; i < 8; i++){
+    const g = E('g', {}, $('#mRbc'));
+    const outer = E('ellipse',{rx:13, ry:8, fill:'#7b3a74', stroke:'rgba(0,0,0,.25)', 'stroke-width':1}, g);
+    E('ellipse',{rx:6, ry:3.4, fill:'rgba(0,0,0,.22)'}, g);
+    rbcs.push({g, outer, c, o:i/8 + ci*.06});
+  }
+});
+let gas = [];
+const mGas = $('#mGas');
+function spawnGas(type){
+  if (gas.length > 70) return;
+  const c = caps[R() < .5 ? 0 : 1];
+  const ang = R()*Math.PI*2, rr = Math.sqrt(R())*115;
+  const inside = [620 + Math.cos(ang)*rr, 280 + Math.sin(ang)*rr*.85];
+  const cp = c.el.getPointAtLength(c.len*(type === 'o2' ? .35 + R()*.35 : .15 + R()*.35));
+  const g = {type, a: type === 'o2' ? inside : [cp.x, cp.y], b: type === 'o2' ? [cp.x, cp.y] : inside, k:0, sp:.35 + R()*.25,
+    el:E('circle',{r:5, fill: type === 'o2' ? '#59d2ff' : '#c3c9d4', filter:'url(#mglow)'}, mGas)};
+  gas.push(g);
+}
+
+/* =====================================================================
+   LABELS
+   ===================================================================== */
+function pxPerUnit(c, ar){
+  const f = freeRect();
+  return Math.min(f.h / c.h, f.w / (c.h*ar));
+}
+function drawLabels(){
+  const g = $('#labelsG'), mg = $('#mLabels');
+  g.innerHTML = ''; mg.innerHTML = '';
+  if (!showLabels) return;
+  const S = SCENES[scene];
+  let list = S.cond ? COND_LABELS[cond] : S.labels;
+  const target = S.micro ? mg : g;
+  const s = pxPerUnit(S.cam, S.micro ? 1.55 : .9);
+  const fs = clamp(13.5 / s, 2, 40);
+  list.forEach(([ax, ay, tx, ty, txt], i) => {
+    if (!txt) return;
+    const left = tx < ax;
+    const lg = E('g', {class:'lbl', style:`animation-delay:${.25 + i*.18}s`}, target);
+    E('line',{x1:ax, y1:ay, x2:tx, y2:ty, stroke:'rgba(255,255,255,.75)', 'stroke-width':fs*.09}, lg);
+    E('circle',{cx:ax, cy:ay, r:fs*.24, fill:'#fff', stroke:'#0b1424', 'stroke-width':fs*.08}, lg);
+    const te = E('text',{x: tx + (left ? -fs*.35 : fs*.35), y: ty + fs*.35, 'font-size':fs, 'text-anchor': left ? 'end' : 'start', class:'ltxt'}, lg);
+    te.textContent = txt;
+  });
+  if (S.micro){
+    const te = E('text',{x:620, y:250, 'font-size':20, 'text-anchor':'middle', class:'ltxt lbl'}, mg);
+    te.textContent = 'Inside one alveolus (air sac)';
+  }
+}
+
+/* =====================================================================
+   CAMERA / LAYOUT
+   ===================================================================== */
+function freeRect(){
+  const W = innerWidth, H = innerHeight;
+  const r = $('#info').getBoundingClientRect();
+  if (r.left > W*.4) return {x:0, y:0, w:Math.max(200, r.left - 10), h:H};
+  const c = $('#controls').getBoundingClientRect();
+  const y0 = c.bottom + 4;
+  return {x:0, y:y0, w:W, h:Math.max(150, r.top - y0)};
+}
+function fitView(svg, c, ar){
+  const W = innerWidth, H = innerHeight, f = freeRect();
+  const s = Math.min(f.h / c.h, f.w / (c.h*ar));
+  const vbW = W/s, vbH = H/s;
+  const vbX = c.cx - (f.x + f.w/2)/s, vbY = c.cy - (f.y + f.h/2)/s;
+  svg.setAttribute('viewBox', `${vbX.toFixed(2)} ${vbY.toFixed(2)} ${vbW.toFixed(2)} ${vbH.toFixed(2)}`);
+  return s;
+}
+
+/* =====================================================================
+   UI
+   ===================================================================== */
+const dotsBox = $('#dots');
+SCENES.forEach((s, i) => {
+  const b = document.createElement('button'); b.title = s.title;
+  b.onclick = () => setScene(i); dotsBox.appendChild(b);
+});
+const chips = $('#chips');
+Object.keys(COND).forEach(k => {
+  const b = document.createElement('button'); b.className = 'chip'; b.textContent = COND[k].name; b.dataset.k = k;
+  b.onclick = () => { setCond(k); condTimer = 0; }; chips.appendChild(b);
+});
+function setCond(k){
+  cond = k;
+  chips.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c.dataset.k === k));
+  $('#condDesc').textContent = COND[k].desc;
+  const v = COND[k].spo2;
+  $('#spo2Val').textContent = v + '%';
+  const bar = $('#spo2Bar');
+  bar.style.width = ((v - 80) / 20 * 100) + '%';
+  bar.style.background = v >= 95 ? '#4ade80' : v >= 92 ? '#facc15' : '#f87171';
+  if (SCENES[scene].cond) drawLabels();
+}
+let typer = null;
+function renderTab(){
+  const S = SCENES[scene], body = $('#tabBody');
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === infoTab));
+  clearInterval(typer);
+  if (infoTab === 'story'){
+    body.innerHTML = '<p class="story"><span id="ty"></span><span class="cur"></span></p>';
+    const ty = $('#ty'); let i = 0; const txt = S.story;
+    typer = setInterval(() => { i += 2; ty.textContent = txt.slice(0, i); if (i >= txt.length){ clearInterval(typer); } }, 22);
+  } else if (infoTab === 'parts'){
+    body.innerHTML = '<ul class="parts">' + S.parts.map(p => `<li><b>${p[0]}</b><span>${p[1]}</span></li>`).join('') + '</ul>';
+  } else {
+    const cls = infoTab === 'fails' ? 'pts fails' : infoTab === 'needs' ? 'pts needs' : 'pts';
+    const head = {uses:'What it does:', needs:'What it needs to work:', fails:'If it doesn\'t work or exist:'}[infoTab];
+    body.innerHTML = `<div class="small" style="margin-bottom:4px">${head}</div><ul class="${cls}">` + S[infoTab].map(x => `<li>${x}</li>`).join('') + '</ul>';
+  }
+}
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { infoTab = b.dataset.tab; renderTab(); });
+
+function setScene(i){
+  scene = (i + SCENES.length) % SCENES.length;
+  sceneTime = 0; condTimer = 0; swallowT = -1; swallowWait = 2;
+  const S = SCENES[scene];
+  $('#sceneNum').textContent = `${scene + 1} / ${SCENES.length}`;
+  $('#sceneTitle').textContent = S.title;
+  $('#fact').innerHTML = '💡 ' + S.fact;
+  $('#condBox').classList.toggle('show', !!S.cond);
+  if (S.cond) setCond('healthy');
+  infoTab = 'story'; renderTab();
+  [...dotsBox.children].forEach((d, k) => { d.classList.toggle('on', k === scene); d.classList.toggle('done', k < scene); });
+  $('#world').style.opacity = S.micro ? 0 : 1;
+  $('#micro').style.opacity = S.micro ? 1 : 0;
+  drawLabels();
+}
+$('#prev').onclick = () => setScene(scene - 1);
+$('#next').onclick = () => setScene(scene + 1);
+$('#play').onclick = togglePlay;
+function togglePlay(){ playing = !playing; $('#play').textContent = playing ? '❚❚' : '▶'; }
+$('#auto').onchange = e => { auto = e.target.checked; sceneTime = 0; };
+$('#labels').onchange = e => { showLabels = e.target.checked; drawLabels(); };
+$('#rate').oninput = e => { rate = +e.target.value; $('#rateVal').textContent = rate; };
+$('#collapse').onclick = () => {
+  const inf = $('#info'); inf.classList.toggle('collapsed');
+  $('#collapse').textContent = inf.classList.contains('collapsed') ? '+' : '–';
+  setTimeout(drawLabels, 30);
+};
+addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') setScene(scene + 1);
+  else if (e.key === 'ArrowLeft') setScene(scene - 1);
+  else if (e.key === ' '){ e.preventDefault(); togglePlay(); }
+});
+let rsz; addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(drawLabels, 120); });
+
+/* =====================================================================
+   MAIN LOOP
+   ===================================================================== */
+const lungsG = $('#lungsG'), heartGrp = $('#heartGrp'), epi = $('#epi'), bolus = $('#bolus');
+const FOOD = [[420,206],[470,207],[512,212],[522,234],[527,262],[529,300],[530,345]];
+function foodAt(k){
+  const n = FOOD.length - 1, f = clamp(k, 0, .999)*n, i = Math.floor(f), u = f - i;
+  return [lerp(FOOD[i][0], FOOD[i+1][0], u), lerp(FOOD[i][1], FOOD[i+1][1], u)];
+}
+const DIA = [[290,760],[310,700],[380,700],[420,708],[460,714],[480,722],[500,724],[520,722],[540,714],[580,708],[620,700],[690,700],[710,760]];
+const groupOp = {ribs:.3, vessels:0, cilia:0};
+let last = performance.now(), epiAng = -12;
+
+function frame(now){
+  const rdt = Math.min(.05, (now - last)/1000); last = now;
+  const dt = playing ? rdt : 0;
+  const S = SCENES[scene];
+  const c = S.cond ? COND[cond] : COND.healthy;
+  t += dt;
+
+  /* ---- swallow event (throat scene) ---- */
+  let swallowing = false;
+  if (scene === 2 && playing){
+    if (swallowT < 0){ swallowWait -= dt; if (swallowWait <= 0){ swallowT = 0; } }
+    else { swallowT += dt; if (swallowT > 2.4){ swallowT = -1; swallowWait = 4.5; } }
+  }
+  if (swallowT >= 0) swallowing = true;
+
+  /* ---- breathing cycle ---- */
+  const T = 60 / (rate * c.rate), INH = .4;
+  if (!swallowing){
+    phase += dt / T;
+    if (phase >= 1){ phase -= 1; breaths++; $('#bcount').textContent = breaths; }
+  }
+  const inhaling = phase < INH;
+  const b = inhaling ? ease(phase / INH) : 1 - ease((phase - INH) / (1 - INH));
+  bd = b * c.depth;
+  SX = 1 + .05*bd; SY = 1 + .075*bd;
+  lungsG.setAttribute('transform', `translate(500 432) scale(${SX.toFixed(4)} ${SY.toFixed(4)}) translate(-500 -432)`);
+
+  /* ribs lift & expand */
+  ribs.forEach(r => {
+    const a = (r.side < 0 ? 3.2 : -3.2) * bd;
+    r.g.setAttribute('transform', `rotate(${a.toFixed(2)} 500 ${r.y0}) translate(${(r.side*7*bd).toFixed(2)} 0)`);
+  });
+
+  /* diaphragm follows lung base */
+  const dp = DIA.map(([x, y], i) => (i === 0 || i === DIA.length - 1) ? [x, y] : [x, 432 + (y - 432)*SY]);
+  let dd = `M ${dp[0][0]} ${dp[0][1]}`;
+  for (let i = 1; i < dp.length; i += 3) dd += ` C ${dp[i][0]} ${dp[i][1]} ${dp[i+1][0]} ${dp[i+1][1]} ${dp[i+2][0]} ${dp[i+2][1]}`;
+  $('#diaLine').setAttribute('d', dd);
+  $('#diaHi').setAttribute('d', dd);
+  $('#diaFill').setAttribute('d', dd + ' L 710 860 L 290 860 Z');
+
+  /* heartbeat */
+  const hp = (t * 1.25) % 1, beat = hp < .14 ? Math.sin(hp/.14*Math.PI) : (hp > .2 && hp < .3 ? .5*Math.sin((hp-.2)/.1*Math.PI) : 0);
+  const hs = 1 + .055*beat;
+  heartGrp.setAttribute('transform', `translate(552 625) scale(${hs.toFixed(3)}) translate(-552 -625)`);
+
+  /* ---- condition visuals ---- */
+  const smk = $('#smokeLayer'), tar = $('#tarG'), fl = $('#fluidG');
+  smk.setAttribute('opacity', lerp(+smk.getAttribute('opacity'), c.smoke*.85, Math.min(1, rdt*2)).toFixed(3));
+  tar.setAttribute('opacity', lerp(+tar.getAttribute('opacity'), c.tar, Math.min(1, rdt*2)).toFixed(3));
+  fl.setAttribute('opacity', lerp(+fl.getAttribute('opacity'), c.fluid*.9, Math.min(1, rdt*2)).toFixed(3));
+  const nk = lerp(treeK, c.tree, Math.min(1, rdt*2.5));
+  if (Math.abs(nk - treeK) > .0015){
+    treeK = nk;
+    treeLines.forEach(L => { L.f.setAttribute('stroke-width', (L.w*treeK).toFixed(2)); L.o.setAttribute('stroke-width', (L.w*treeK + 2.6 + (1-treeK)*3).toFixed(2)); });
+    const inflam = clamp((1 - treeK)/.58, 0, 1);
+    ['#treeClipF','#treeMainF'].forEach(s => $(s).setAttribute('stroke', mixColor('#fde3e0', '#ff8088', inflam)));
+    ['#treeClipO','#treeMainO'].forEach(s => $(s).setAttribute('stroke', mixColor('#b9636f', '#d6283c', inflam)));
+  }
+  $('#wheeze').setAttribute('opacity', (S.cond && cond === 'asthma' && !inhaling) ? (.55 + .45*Math.sin(t*18)).toFixed(2) : 0);
+
+  /* auto-cycle conditions in story mode */
+  if (S.cond && auto && playing){
+    condTimer += dt;
+    if (condTimer > 6.5){ condTimer = 0; const ks = Object.keys(COND); setCond(ks[(ks.indexOf(cond) + 1) % ks.length]); }
+  }
+
+  /* ---- group visibility per scene ---- */
+  const tgt = {ribs: scene === 6 ? .75 : scene === 0 ? .32 : .16, vessels: scene === 7 ? 1 : 0, cilia: scene === 3 ? 1 : 0};
+  for (const k in tgt) groupOp[k] = lerp(groupOp[k], tgt[k], Math.min(1, rdt*2.5));
+  ribsG.setAttribute('opacity', groupOp.ribs.toFixed(3));
+  vesselsG.setAttribute('opacity', groupOp.vessels.toFixed(3));
+  ciliaG.setAttribute('opacity', groupOp.cilia.toFixed(3));
+
+  /* ---- particles ---- */
+  const pr = clamp(4.6 / (pxNow || 1), 1.2, 3.2);
+  if (playing && !S.micro && !swallowing){
+    const inhDur = INH*T, exhDur = (1 - INH)*T, avgLen = 520;
+    const busy = scene === 7 ? .35 : 1;
+    if (inhaling){
+      if (R() < 24*c.o2*busy*dt) spawn('o2', avgLen/(inhDur*.95));
+      if (scene <= 1 && R() < 5*dt) spawn('dust', avgLen/(inhDur*.95));
+      if (S.cond && cond === 'smoking' && R() < 10*dt) spawn('tar', avgLen/(inhDur*.95));
+    } else if (R() < 20*c.o2*busy*dt + (c.o2 < 1 ? 4*dt : 0)) spawn('co2', avgLen/(exhDur*.9));
+  }
+  parts = parts.filter(p => {
+    if (p.fade > 0){
+      p.fade -= dt; p.el.setAttribute('opacity', clamp(p.fade/.6, 0, 1).toFixed(2));
+      if (p.fade <= 0){ p.el.remove(); return false; }
+    } else if (p.stick > 0){
+      p.stick -= dt; if (p.stick <= 0) p.fade = .6;
+    } else {
+      p.d += p.dir * p.speed * dt;
+      if (p.stopAt && p.d >= p.stopAt){ p.d = p.stopAt; p.stick = 1.5; }
+      else if (p.dir > 0 && p.d >= p.P.len){ p.d = p.P.len; if (p.type === 'tar') p.stick = 3; else p.fade = .5; }
+      else if (p.dir < 0 && p.d <= 0){ p.fade = .4; }
+    }
+    if (!playing && p.fade <= 0) {}
+    const [x, y] = posAt(p.P, p.d);
+    p.el.setAttribute('cx', x.toFixed(2)); p.el.setAttribute('cy', y.toFixed(2));
+    p.el.setAttribute('r', (p.type === 'dust' || p.type === 'tar' ? pr*1.15 : pr).toFixed(2));
+    return true;
+  });
+
+  /* ---- cilia & mucus ---- */
+  if (groupOp.cilia > .02){
+    cilia.forEach(ci => {
+      const a = Math.sin(t*9 + ci.y*.35) * .7 - .25;
+      const L = 4.2;
+      ci.el.setAttribute('x2', (ci.x - ci.side*Math.cos(a)*L).toFixed(2));
+      ci.el.setAttribute('y2', (ci.y - Math.sin(a)*L*1.2 - 1).toFixed(2));
+    });
+    mucus.forEach(m => {
+      m.y -= m.sp*dt; if (m.y < 288) m.y = 428;
+      m.g.setAttribute('transform', `translate(${m.x} ${m.y.toFixed(2)})`);
+    });
+  }
+
+  /* ---- swallow visuals ---- */
+  let epiTarget = -12;
+  if (swallowing){
+    const k = swallowT / 2.2;
+    const [bx, by] = foodAt(k);
+    bolus.setAttribute('cx', bx.toFixed(1)); bolus.setAttribute('cy', by.toFixed(1));
+    bolus.setAttribute('opacity', k > .92 ? Math.max(0, (1 - k)*12).toFixed(2) : 1);
+    if (swallowT > .35 && swallowT < 2.0) epiTarget = 98;
+  } else bolus.setAttribute('opacity', 0);
+  epiAng = lerp(epiAng, epiTarget, Math.min(1, rdt*9));
+  epi.setAttribute('transform', `translate(497 251) rotate(${epiAng.toFixed(1)})`);
+
+  /* ---- blood flow ---- */
+  if (groupOp.vessels > .02){
+    VESSELS.forEach(v => v.dots.forEach(d => {
+      d.o = (d.o + dt*(.32 + .5*beat)*(70/v.len)*3) % 1;
+      const p = v.el.getPointAtLength(d.o * v.len);
+      d.el.setAttribute('cx', p.x.toFixed(1)); d.el.setAttribute('cy', p.y.toFixed(1));
+    }));
+  }
+
+  /* ---- micro scene ---- */
+  if (S.micro || +getComputedStyle($('#micro')).opacity > .01){
+    const ms = 1 + .045*bd;
+    mBig.setAttribute('transform', `translate(620 280) scale(${ms.toFixed(4)}) translate(-620 -280)`);
+    mCluster.setAttribute('transform', `translate(245 258) scale(${(1 + .06*bd).toFixed(4)}) translate(-245 -258)`);
+    rbcs.forEach(r => {
+      r.o = (r.o + dt*.075) % 1;
+      const L = r.c.len, p = r.c.el.getPointAtLength(r.o*L), q = r.c.el.getPointAtLength(Math.min(L, r.o*L + 2));
+      const ang = Math.atan2(q.y - p.y, q.x - p.x) * 180/Math.PI;
+      r.g.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${ang.toFixed(1)})`);
+      r.outer.setAttribute('fill', mixColor('#7b3a74', '#ff2b40', clamp((r.o - .28)/.42, 0, 1)));
+    });
+    if (playing){
+      if (R() < (inhaling ? 9 : 4)*dt) spawnGas('o2');
+      if (R() < (inhaling ? 3 : 7)*dt) spawnGas('co2');
+    }
+    gas = gas.filter(g => {
+      g.k += g.sp*dt;
+      const k = ease(clamp(g.k, 0, 1));
+      const x = lerp(g.a[0], g.b[0], k), y = lerp(g.a[1], g.b[1], k);
+      g.el.setAttribute('cx', x.toFixed(1)); g.el.setAttribute('cy', y.toFixed(1));
+      if (g.k > .85) g.el.setAttribute('opacity', Math.max(0, (1.15 - g.k)/.3).toFixed(2));
+      if (g.k >= 1.15){ g.el.remove(); return false; }
+      return true;
+    });
+  }
+
+  /* ---- camera ---- */
+  const k = Math.min(1, rdt*2.2);
+  const tc = S.micro ? SCENES[4].cam : S.cam;
+  cam.cx = lerp(cam.cx, tc.cx, k); cam.cy = lerp(cam.cy, tc.cy, k);
+  cam.h = Math.exp(lerp(Math.log(cam.h), Math.log(tc.h), k));
+  pxNow = fitView($('#world'), cam, .9);
+  fitView($('#micro'), SCENES[5].cam, 1.55);
+
+  /* ---- HUD ---- */
+  const ph = $('#phase');
+  if (swallowing){ ph.textContent = '🛑 Swallowing — airway shut!'; ph.style.color = '#ffc857'; }
+  else if (inhaling){ ph.textContent = '⬇ Inhaling (air in)'; ph.style.color = '#59d2ff'; }
+  else { ph.textContent = '⬆ Exhaling (air out)'; ph.style.color = '#c3c9d4'; }
+  $('#breathBar i').style.width = (b*100).toFixed(1) + '%';
+
+  /* ---- auto story ---- */
+  if (auto && playing){
+    sceneTime += dt;
+    if (sceneTime >= AUTO_DUR[scene]) setScene(scene + 1);
+  }
+  $('#prog i').style.width = auto ? (sceneTime / AUTO_DUR[scene] * 100).toFixed(1) + '%' : '0%';
+
+  requestAnimationFrame(frame);
+}
+let pxNow = 1;
+setScene(0);
+requestAnimationFrame(frame);
+</script>
+<!-- ras-brand: school identity -->
+<style id="ras-brand-style">
+.ras-brand{display:inline-flex!important;align-items:center;gap:10px;flex:none;margin:0 0 10px;padding:0;text-decoration:none;color:inherit;line-height:1.15;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;text-align:left;vertical-align:middle;position:relative;z-index:2}
+.ras-brand img{height:42px;width:auto;flex:none;display:block;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
+.ras-brand .ras-t{display:flex;flex-direction:column;gap:2px;white-space:nowrap}
+.ras-brand b{font-size:14px;font-weight:800;letter-spacing:.01em}
+.ras-brand small{font-size:10.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;opacity:.72}
+.ras-brand.ras-inline{margin:0 6px 0 0}
+.ras-brand.ras-inline img{height:36px}
+.ras-brand.ras-inline b{font-size:13px}
+.ras-brand.ras-inline::after{content:"";width:1px;align-self:stretch;margin-left:6px;background:currentColor;opacity:.18}
+.ras-brand.ras-fixed{position:fixed;z-index:2147483000;margin:0;padding:6px 12px 6px 6px;border-radius:14px;background:rgba(10,16,32,.72);color:#eef2ff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.12);box-shadow:0 10px 26px -12px rgba(0,0,0,.6);pointer-events:none}
+.ras-brand.ras-fixed img{height:34px}
+.ras-brand.ras-fixed b{font-size:12.5px}
+.ras-brand.ras-fixed small{font-size:9.5px}
+.ras-brand.ras-fixed.ras-tl{left:12px;top:12px}.ras-brand.ras-fixed.ras-tr{right:12px;top:12px}
+.ras-brand.ras-fixed.ras-bl{left:12px;bottom:12px}.ras-brand.ras-fixed.ras-br{right:12px;bottom:12px}
+@media (max-width:600px){.ras-brand.ras-fixed .ras-t{display:none}.ras-brand.ras-fixed{padding:4px;border-radius:12px}.ras-brand.ras-fixed img{height:30px}}
+@media (max-width:600px){.ras-brand.ras-inline img{height:28px}.ras-brand.ras-inline b{font-size:11.5px}.ras-brand.ras-inline small{display:none}.ras-brand.ras-inline::after{margin-left:4px}}
+@media (max-width:600px){.app > header:has(> .ras-brand){flex-wrap:wrap}.app > header > .ras-brand{flex-basis:100%}.app > header > .ras-brand::after{display:none}}
+#controls > .ras-brand{display:none!important}
+@media (max-width:760px){#controls > .ras-brand{display:flex!important;margin:0 0 6px}#controls > .ras-brand img{height:28px}}
+html.app-port .ras-brand{margin:0 0 2px;width:auto;flex:0 0 100%;max-width:100%}
+html.app-port :has(> .ras-brand){flex-wrap:wrap}
+html.app-port .ras-brand img{height:30px}
+html.app-port .ras-brand .ras-t{flex-direction:row;align-items:baseline;gap:8px}
+html.app-port .ras-brand b{font-size:13px}
+html.app-port .ras-brand small{font-size:10px}
+html.app-port .ras-brand.ras-inline::after{display:none}
+html.app-lock.app-land.app-narrow .ras-brand~.kicker,html.app-lock.app-land.app-narrow .ras-brand~div .kicker{display:none!important}
+.ras-brand.ras-fixed.ras-plain{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0}
+body.ras-hydro header.sticky.top-0{padding-left:238px!important}
+@media (max-width:760px){body.ras-hydro header.sticky.top-0{padding-left:56px!important}}
+@media print{.ras-brand.ras-fixed{position:absolute}}
+</style>
+<script id="ras-brand">
+(() => {
+  const PLACE = "multi:sel:#hud|sel:#controls";
+  const LOGO = "data:image/webp;base64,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";
+  function make(cls) {
+    const el = document.createElement('div'); el.className = 'ras-brand ' + cls;
+    el.setAttribute('role', 'img'); el.setAttribute('aria-label', 'Rakesh Academy School, Pilani');
+    el.innerHTML = '<img alt="" src="' + LOGO + '"><span class="ras-t"><b>Rakesh Academy School</b><small>Pilani &middot; Rajasthan</small></span>';
+    return el;
+  }
+  function fixed(corner) { if (document.querySelector('.ras-brand')) return true; document.body.appendChild(make('ras-fixed ras-' + corner)); return true; }
+  function put(spec) {
+    let host = null, before = null;
+    if (spec.startsWith('sel:')) { const t = document.querySelector(spec.slice(4)); if (!t) return false; if (t.querySelector(':scope > .ras-brand')) return true; host = t; before = t.firstChild; }
+    else if (spec.startsWith('before:')) { const t = document.querySelector(spec.slice(7)); if (!t) return false; if (t.previousElementSibling && t.previousElementSibling.classList.contains('ras-brand')) return true; host = t.parentNode; before = t; }
+    else {
+      if (document.querySelector('.ras-brand')) return true;
+      const h = [...document.querySelectorAll('h1')].find(x => x.getClientRects().length) || document.querySelector('h1');
+      if (!h) return false;
+      host = h.parentNode; before = host.firstChild;
+    }
+    const cs = getComputedStyle(host), row = cs.display.includes('flex') && !cs.flexDirection.startsWith('column') || cs.display.includes('grid');
+    const el = make(row ? 'ras-inline' : 'ras-block');
+    host.insertBefore(el, before);
+    if (!row) { el.style.setProperty('display', 'flex', 'important'); el.style.width = 'max-content'; }
+    return true;
+  }
+  function place() {
+    if (PLACE === 'hydro') { document.body.classList.add('ras-hydro'); if (!document.querySelector('.ras-brand')) { const el = make('ras-fixed ras-plain ras-tl'); el.style.top = '10px'; el.style.left = '14px'; document.body.appendChild(el); } return true; }
+    if (PLACE.startsWith('fixed-')) return fixed(PLACE.slice(6));
+    if (PLACE.startsWith('multi:')) { PLACE.slice(6).split('|').forEach(put); return false; }
+    return put(PLACE);
+  }
+  function go() {
+    if (PLACE.startsWith('multi:')) { place(); setInterval(place, 1200); return; }
+    if (place()) return;
+    const mo = new MutationObserver(() => { if (place()) mo.disconnect(); });
+    mo.observe(document.body, { childList: true, subtree: true });
+    setTimeout(() => { mo.disconnect(); if (!document.querySelector('.ras-brand')) fixed('tl'); }, 8000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();
+</script>
+<!-- /ras-brand -->
+</body>
+</html>
