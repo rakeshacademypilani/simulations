@@ -90,15 +90,13 @@ h2{font-size:clamp(1.7rem,2.4vw + .6rem,2.7rem)}
 .mini{position:relative;border-radius:var(--r);background:var(--paper);border:1px solid var(--line);box-shadow:var(--sh);overflow:hidden;text-decoration:none;display:flex;flex-direction:column;transition:transform .25s,box-shadow .25s}
 .mini:hover{transform:translateY(-3px);box-shadow:0 14px 34px -14px rgba(18,35,63,.3)}
 .mini.big{grid-row:span 2}
-.mini canvas{width:100%;flex:1;min-height:150px;display:block}
-.mini.big canvas{min-height:330px}
 .mini .cap{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px;border-top:1px solid var(--line);font-weight:700;color:var(--navy);font-size:.92em}
 .mini .cap span{font-weight:600;color:var(--sky-d);font-size:.9em}
 .mini.eng{background:linear-gradient(180deg,#f7fbff,var(--sky-2))}
 .mini.eye{background:linear-gradient(180deg,#fffdf3,var(--butter))}
 .mini.quake{background:#fff}
-@media (max-width:980px){.hero .wrap{grid-template-columns:1fr}.mini.big canvas{min-height:260px}}
-@media (max-width:560px){.minis{grid-template-columns:1fr 1fr}.mini.big{grid-column:span 2;grid-row:auto}.mini.big canvas{min-height:280px}.mini canvas{min-height:130px}}
+@media (max-width:980px){.hero .wrap{grid-template-columns:1fr}}
+@media (max-width:560px){.minis{grid-template-columns:1fr 1fr}.mini.big{grid-column:span 2;grid-row:auto}}
 
 /* ---------- sections ---------- */
 section.block{padding:clamp(52px,7vw,104px) 0}
@@ -170,12 +168,15 @@ section.block{padding:clamp(52px,7vw,104px) 0}
 .lead-card h3{font-size:2em;margin:12px 0 4px}
 .lead-card .meta{font-weight:700;color:var(--sky-d)}
 .lead-card p{color:var(--muted);margin-top:10px;font-size:.95em}
-.crew{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:20px}
+.crew{display:flex;flex-wrap:wrap;justify-content:center;gap:20px}
+.crew .person{flex:1 1 200px;max-width:260px}
 .person{text-align:center;padding:24px 18px;border-radius:var(--r);background:var(--sky-2);border:1px solid var(--line)}
 .person img{width:132px;height:132px;border-radius:50%;object-fit:cover;margin:0 auto 14px;border:4px solid #fff;box-shadow:0 8px 20px -10px rgba(18,35,63,.45)}
 .person h3{font-size:1.15em}
 .person p{color:var(--muted);font-size:.88em;margin-top:4px;line-height:1.4}
-.person .dept{display:inline-block;margin-top:10px;font-size:.72em;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--c,var(--sky-d))}
+.person p.title{margin-top:8px;font-size:.78em;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--navy)}
+.person .dept{display:block;margin-top:4px;font-size:.92em;font-weight:600;color:var(--c,var(--sky-d))}
+.person[style*="--c"] .dept{text-transform:uppercase;letter-spacing:.12em;font-size:.78em;font-weight:800}
 @media (max-width:1000px){.leads{grid-template-columns:1fr}}
 @media (max-width:560px){.lead-card{grid-template-columns:1fr;text-align:center}.lead-card img{margin:0 auto}}
 
@@ -198,16 +199,9 @@ footer .totop:hover{background:#1d3358}
 /* live simulations in the hero: the real pages, scaled down, running */
 .minis{grid-template-columns:1fr 1fr;grid-template-rows:none}
 .mini.big{grid-column:span 2;grid-row:auto}
-.mini .live{position:relative;aspect-ratio:16/10;overflow:hidden;background:#0d1626 center/cover no-repeat}
-.mini .live iframe{position:absolute;left:0;top:0;width:1280px;height:800px;border:0;transform-origin:0 0;pointer-events:none;opacity:0;transition:opacity .6s}
-.mini .live.ready iframe{opacity:1}
-.mini .live .ld{position:absolute;inset:0;display:none;place-items:center;color:#fff;font-size:.82em;font-weight:600;letter-spacing:.04em;background:rgba(13,22,38,.55)}
-.mini .live.on:not(.ready) .ld{display:grid}
-.mini .live::before{content:"";position:absolute;left:0;bottom:0;height:3px;width:0;background:#f0b429;z-index:2}
-.mini .live.on::before{animation:livebar var(--live-ms,15000ms) linear forwards}
-@keyframes livebar{to{width:100%}}
-.mini .live::after{display:none;content:"LIVE";position:absolute;top:10px;left:10px;font-size:.66em;font-weight:800;letter-spacing:.14em;color:#fff;background:rgba(224,86,91,.92);padding:4px 9px;border-radius:999px}
-.mini .live.on::after{display:block}
+.mini .still{aspect-ratio:16/10;overflow:hidden;background:#0d1626}
+.mini .still img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
+.mini:hover .still img{transform:scale(1.03)}
 @media (max-width:560px){.minis{grid-template-columns:1fr 1fr}.mini.big{grid-column:span 2}}
 /* very large panels (4K IFP at 100% scaling): scale the whole layout up */
 @media (min-width:2300px){body{zoom:1.4}}
@@ -264,10 +258,10 @@ footer .totop:hover{background:#1d3358}
       </div>
       <div class="facts" id="facts"></div>
     </div>
-    <div class="minis" aria-label="Live previews">
-      <a class="mini big" href="engine.html"><div class="live" data-src="engine.html" data-prep="engine" data-name="Automotive Engine Lab"><span class="ld">Loading live simulation&hellip;</span></div><div class="cap">Automotive Engine Lab <span>Open</span></div></a>
-      <a class="mini" href="eye-simulator.html"><div class="live" data-src="eye-simulator.html" data-prep="eye" data-name="Human Eye Simulator"><span class="ld">Loading&hellip;</span></div><div class="cap">Human Eye <span>Open</span></div></a>
-      <a class="mini" href="earthquake-simulator.html"><div class="live" data-src="earthquake-simulator.html" data-prep="quake" data-name="Earthquake simulator"><span class="ld">Loading&hellip;</span></div><div class="cap">Earthquake <span>Open</span></div></a>
+    <div class="minis" aria-label="Simulation previews">
+      <a class="mini big" href="engine.html"><div class="still"><img src="images/thumbs/engine.webp" alt="Automotive Engine Lab: 3D four-cylinder petrol engine" width="640" height="380" decoding="async"></div><div class="cap">Automotive Engine Lab <span>Open</span></div></a>
+      <a class="mini" href="eye-simulator.html"><div class="still"><img src="images/thumbs/eye.webp" alt="Human Eye: 3D cutaway of the eye" width="640" height="380" decoding="async"></div><div class="cap">Human Eye <span>Open</span></div></a>
+      <a class="mini" href="earthquake-simulator.html"><div class="still"><img src="images/thumbs/quake-story.webp" alt="Earthquake: 3D block of the Earth's crust" width="640" height="380" decoding="async"></div><div class="cap">Earthquake <span>Open</span></div></a>
     </div>
   </div>
 </section>
@@ -318,11 +312,11 @@ footer .totop:hover{background:#1d3358}
       <article class="lead-card"><img src="images/team/yashasvi.webp" alt="Yashasvi" loading="lazy" width="480" height="480"><div><span class="role">Lead Student Developer</span><h3>Yashasvi</h3><div class="meta">XI Science &middot; Session 2026-27</div><p>Independently developed the simulations under guidance.</p></div></article>
     </div>
     <div class="crew rv">
-      <article class="person"><img src="images/team/vikash-saini.webp" alt="Mr. Vikash Saini" loading="lazy" width="480" height="480"><h3>Mr. Vikash Saini</h3><p>Project Mentor &amp; Head &ndash; AI and Robotics Department</p><span class="dept">Mentor</span></article>
-      <article class="person"><img src="images/team/naresh-rohilla.webp" alt="Mr. Naresh Rohilla" loading="lazy" width="480" height="480"><h3>Mr. Naresh Rohilla</h3><p>Technical Support &amp; Development Assistant</p><span class="dept">Technical Support</span></article>
-      <article class="person" style="--c:var(--bio)"><img src="images/team/bhupendra-saini.webp" alt="Mr. Bhupendra Saini" loading="lazy" width="480" height="480"><h3>Mr. Bhupendra Saini</h3><p>Biology Subject Expert</p><span class="dept">Biology</span></article>
-      <article class="person" style="--c:var(--phy)"><img src="images/team/ajay-singh-nirwan.webp" alt="Mr. Ajay Singh Nirwan" loading="lazy" width="480" height="480"><h3>Mr. Ajay Singh Nirwan</h3><p>Physics Subject Expert</p><span class="dept">Physics</span></article>
-      <article class="person" style="--c:var(--chem)"><img src="images/team/rahul-swami.webp" alt="Mr. Rahul Swami" loading="lazy" width="480" height="480"><h3>Mr. Rahul Swami</h3><p>Chemistry Subject Expert</p><span class="dept">Chemistry</span></article>
+      <article class="person"><img src="images/team/vikash-saini.webp" alt="Mr. Vikash Saini" loading="lazy" width="480" height="480"><h3>Mr. Vikash Saini</h3><p class="title">Mentor &amp; Head of Project</p><span class="dept">AI and Robotics Department</span></article>
+      <article class="person"><img src="images/team/naresh-rohilla.webp" alt="Mr. Naresh Rohilla" loading="lazy" width="480" height="480"><h3>Mr. Naresh Rohilla</h3><p class="title">Technical Support</p><span class="dept">AI and Robotics Department</span></article>
+      <article class="person" style="--c:var(--bio)"><img src="images/team/bhupendra-saini.webp" alt="Mr. Bhupendra Saini" loading="lazy" width="480" height="480"><h3>Mr. Bhupendra Saini</h3><p class="title">Subject Expert</p><span class="dept">Biology</span></article>
+      <article class="person" style="--c:var(--phy)"><img src="images/team/ajay-singh-nirwan.webp" alt="Mr. Ajay Singh Nirwan" loading="lazy" width="480" height="480"><h3>Mr. Ajay Singh Nirwan</h3><p class="title">Subject Expert</p><span class="dept">Physics</span></article>
+      <article class="person" style="--c:var(--chem)"><img src="images/team/rahul-swami.webp" alt="Mr. Rahul Swami" loading="lazy" width="480" height="480"><h3>Mr. Rahul Swami</h3><p class="title">Subject Expert</p><span class="dept">Chemistry</span></article>
     </div>
   </div>
 </section>
@@ -431,12 +425,12 @@ function blockKeys(e){ if(!W.classList.contains('gone') && ['ArrowDown','ArrowUp
 window.addEventListener('wheel', blockScroll, {passive:false}); window.addEventListener('touchmove', blockScroll, {passive:false}); window.addEventListener('keydown', blockKeys);
 function stopLock(){ window.removeEventListener('wheel', blockScroll); window.removeEventListener('touchmove', blockScroll); window.removeEventListener('keydown', blockKeys); }
 window.scrollTo(0, 0);
-function enter(){ if(W.classList.contains('gone')) return; W.classList.add('gone'); document.documentElement.classList.remove('locked'); stopLock(); W.setAttribute('aria-hidden','true'); try{ sessionStorage.setItem('ras-welcomed','1'); }catch(e){} setTimeout(startLive, 0); }
+function enter(){ if(W.classList.contains('gone')) return; W.classList.add('gone'); document.documentElement.classList.remove('locked'); stopLock(); W.setAttribute('aria-hidden','true'); try{ sessionStorage.setItem('ras-welcomed','1'); }catch(e){} }
 var seen = false; try{ seen = sessionStorage.getItem('ras-welcomed')==='1'; }catch(e){}
 if(seen || location.hash.length>1){ W.style.transition='none'; enter(); }
 B.addEventListener('click', enter);
 W.addEventListener('click', function(e){ if(e.target===W || e.target.parentNode===W) enter(); });
-document.addEventListener('keydown', function(e){ if(!W.classList.contains('gone') && (e.key==='Enter'||e.key===' '||e.key==='Escape')){ e.preventDefault(); enter(); startLive(); } });
+document.addEventListener('keydown', function(e){ if(!W.classList.contains('gone') && (e.key==='Enter'||e.key===' '||e.key==='Escape')){ e.preventDefault(); enter(); } });
 if(!W.classList.contains('gone')) B.focus();
 
 /* ---------- menu ---------- */
@@ -451,63 +445,6 @@ if('IntersectionObserver' in window){
   rv.forEach(function(el){ io.observe(el); });
 } else rv.forEach(function(el){ el.classList.add('in'); });
 
-/* ---------- live simulations: the real pages in scaled-down frames ---------- */
-var PREP = {
-  /* open the free-exploration 3D eye instead of the mode chooser */
-  eye: function(d){ var b = d.querySelector('button[data-entry="explore"]'); if(b && b.getClientRects().length){ b.click(); return true; } return false; },
-  /* skip the story card (it reads aloud) and show the running simulator */
-  quake: function(d, f){
-    var E = f.contentWindow.__EQ; if(!E || !E.S) return false; /* wait until the simulator is ready */
-    var b = d.getElementById('ssFree'); if(b && b.getClientRects().length) b.click();
-    var go = [].slice.call(d.querySelectorAll('button')).filter(function(x){ return /START SIMULATION/.test(x.textContent) && x.getClientRects().length; })[0];
-    if(!go) return false;
-    go.click();
-    /* replay the earthquake every 25 s while the preview is on screen */
-    setInterval(function(){ if(f.style.display === 'none') return;
-      var again = [].slice.call(d.querySelectorAll('button')).filter(function(x){ return /PLAY AGAIN|START SIMULATION/.test(x.textContent) && x.getClientRects().length && !x.disabled; })[0];
-      if(again) again.click(); }, 25000);
-    return true;
-  },
-  /* press Start engine so the crank turns at its default speed */
-  engine: function(d){ var b = d.getElementById('cStart'); if(b && d.querySelector('canvas')){ b.click(); return true; } return false; }
-};
-var boxes = [].slice.call(document.querySelectorAll('.mini .live'));
-function fit(box){ var f = box.querySelector('iframe'); if(f) f.style.transform = 'scale(' + (box.clientWidth/1280) + ')'; }
-function mount(box){
-  if(box.dataset.on) return; box.dataset.on = '1';
-  var f = document.createElement('iframe');
-  f.title = box.dataset.name + ' (live preview)'; f.setAttribute('tabindex','-1'); f.setAttribute('aria-hidden','true'); f.setAttribute('scrolling','no');
-  f.inert = true; f.src = box.dataset.src;
-  box.appendChild(f); fit(box);
-  f.addEventListener('load', function(){
-    var tries = 0;
-    (function go(){
-      var ok = false;
-      try{
-        var d = f.contentDocument;
-        d.querySelectorAll('audio,video').forEach(function(m){ m.muted = true; });
-        ok = PREP[box.dataset.prep](d, f);
-      }catch(e){ ok = true; }
-      if(!ok && tries++ < 80){ setTimeout(go, 250); return; }
-      setTimeout(function(){ box.classList.add('ready'); }, 700);
-    })();
-  });
-}
-function show(box, on){ var f = box.querySelector('iframe'); if(f) f.style.display = on ? '' : 'none'; }
-/* one live simulation at a time; the other two show a still picture */
-var STILL = {engine:'engine', eye:'eye', quake:'quake-story'}, LIVE_MS = 15000, active = -1, heroOn = true;
-boxes.forEach(function(b){ b.style.backgroundImage = 'url(images/thumbs/' + STILL[b.dataset.prep] + '.webp)'; b.style.setProperty('--live-ms', LIVE_MS + 'ms'); });
-function apply(){ boxes.forEach(function(b, i){ var on = heroOn && i === active; b.classList.toggle('on', on); if(on) mount(b); show(b, on); }); }
-function next(){ active = (active + 1) % boxes.length; apply(); }
-function startLive(){
-  if(startLive.done) return; startLive.done = true;
-  if('IntersectionObserver' in window){
-    new IntersectionObserver(function(es){ heroOn = es[0].isIntersecting; apply(); }, {rootMargin:'100px 0px'}).observe(document.querySelector('.minis'));
-  }
-  next(); setInterval(function(){ if(heroOn && !document.hidden) next(); }, LIVE_MS);
-}
-window.addEventListener('resize', function(){ boxes.forEach(fit); });
-if(W.classList.contains('gone')) startLive(); else B.addEventListener('click', startLive, {once:true});
 })();
 </script>
 </body>
